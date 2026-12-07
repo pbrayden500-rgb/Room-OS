@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
-| Status | Proposed. **Each phase requires explicit owner approval to begin** |
+| Document version | 1.1 (Phase 3B) |
+| Status | Phase 3A **approved**; Phase 3B **delivered, awaiting approval**. **Each phase requires explicit owner approval to begin** |
 | Last updated | 2026-12-07 |
 
 ## Approval gate rules (apply to every phase)
@@ -23,7 +23,7 @@
 
 ```mermaid
 flowchart LR
-  P1[1 Planning ✓] --> P2[2 Hardware ✓*] --> P3[3 Architecture and Design]
+  P1[1 Planning ✓] --> P2[2 Hardware ✓*] --> P3[3 Architecture and Design ✓A / B delivered]
   P3 --> P4[4 Interactive Prototype] --> P5[5 Software Implementation]
   P5 --> P6[6 Pi Deployment] --> P7[7 Physical Lighting]
   P7 --> P8[8 Physical Assembly] --> P9[9 Advanced Features] --> P10[10 Final Testing]
@@ -31,7 +31,7 @@ flowchart LR
   P7 -. RF results .-> P9
 ```
 
-\* Core hardware is selected. Battery and RF hardware remain provisional.
+\* Core hardware is selected. The ~18 Wh battery is an approved **future feature** with no purchase approved; RF hardware purchases are **not authorized**.
 
 ---
 
@@ -47,29 +47,30 @@ flowchart LR
 - **Deliverables:** the selection recorded in `HARDWARE_INVENTORY.md` and `BUDGET.md`.
 - **Open:** battery/UPS board, RF tooling, RTC battery and possible IR satellite. All need approval before purchase.
 
-## Phase 3 — Architecture and design (in progress)
+## Phase 3 — Architecture and design (3A approved; 3B delivered, awaiting approval)
 
 | | |
 |---|---|
 | **Objectives** | Initialize the repository; research; propose the architecture; define the design system, information architecture, interface specifications and room model plan |
-| **3A deliverables (this initialization)** | Repository structure, `.gitignore`, the 16 initialization docs, preserved private references, research findings and the initialization report |
-| **3B deliverables (after approval)** | Design token file; moodboard and type samples; wireframes (Home, Lights, device sheet, Scenes and editor, Routines and editor, Display & Sleep settings); interface specification per screen; API contract draft (OpenAPI outline); device profile drafts for L-01 to L-07; Room Survey checklist |
-| **Acceptance criteria** | The owner approves the architecture (AD-01 to AD-08), the design direction and the roadmap; open questions in the "before Phase 4" list are answered or deliberately deferred |
+| **3A deliverables ✅ approved** | Repository structure, `.gitignore`, the 16 initialization docs, preserved private references, research findings and the initialization report |
+| **3B deliverables (delivered on `phase-3b/design`)** | `design/tokens/tokens.css`; 36 wireframe previews at real pixel sizes (17 panel, 8 power/sleep states, 6 iPhone, 2 desktop, 3 visualization) with HTML sources; placeholder room art (labelled); 12 new specifications: `DESIGN_SYSTEM`, `INFORMATION_ARCHITECTURE`, `SCREEN_INVENTORY`, `COMPONENT_SPECIFICATION`, `INTERACTION_SPECIFICATION`, `RESPONSIVE_LAYOUTS`, `ROOM_VISUALIZATION_PLAN`, `ROOM_SURVEY_GUIDE`, `ACCESSIBILITY_SPECIFICATION`, `POWER_MANAGEMENT_UI`, `PROTOTYPE_REVIEW_PLAN`, `PHASE_4_IMPLEMENTATION_PLAN`; earlier docs updated for the approved stack and the hybrid visualization. Record: `docs/phases/PHASE-03B-DESIGN.md` |
+| **Deferred from the 3A proposal** | API contract outline (OpenAPI) → Phase 5, derived from the Phase 4 `RoomApi` interface; device profile drafts → Phase 4 simulator (M2); real-font type samples → start of Phase 4 (fonts are not bundled yet); moodboard → replaced by the design system and wireframes |
+| **Acceptance criteria** | The owner approves the architecture (AD-01 to AD-08; approved in 3B), the design system, wireframes and specifications, and the roadmap; open questions in the "before Phase 4" list (`PHASE_4_IMPLEMENTATION_PLAN.md` §9) are answered or deliberately deferred |
 | **Testing** | Documentation review; contrast calculations for tokens; wireframe review at panel, phone and desktop sizes |
 | **Known limitations** | No hardware to validate assumptions; some primary sources could not be fetched from the dev environment |
 | **Risks** | Architecture assumptions invalidated by hardware findings (mitigated by the adapter abstraction) |
-| **Approval gate** | Owner approves 3A, then 3B, before Phase 4 starts |
+| **Approval gate** | 3A approved. Owner approves 3B before Phase 4 starts |
 
 ## Phase 4 — Interactive prototype
 
 | | |
 |---|---|
 | **Objectives** | Build a reviewable, premium, simulation-backed prototype of the full UI |
-| **Deliverables** | React/TS/Vite app; design tokens; panel, phone and desktop layouts; navigation; Home with the room **blockout** model plus 2D fallback; Lights, device sheet, Scenes (create, edit, rename, delete) and Settings screens; an **in-browser simulator** for the seven lights (clearly labelled); the wake-shield UI; loading, empty, error and offline states; an FPS harness for the 3D view |
-| **Acceptance criteria** | All primary flows usable at 1024×576 and 853×480 (panel), 390×844 (iPhone) and 1440×900 (desktop); every simulated device labelled; WCAG AA contrast; owner reviews on an iPhone and approves the look and feel |
-| **Testing** | Vitest component tests; Playwright end-to-end tests at three viewports; axe accessibility checks; visual screenshots for review; manual iPhone review |
-| **Known limitations** | No real backend persistence (or a minimal one); 3D performance unknown until Phase 6; room geometry approximate |
-| **Risks** | 3D too heavy for the Pi (mitigated by render-on-demand and the 2D fallback); how the iPhone review is hosted (open question Q-17) |
+| **Deliverables** | Detailed in `PHASE_4_IMPLEMENTATION_PLAN.md` (milestones M1–M9): React/TS/Vite app; design tokens; panel, phone and desktop layouts; navigation; Home with the **hybrid room view** (placeholder art, hotspots, procedural light overlays, clustering) plus the list view; Devices and device sheets per capability; Scenes and editor; Routines and editor (simulated scheduler, invalid-clock mode); Climate; **room editor** with local artwork import; Customize; Display & sleep settings UI; Diagnostics (simulated); first-run setup; an **in-browser simulator** for the seven lights and the HTS2 (clearly labelled); the **wake-shield** and power-state UI; loading, empty, error and offline states |
+| **Acceptance criteria** | All primary flows usable at 1024×576 and 853×480 (panel), 390×844 (iPhone) and 1440×900 (desktop); every simulated device labelled; WCAG 2.2 AA; owner reviews on an iPhone using an approved method and approves the look and feel |
+| **Testing** | Vitest unit and component tests; Playwright end-to-end tests at four viewports; axe accessibility checks; visual screenshots for review; manual iPhone review |
+| **Known limitations** | No real backend (in-browser simulator only); compositing performance on the Pi unknown until Phase 6; placeholder room art and hotspot positions until the survey and the owner's artwork |
+| **Risks** | CSS compositor too slow or flat on the Pi (mitigated by Canvas pre-compositing and quality modes); iOS Safari blend differences; how the iPhone review is hosted (Q-17, `PROTOTYPE_REVIEW_PLAN.md`) |
 | **Approval gate** | Owner approves the prototype's design before backend work is locked in |
 
 ## Phase 5 — Software implementation
@@ -91,9 +92,9 @@ flowchart LR
 | **Objectives** | ROOM OS runs on the Pi as an appliance with the touchscreen |
 | **Deliverables** | OS install procedure; idempotent install script; systemd units (hardened); kiosk session; display rotation and touch mapping; **screen sleep and touch-to-wake verified**; brightness control; mDNS hostname; firewall; backups; update and rollback scripts; health monitoring; recovery from power loss |
 | **Acceptance criteria** | Boots straight to ROOM OS without showing the desktop; sleep and wake works 50 out of 50 times with **no** accidental commands; 20 consecutive power-pull tests recover cleanly; performance budget measured and recorded; documented kiosk exit for maintenance |
-| **Testing** | Boot timing; `chrome://gpu` WebGL check; 3D FPS benchmark; thermal under 3D load; memory over a 72 h soak; power-loss tests; update and rollback rehearsal |
+| **Testing** | Boot timing; `chrome://gpu` GPU compositing check; room-view transition timing and frame rate; thermal under load; memory over a 72 h soak; power-loss tests; update and rollback rehearsal |
 | **Known limitations** | Lights still simulated (unless Phase 7 starts in parallel with approval) |
-| **Risks** | Touch-to-wake not working with the panel off; WebGL performance; Chromium kiosk quirks |
+| **Risks** | Touch-to-wake not working with the panel off; compositing performance; Chromium kiosk quirks |
 | **Approval gate** | Owner approves before hardware integration |
 
 ## Phase 7 — Physical lighting integration
@@ -114,7 +115,7 @@ flowchart LR
 |---|---|
 | **Objectives** | Assemble a clean, cool and robust control centre |
 | **Deliverables** | SmartiPi enclosure build; Active Cooler fit check; cable management; IR blaster placement; a thermal test report; photographs (private) |
-| **Acceptance criteria** | SoC temperature stays below the throttling threshold under a sustained 3D-plus-backend load for 60 min at room temperature (target in `PERFORMANCE_BUDGET.md`); no blocked vents; secure mounting; IR coverage meets the Phase 7 criteria from the final blaster spot |
+| **Acceptance criteria** | SoC temperature stays below the throttling threshold under a sustained UI-plus-backend load for 60 min at room temperature (target in `PERFORMANCE_BUDGET.md`); no blocked vents; secure mounting; IR coverage meets the Phase 7 criteria from the final blaster spot |
 | **Testing** | `vcgencmd measure_temp` / `get_throttled` logging; stress tests; IR coverage repeat |
 | **Risks** | Cooler clearance; airflow inside a closed back cover |
 | **Approval gate** | Owner approves the assembled unit |
@@ -124,7 +125,7 @@ flowchart LR
 | | |
 |---|---|
 | **Objectives** | Optional and advanced capabilities, each separately approved |
-| **Candidates** | AI assistant (whitelisted actions); music sync; advanced routines; motion sensors; Tailscale remote access; battery integration (if a certified board is verified compatible) |
+| **Candidates** | AI assistant (whitelisted actions); music sync; advanced routines; motion sensors; Tailscale remote access; battery integration (~18 Wh, approved as a future feature, only with a certified board verified compatible; purchase needs approval); **optional 3D room view** (`ROOM_MODEL_SPECIFICATION.md`), only if the hybrid view is not enough |
 | **Acceptance criteria** | Defined per feature at approval time. The AI assistant must pass prompt-injection and permission tests. Battery: seamless switchover with no reboot over 20 cycles, and safe shutdown verified |
 | **Risks** | Feature creep; battery safety (certified hardware only); AI cost and privacy |
 | **Approval gate** | Per feature |

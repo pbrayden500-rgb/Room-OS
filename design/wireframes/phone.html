@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOM OS — iPhone wireframes (Phase 3B)</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="wireframes.css">
+</head>
+<body class="board">
+<div>
+  <h1 class="board-title">ROOM OS · iPhone wireframes</h1>
+  <p class="board-sub">390 × 844 CSS (iPhone 12–16 class) @2. Same app, phone layout: bottom tab bar, bottom sheets, 44 px minimum targets. Placeholder art and data.</p>
+</div>
+
+<section class="shot" data-shot="phone-01-home" data-dsf="2">
+  <div class="shot__cap"><b>M-01</b> iPhone · Home · room card with clustered ceiling hotspots</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="grow"><div class="display" style="font-size:30px;">Good evening.</div><div class="muted" style="font-size:14px;">Bedroom · 71°F · 42% · 34° clear</div></div><span class="chip chip--sim">SIM</span></div>
+    <div class="phone-body">
+      <div class="room" data-preset="mixed" data-cluster="L-04,L-05,L-06,L-07" style="height:236px;flex:none;"></div>
+      <div class="master" style="min-height:64px;"><div class="master__ring" style="width:40px;height:40px;" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on · 1 offline</span></div><div class="switch is-on"></div></div>
+      <div class="section-h"><span class="eyebrow">Scenes</span><span class="link">All</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+        <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;min-height:64px;padding:8px 10px;font-size:14px;">Relax</div>
+        <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;min-height:64px;padding:8px 10px;font-size:14px;">Movie</div>
+        <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;min-height:64px;padding:8px 10px;font-size:14px;">Study</div>
+        <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;min-height:64px;padding:8px 10px;font-size:14px;">Sleep</div>
+      </div>
+      <div class="list"><div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>On · amber · 95%</span></div><span class="chip chip--confirmed" style="height:22px;font-size:12px;padding:0 8px;">Confirmed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A</b><span>On · coral</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div></div>
+    </div>
+    <nav class="tabbar" data-tabbar="home"></nav>
+  </div>
+</section>
+<section class="shot" data-shot="phone-02-devices" data-dsf="2">
+  <div class="shot__cap"><b>M-02</b> iPhone · Devices · grouped list with confidence chips</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="display grow" style="font-size:30px;">Devices</div><button class="btn btn--icon" data-icon="plus" aria-label="Add"></button></div>
+    <div class="phone-body" style="gap:10px;">
+      <div class="seg"><span class="is-active">All 7</span><span>On 4</span><span>Groups</span></div>
+      <div class="section-h"><span class="eyebrow">Ceiling · RF</span><div class="switch is-on"></div></div>
+      <div class="list"><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 1</b><span>On · 75% · 2700 K</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 2</b><span>Off</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch "></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 3</b><span>RF bridge not connected</span></div><span class="chip chip--offline" style="height:22px;font-size:12px;padding:0 8px;">Offline</span><div class="switch is-disabled"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 4</b><span>On · 40%</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div></div>
+      <span class="eyebrow">Strip · BLE</span>
+      <div class="list"><div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>On · amber · 95%</span></div><span class="chip chip--confirmed" style="height:22px;font-size:12px;padding:0 8px;">Confirmed</span><div class="switch is-on"></div></div></div>
+      <span class="eyebrow">Accents · IR</span>
+      <div class="list"><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A</b><span>On · coral</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent B</b><span>Unknown since restart</span></div><span class="chip chip--unknown" style="height:22px;font-size:12px;padding:0 8px;">Unknown</span><div class="switch "></div></div></div>
+    </div>
+    <nav class="tabbar" data-tabbar="devices"></nav>
+  </div>
+</section>
+<section class="shot" data-shot="phone-03-device-sheet" data-dsf="2">
+  <div class="shot__cap"><b>M-03</b> iPhone · IR light sheet · fixed remote colours · step-only brightness</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="display grow" style="font-size:30px;">Devices</div></div>
+    <div class="phone-body" style="gap:10px;"><div class="list"><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 1</b><span>On · 75% · 2700 K</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 2</b><span>Off</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch "></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 3</b><span>RF bridge not connected</span></div><span class="chip chip--offline" style="height:22px;font-size:12px;padding:0 8px;">Offline</span><div class="switch is-disabled"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 4</b><span>On · 40%</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>On · amber · 95%</span></div><span class="chip chip--confirmed" style="height:22px;font-size:12px;padding:0 8px;">Confirmed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A</b><span>On · coral</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div></div></div>
+    <div class="scrim"></div>
+    <div class="sheet sheet--bottom" style="gap:12px;">
+      <div class="sheet__grab"></div>
+      <div class="sheet__head"><div class="dcard__icon" style="background:#ff6040;color:#10100f;box-shadow:0 0 16px rgba(255,96,64,.7);" data-icon="bulb"></div><div class="grow"><div class="h-sheet" style="font-size:24px;">Accent A</div><div class="note">L-01 · Infrared · one-way</div></div><span class="chip chip--assumed">Assumed</span></div>
+      <div class="row" style="gap:8px;"><button class="btn grow btn--primary" data-icon="power">On</button><button class="btn grow" data-icon="power">Off</button></div>
+      <div class="stepper"><button class="btn">−</button><div class="stepper__mid"><b>Brightness ~3 of 5</b>sends 1 IR step per tap</div><button class="btn">+</button></div>
+      <span class="eyebrow">Remote colours</span>
+      <div class="swatches" style="--cols:6;gap:8px;"><div class="swatch is-active" style="--s:#ff6040"></div><div class="swatch" style="--s:#ff2d20"></div><div class="swatch" style="--s:#3dd36b"></div><div class="swatch" style="--s:#2f6bff"></div><div class="swatch" style="--s:#ffd36a"></div><div class="swatch" style="--s:#fff1e0"></div></div>
+      <div class="note">IR lights can’t report back. If it looks wrong, <span class="link">fix the shown state</span> — no command is sent.</div>
+    </div>
+    <nav class="tabbar" data-tabbar="devices"></nav>
+  </div>
+</section>
+<section class="shot" data-shot="phone-04-scenes" data-dsf="2">
+  <div class="shot__cap"><b>M-04</b> iPhone · Scenes</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="display grow" style="font-size:30px;">Scenes</div><button class="btn btn--icon" data-icon="plus" aria-label="New scene"></button></div>
+    <div class="phone-body"><div class="seg"><span class="is-active">All</span><span>Favourites</span><span>Mine</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;min-height:104px;"><b style="font-size:18px;">Relax</b><small>Active</small></div><div class="scene-tile " style="--g1:#1f3d8a;--g2:#2a1a10;min-height:104px;"><b style="font-size:18px;">Movie</b><small>3 lights</small></div><div class="scene-tile " style="--g1:#d6c3a0;--g2:#3c3a33;min-height:104px;"><b style="font-size:18px;">Study</b><small>5 lights</small></div><div class="scene-tile " style="--g1:#5a1d10;--g2:#120b08;min-height:104px;"><b style="font-size:18px;">Sleep</b><small>Strip dim</small></div><div class="scene-tile " style="--g1:#16a39a;--g2:#5a1410;min-height:104px;"><b style="font-size:18px;">Gaming</b><small>3 lights</small></div><div class="scene-tile " style="--g1:#f0e2c8;--g2:#a08a62;min-height:104px;"><b style="font-size:18px;">Bright</b><small>All on</small></div><div class="scene-tile " style="--g1:#c4762b;--g2:#1a1410;min-height:104px;"><b style="font-size:18px;">Wind down</b><small>Routine</small></div><div class="scene-tile" style="border-style:dashed;min-height:104px;align-items:center;justify-content:center;"><small>Capture room</small></div></div></div>
+    <nav class="tabbar" data-tabbar="scenes"></nav>
+  </div>
+</section>
+<section class="shot" data-shot="phone-05-routines" data-dsf="2">
+  <div class="shot__cap"><b>M-05</b> iPhone · Routines · invalid-clock banner</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="display grow" style="font-size:30px;">Routines</div><button class="btn btn--icon" data-icon="plus" aria-label="New routine"></button></div>
+    <div class="phone-body" style="gap:10px;">
+      <div class="banner banner--warn"><span data-icon="alert"></span><span><b>Pi clock not synchronised.</b> Timed routines are paused.</span></div>
+      <div class="seg"><span class="is-active">Routines</span><span>History</span></div>
+      <div class="list">
+        <div class="list-row" style="min-height:64px;"><div class="list-row__main"><b>Wind down</b><span>Daily · 10:30 PM · paused</span></div><div class="switch is-on"></div></div>
+        <div class="list-row" style="min-height:64px;"><div class="list-row__main"><b>Wake glow</b><span>Weekdays · 6:45 AM · paused</span></div><div class="switch is-on"></div></div>
+        <div class="list-row" style="min-height:64px;"><div class="list-row__main"><b>Too warm</b><span>Temp &gt; 78 °F · active</span></div><div class="switch is-on"></div></div>
+        <div class="list-row" style="min-height:64px;"><div class="list-row__main"><b>Night path</b><span>Needs a motion sensor</span></div><div class="switch is-disabled"></div></div>
+      </div>
+      <div class="card col" style="gap:8px;"><span class="eyebrow">Tonight</span><div class="row"><b class="grow">Wind down · 10:30 PM</b><button class="btn">Skip</button></div></div>
+    </div>
+    <nav class="tabbar" data-tabbar="routines"></nav>
+  </div>
+</section>
+<section class="shot" data-shot="phone-06-more" data-dsf="2">
+  <div class="shot__cap"><b>M-06</b> iPhone · More · connection status</div>
+  <div class="frame frame--phone" data-mode="phone">
+    <div class="ios-bar" data-ios></div>
+    <div class="phone-head"><div class="display grow" style="font-size:30px;">More</div></div>
+    <div class="phone-body" style="gap:12px;">
+      <div class="card row" style="gap:12px;"><span class="dot"></span><div class="grow"><b>Connected to ROOM OS</b><div class="note">Home Wi-Fi · live updates</div></div><span class="chip chip--sim">SIM</span></div>
+      <div class="list"><div class="list-row"><span data-icon="chat" class="muted"></span><div class="list-row__main"><b>Assistant</b><span>Optional · off</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="music" class="muted"></span><div class="list-row__main"><b>Music sync</b><span>Strip only</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="thermo" class="muted"></span><div class="list-row__main"><b>Climate</b><span>71°F · 42%</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="image" class="muted"></span><div class="list-row__main"><b>Room editor</b><span>Best on desktop or panel</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="sliders" class="muted"></span><div class="list-row__main"><b>Customize</b><span>Accent, widgets, motion</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="lock" class="muted"></span><div class="list-row__main"><b>Settings</b><span>Display, network, access</span></div><span data-icon="chev" class="faint"></span></div><div class="list-row"><span data-icon="pulse" class="muted"></span><div class="list-row__main"><b>Diagnostics</b><span>Simulation mode</span></div><span data-icon="chev" class="faint"></span></div></div>
+      <div class="note" style="text-align:center;">Away from home? Remote access via Tailscale <span class="tag-future">PHASE 6</span></div>
+    </div>
+    <nav class="tabbar" data-tabbar="more"></nav>
+  </div>
+</section>
+</body>
+<script src="wireframe-kit.js"></script>
+</html>

@@ -2,18 +2,25 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B) |
 | Budget cap | **$300 USD additional hardware**, excluding the Raspberry Pi 5 (already ordered) |
-| Status | Estimates only. **Prices were not verified against live retailers** during initialization |
+| Counting rule | **Conservative (owner decision, Phase 3B):** the requested Christmas hardware counts against the $300 until the owner confirms otherwise. Two records are kept: **total project hardware value** and **actual out-of-pocket spend** |
+| Authorizations | **No RF purchases and no battery purchase are authorized.** The ~18 Wh battery is an approved *future feature* only. The RTC battery is under consideration |
+| Status | Estimates only. **Prices were not verified against live retailers** |
 | Last updated | 2026-12-07 |
 
 Prices are approximate typical US retail ranges or launch list prices. They exclude tax and shipping and may be wrong. Replace them with actual paid prices as items are bought.
 
 ---
 
-## 1. Open question: what counts against the $300?
+## 1. Counting rule (resolved in Phase 3B)
 
-The core accessories were **requested as Christmas gifts**. It's unclear whether they count against the $300 cap (Q-01 in `OPEN_QUESTIONS.md`). Both scenarios are shown below.
+Q-01 is answered for planning purposes: **count the Christmas-requested items against the $300** (the former Scenario A) until the owner says otherwise. Because gifts cost the owner nothing, two ledgers are kept (§6):
+
+- **Total project hardware value:** everything ROOM OS uses, at estimated or actual price, excluding the Pi itself. This is what the $300 cap is checked against.
+- **Actual out-of-pocket spend:** what the owner actually paid.
+
+Priorities (owner directive): integrate **all seven lights before the battery**; keep the cheap-first strategy; no RF or battery purchase without separate approval.
 
 ## 2. Selected core hardware (requested)
 
@@ -58,24 +65,39 @@ Free steps first: FCC ID lookup, a BLE scan with iPhone nRF Connect, candidate a
 | Second IR blaster or IR satellite parts | ~5–35 | Only if L-01/L-02 IR codes overlap |
 | Optional enclosure fan | ~5–10 | Only if thermal tests require it |
 
-## 6. Scenarios
+## 6. Ledgers
 
-| Scenario | Core counted? | Remaining for additions |
+### 6.1 Total project hardware value (checked against the $300 cap)
+
+| Item | Estimate | Status | Counted |
+|---|---|---|---|
+| Christmas-requested core (§2) | ~$162–203 | Requested | **Yes** |
+| RTC battery | ~$5 | Under consideration, not approved | Not yet |
+| Everything else in §3–§5 | — | Not approved | No |
+| **Committed value** | **~$162–203** | | |
+| **Remaining under the cap** | **~$97–138** | | |
+
+### 6.2 Actual out-of-pocket spend
+
+| Item | Paid | Date |
 |---|---|---|
-| **A** — Christmas items count against $300 | Yes (~$162–203) | **~$97–138** |
-| **B** — Christmas items are gifts (excluded) | No | **~$300** |
+| (nothing purchased through ROOM OS planning yet) | $0 | — |
+| **Total** | **$0** | |
 
-### Suggested allocation (Scenario A, worst case ~$97 remaining)
+If the owner later confirms that gifts do not count, §6.1 is recalculated with the core excluded (former Scenario B, ~$300 remaining). Until then, plans assume ~$97–138 remains.
 
-| Bucket | Amount |
-|---|---|
-| RTC battery | ~$5 |
-| USB-C power meter | ~$20 |
-| RF Tier 1 kit (ESP32 + nRF24L01+) | ~$20–25 |
-| Reserve for an RF fallback or IR satellite | ~$20–30 |
-| Remaining towards battery/UPS (likely insufficient alone; may need Scenario B or a later budget decision) | ~$15–30 |
+### 6.3 Suggested allocation of the remaining ~$97–138 (not approved; for discussion)
 
-**Observation:** under Scenario A, a battery/UPS board and an extended RF investigation probably can't both fit. The RF lights affect four of seven devices and should take priority over portability. **That is the owner's decision.**
+| Priority | Bucket | Amount | Notes |
+|---|---|---|---|
+| 1 | Free RF steps first (FCC IDs, BLE scan, app trials) | $0 | `OPEN_QUESTIONS.md` §D |
+| 2 | RTC battery | ~$5 | Protects routines after power cuts (clock rule in `POWER_MANAGEMENT_UI.md` §7) |
+| 3 | RF Tier 1 kit (ESP32 + nRF24L01+) **only if free steps don't resolve L-04…L-07** | ~$20–25 | Needs separate approval with justification |
+| 4 | Reserve for an RF fallback or IR satellite | ~$20–30 | Only if needed |
+| 5 | USB-C power meter (before any battery decision) | ~$15–25 | Measurement, not a battery purchase |
+| Later | Battery/UPS (~18 Wh, certified) | ~$40–90 | **Not authorized**; likely needs a later budget decision under the conservative rule |
+
+**Observation:** under the conservative rule, a certified battery/UPS board and an extended RF investigation probably cannot both fit. All seven lights take priority (owner directive).
 
 ## 7. Purchase log
 
@@ -89,4 +111,5 @@ Free steps first: FCC ID lookup, a BLE scan with iPhone nRF Connect, candidate a
 1. No purchase without explicit owner approval.
 2. Every RF or experimental purchase states **what it tests and why** (`CLAUDE.md` §4).
 3. Prefer items useful under several outcomes (e.g. an ESP32).
-4. Record actual prices in §7 and keep the remaining budget current in `PROJECT_STATUS.md`.
+4. Record actual prices in §7, update both ledgers in §6, and keep the remaining budget current in `PROJECT_STATUS.md`.
+5. Phase 3B design work required no hardware and no spending.

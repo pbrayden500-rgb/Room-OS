@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOM OS — Hybrid room visualization (Phase 3B)</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="wireframes.css">
+</head>
+<body class="board">
+<div>
+  <h1 class="board-title">ROOM OS · hybrid image-based room visualization</h1>
+  <p class="board-sub">How the background, light overlays and hotspots combine. Rendered at panel size (1024 × 576 CSS @1.25). Placeholder art only — the final artwork is produced separately by the owner.</p>
+</div>
+
+<section class="shot" data-shot="viz-01-layers" data-dsf="1.25">
+  <div class="shot__cap"><b>V-01</b> Hybrid visualization · independent layers composited at runtime</div>
+  <div class="frame frame--panel" data-mode="panel" style="display:flex;">
+    <div style="grid-column:1/-1;padding:22px 26px;display:flex;flex-direction:column;gap:16px;">
+      <div class="row"><div class="display grow" style="font-size:30px;">Four independent layers</div><span class="chip chip--warn">PLACEHOLDER ART</span></div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:start;">
+        <div class="col" style="gap:6px;"><span class="viz-cap">1 · Background · unlit (night / day)</span><div class="room room--thumb " data-preset="off" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div>
+        <span class="op">+</span>
+        <div class="col" style="gap:6px;"><span class="viz-cap">2 · Light overlays · additive</span><div class="room room--thumb room--no-bg" data-preset="mixed" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div>
+        <span class="op">+</span>
+        <div class="col" style="gap:6px;"><span class="viz-cap">3 · Hotspots · normalized x,y</span><div class="room room--thumb room--spots-only" data-preset="mixed" data-no-tag style="aspect-ratio:3/2;"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:20px;flex:1;min-height:0;">
+        <div class="col" style="gap:8px;font-size:14px;line-height:1.45;">
+          <div><b class="link">Background</b> — one unlit or neutral image per time of day. Replaceable without touching anything else.</div>
+          <div><b class="link">Overlay</b> — per light: <span style="font-family:var(--font-mono);font-size:13px;">colour × mask × intensity</span>, blended with plus-lighter. Masks are procedural or painted greyscale PNGs.</div>
+          <div><b class="link">Hotspots</b> — normalized to the artwork (0–1), so they track any crop or screen size.</div>
+          <div><b class="link">Chrome</b> — labels, sheets and badges sit above, outside the image.</div>
+        </div>
+        <div class="col" style="gap:6px;min-height:0;"><span class="viz-cap">= Composite (live)</span><div class="room" data-preset="mixed" style="flex:1;min-height:0;aspect-ratio:3/2;align-self:flex-start;"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="shot" data-shot="viz-02-states" data-dsf="1.25">
+  <div class="shot__cap"><b>V-02</b> Lighting-state study · same background, different overlay data</div>
+  <div class="frame frame--panel" data-mode="panel" style="display:flex;">
+    <div style="grid-column:1/-1;padding:22px 26px;display:flex;flex-direction:column;gap:14px;width:100%;">
+      <div class="row"><div class="display grow" style="font-size:30px;">One image, every lighting state</div><span class="chip chip--warn">PLACEHOLDER ART · APPROXIMATE COLOURS</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"><div class="col" style="gap:6px;"><span class="viz-cap">All off</span><div class="room room--thumb" data-preset="off" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div><div class="col" style="gap:6px;"><span class="viz-cap">Warm · ceiling 3000 K</span><div class="room room--thumb" data-preset="warm" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div><div class="col" style="gap:6px;"><span class="viz-cap">Study · 4000 K</span><div class="room room--thumb" data-preset="study" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div><div class="col" style="gap:6px;"><span class="viz-cap">Movie · strip blue</span><div class="room room--thumb" data-preset="movie" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div><div class="col" style="gap:6px;"><span class="viz-cap">Gaming · teal + red</span><div class="room room--thumb" data-preset="gaming" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div><div class="col" style="gap:6px;"><span class="viz-cap">Day background</span><div class="room room--thumb" data-preset="day" data-no-hotspots data-no-tag style="aspect-ratio:3/2;"></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="shot" data-shot="viz-03-responsive" data-dsf="1.25">
+  <div class="shot__cap"><b>V-03</b> Responsive crop · one 3:2 artwork in panel, phone and desktop containers · safe area</div>
+  <div class="frame frame--panel" data-mode="panel" style="display:flex;">
+    <div style="grid-column:1/-1;padding:22px 26px;display:flex;flex-direction:column;gap:14px;width:100%;">
+      <div class="row"><div class="display grow" style="font-size:30px;">Cover-fit with a safe area</div><span class="chip chip--warn">PLACEHOLDER ART</span></div>
+      <div style="display:grid;grid-template-columns:1.25fr 1.35fr 0.95fr;gap:16px;align-items:end;flex:1;min-height:0;">
+        <div class="col" style="gap:6px;"><span class="viz-cap">Panel hero · ≈ 1.1 : 1</span><div class="room room--thumb" data-preset="warm" data-safe data-cluster="L-04,L-05,L-06,L-07" style="height:300px;"></div></div>
+        <div class="col" style="gap:6px;"><span class="viz-cap">Desktop hero · ≈ 1.9 : 1</span><div class="room room--thumb" data-preset="warm" data-safe style="height:190px;"></div><span class="viz-cap" style="margin-top:8px;">Editor · contain (whole image)</span><div class="room room--thumb room--contain" data-preset="warm" data-safe data-no-hotspots style="height:100px;"></div></div>
+        <div class="col" style="gap:6px;"><span class="viz-cap">Phone card · ≈ 1.5 : 1</span><div class="room room--thumb" data-mode="phone" data-preset="warm" data-safe data-cluster="L-04,L-05,L-06,L-07" style="height:170px;"></div></div>
+      </div>
+      <div class="note" style="font-size:14px;">Green dashed box = safe area (x 15–85 %, y 10–90 %). Put every light and anything important inside it; edges may be cropped. Hotspots closer together than one touch target merge into a cluster (the “4”).</div>
+    </div>
+  </div>
+</section>
+</body>
+<script src="wireframe-kit.js"></script>
+</html>

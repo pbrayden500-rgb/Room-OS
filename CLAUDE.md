@@ -57,18 +57,19 @@ Development proceeds in **approved phases** (see `docs/DEVELOPMENT_ROADMAP.md`).
 - Keep IR transmitters out of opaque enclosures.
 
 **Product quality**
-- Core room controls must keep working without internet, AI services or the 3D model. The 2D fallback must always be usable.
+- Core room controls must keep working without internet, AI services or the room artwork. The list view (no image) must always be usable.
+- The room view is an **image-based hybrid**: an unlit background, separate lighting overlays/masks and normalized hotspots, each independently replaceable (`docs/ROOM_VISUALIZATION_PLAN.md`). Never bake lights into the background. Room geometry, coordinates and artwork stay **labelled placeholders** until the owner provides measurements; the owner creates the final artwork, not the assistant.
 - Each device exposes **capabilities**. Never assume every light supports every feature.
 - Distinguish **requested**, **assumed**, **confirmed** and **unknown** device state. IR and RF lights are one-way, so their state is *assumed* at best.
-- Design for a 7-inch touchscreen first: large touch targets (≥ 9 mm physical) and no tiny text. See `docs/DESIGN_DIRECTION.md`.
+- Design for a 7-inch touchscreen first: large touch targets (≥ 9 mm physical) and no tiny text. See `docs/DESIGN_SYSTEM.md` and `docs/RESPONSIVE_LAYOUTS.md`.
 - Target ARM64 Raspberry Pi OS. Avoid x86-only dependencies.
 
-## 5. Proposed architecture (summary; pending approval)
+## 5. Architecture (summary; stack approved in Phase 3B)
 
 Full details are in `docs/SYSTEM_ARCHITECTURE.md`.
 
 - **Backend:** one Python 3.11+ asyncio service using FastAPI with Uvicorn, Pydantic v2, SQLite (WAL) and REST plus WebSocket. It contains the device registry, capability model, per-transport command queues, adapters, scene engine, routine engine, display manager, power manager, auth and diagnostics.
-- **Frontend:** a React, TypeScript and Vite single-page app with a small state store and a typed API client. The bedroom model uses React Three Fiber (Three.js) with a mandatory 2D SVG fallback. The same app serves the kiosk, phones and desktops through responsive layouts.
+- **Frontend:** a React, TypeScript and Vite single-page app with a small state store and a typed API client. The room view is the hybrid image compositor (CSS layers first; Canvas/WebGL2 only if needed) with the list view as the always-available alternative. 3D (React Three Fiber) is an optional future feature only. The same app serves the kiosk, phones and desktops through responsive layouts.
 - **Kiosk:** Chromium in kiosk mode on the Raspberry Pi OS Wayland desktop (labwc), started at boot under systemd. The desktop is never shown in normal use.
 - **Home Assistant is not a core dependency.** Use the same open-source device libraries directly (python-broadlink, bleak and others); a Home Assistant bridge adapter remains possible later.
 - **Adapters:** `simulated`, `broadlink_ir`, `govee_ble`, `rf_bridge` (ESP32-based, still provisional), `broadlink_sensor`, `system` and future adapters, all behind one interface.
@@ -81,6 +82,7 @@ docs/references/            PRIVATE reference images: never publish
 docs/phases/                Per-phase implementation records
 backend/                    Python service (from Phase 5)
 frontend/                   React/TypeScript app (from Phase 4)
+design/                     Tokens, wireframes, rendered previews and placeholder art (Phase 3B)
 deploy/                     Pi installation, systemd units, kiosk and update scripts (from Phase 6)
 config/                     Example configuration and device profiles (no secrets)
 hardware/                   Enclosure, IR and RF investigation notes and decoded captures (no raw captures)
@@ -91,7 +93,7 @@ hardware/                   Enclosure, IR and RF investigation notes and decoded
 - **Python:** type hints everywhere; `ruff` for lint and format; `mypy --strict` on core modules; `pytest` with `pytest-asyncio`. No blocking I/O on the event loop.
 - **TypeScript:** `strict: true`; ESLint and Prettier; Vitest plus React Testing Library; Playwright for end-to-end tests. No `any` without a comment explaining why.
 - **API:** the backend's OpenAPI schema is the contract, and the frontend client types are generated from it. Validate every input with bounds.
-- **Design tokens:** all colours, spacing, radii and motion come from tokens in `docs/DESIGN_DIRECTION.md`, never hard-coded values.
+- **Design tokens:** all colours, spacing, radii and motion come from `design/tokens/tokens.css` (documented in `docs/DESIGN_SYSTEM.md`), never hard-coded values.
 - **Dependencies:** add them only with justification and pin them with lockfiles. Prefer pure-Python or pure-JS packages, or packages with ARM64 wheels.
 - **Tests:** every adapter passes the shared adapter contract tests against its simulator. Hardware-only tests are marked (`@pytest.mark.hardware`) and are skipped in CI.
 

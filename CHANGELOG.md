@@ -5,6 +5,27 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
+
+- `design/` directory: design tokens (`design/tokens/tokens.css`); HTML wireframe boards for the touchscreen, power and sleep states, iPhone, desktop and the room visualization; 36 rendered previews at real pixel sizes (`design/previews/`, with a gallery README); labelled placeholder room art (SVG); render and optimization scripts.
+- Twelve specifications: `DESIGN_SYSTEM`, `INFORMATION_ARCHITECTURE`, `SCREEN_INVENTORY`, `COMPONENT_SPECIFICATION`, `INTERACTION_SPECIFICATION`, `RESPONSIVE_LAYOUTS`, `ROOM_VISUALIZATION_PLAN`, `ROOM_SURVEY_GUIDE`, `ACCESSIBILITY_SPECIFICATION`, `POWER_MANAGEMENT_UI`, `PROTOTYPE_REVIEW_PLAN` and `PHASE_4_IMPLEMENTATION_PLAN`.
+- Phase record: `docs/phases/PHASE-03B-DESIGN.md`.
+
+### Changed — Phase 3B
+
+- Stack approved (AD-01…AD-06); AD-03 amended to remove React Three Fiber from the core.
+- **Image-based hybrid room visualization** is now the primary room view (AD-10); the 3D room model is an optional future feature (`ROOM_MODEL_SPECIFICATION.md` marked superseded).
+- Time- and sun-based routines are always held while the system clock is untrusted (AD-11, RTN-12).
+- Budget: Christmas items counted conservatively; separate total-value and out-of-pocket ledgers; battery approved as a future feature with no purchase; no RF purchases authorized.
+- Updated: `SYSTEM_ARCHITECTURE`, `PRODUCT_REQUIREMENTS`, `PERFORMANCE_BUDGET`, `TESTING_STRATEGY`, `SECURITY_PLAN` (artwork uploads, previews), `RASPBERRY_PI_DEPLOYMENT_PLAN`, `DESIGN_DIRECTION`, `BUDGET`, `OPEN_QUESTIONS` (Q-01…Q-03 resolved; Q-23…Q-29 added), `DEVELOPMENT_ROADMAP`, `PROJECT_STATUS`, `README` and `CLAUDE.md`.
+- Danger colour contrast corrected from 5.9 : 1 to 5.8 : 1.
+
+### Repository — Phase 3B
+
+- `main` created from the approved 3A commit `37d8e3b`; `phase-3b/design` created from the same commit; `claude/room-os-init-2agltn` preserved. GitHub's default branch could not be changed from the development environment (HTTP 403) and remains the init branch until the owner switches it.
+
+No application code, dependencies, builds, hardware integrations or deployments.
+
 ### Added — Phase 3A: Initialization (2026-12-07)
 
 - Repository structure: `docs/`, `docs/references/`, `docs/phases/`, plus placeholder `backend/`, `frontend/`, `deploy/`, `config/` and `hardware/` directories, each with a README stating its future phase.

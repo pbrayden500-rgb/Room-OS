@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
-| Status | **PROPOSED, pending owner approval.** Tokens are starting points |
+| Document version | 1.1 (Phase 3B) |
+| Status | **PROPOSED, pending owner approval.** This document keeps the *rationale* and reference analysis. The **authoritative tokens and rules are now in `DESIGN_SYSTEM.md`** and `design/tokens/tokens.css` (token names changed from `--color-*` to `--c-*`). Where this document and `DESIGN_SYSTEM.md` differ, `DESIGN_SYSTEM.md` wins |
 | Last updated | 2026-12-07 |
 
 **Style:** cinematic minimalism. Dark, warm, architectural and quiet, with light used as the hero.
@@ -76,7 +76,7 @@ These ratios were computed during initialization, not measured on a physical dis
 | Amber | 8.3 : 1 | 7.4 : 1 | 6.6 : 1 | Accent text and icons |
 | Muted | 7.6 : 1 | 6.8 : 1 | 6.0 : 1 | Secondary text |
 | Faint | 4.0 : 1 | 3.6 : 1 | 3.2 : 1 | **Fails AA for body text.** Large text or decorative only |
-| Danger | 5.9 : 1 | 5.2 : 1 | 4.7 : 1 | Error text |
+| Danger | 5.8 : 1 (corrected in 3B; was listed as 5.9) | 5.2 : 1 | 4.7 : 1 | Error text |
 | OK | 9.3 : 1 | 8.4 : 1 | 7.4 : 1 | Status text |
 | Obsidian text on Amber button | 8.3 : 1 | — | — | Primary buttons |
 
@@ -148,7 +148,7 @@ A global **status strip** is visible everywhere. It shows the time, room tempera
 | Mode | Viewport | Navigation | Home composition |
 |---|---|---|---|
 | **Panel** (kiosk, primary) | about 853–1024 × 480–576 CSS px landscape | Slim **left icon rail** with labels (5 items) | Hero room model on the right about 60%; left column with greeting, clock, quick scenes (3–4 large tiles) and an environment chip; master power always visible |
-| **Phone** | 360–430 px portrait | **Bottom tab bar** (Home, Lights, Scenes, Routines, More) | Greeting, then a compact room card (2D plan by default; 3D optional), scene chips and a light list |
+| **Phone** | 360–430 px portrait | **Bottom tab bar** (Home, Devices, Scenes, Routines, More) | Greeting, then a compact room card (hybrid room image with clustered hotspots), scene chips and a light list |
 | **Tablet / desktop** | ≥ 1024 px | Top or side navigation | Closest to the reference: hero model, card column and a device overview list |
 
 ### 6.3 Key interactions
@@ -222,7 +222,9 @@ A global **status strip** is visible everywhere. It shows the time, room tempera
 - Dynamic type: respect phone text-size settings where practical.
 - Automated `axe-core` checks in Playwright tests (see `TESTING_STRATEGY.md`).
 
-## 11. Next design deliverables (rest of Phase 3, after approval)
+## 11. Next design deliverables (delivered in Phase 3B)
+
+Delivered in Phase 3B: tokens (`design/tokens/tokens.css`), wireframes and previews (`design/`), `DESIGN_SYSTEM.md`, `INFORMATION_ARCHITECTURE.md`, `SCREEN_INVENTORY.md`, `COMPONENT_SPECIFICATION.md`, `INTERACTION_SPECIFICATION.md`, `RESPONSIVE_LAYOUTS.md`, `ACCESSIBILITY_SPECIFICATION.md`. Font samples on real fonts remain for Phase 4 (Q-04). The original list is kept below for history.
 
 1. Moodboard and type samples rendered at panel, phone and desktop sizes.
 2. Low-fidelity wireframes: Home, Lights, device sheet, Scenes and editor, Routines and editor, Settings → Display & Sleep.

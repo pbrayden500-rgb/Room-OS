@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOM OS — Touchscreen wireframes (Phase 3B)</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="wireframes.css">
+</head>
+<body class="board">
+<div>
+  <h1 class="board-title">ROOM OS · 7-inch touchscreen (panel) wireframes</h1>
+  <p class="board-sub">Designed at 1024 × 576 CSS px (kiosk scale factor 1.25 → 1280 × 720 physical). All artwork, names, positions and values are placeholders. Simulation badges are intentional. Static design artifact — not the Phase 4 app.</p>
+</div>
+
+<!-- =========================================================== P-01 HOME -->
+<section class="shot" data-shot="panel-01-home" data-dsf="1.25">
+  <div class="shot__cap"><b>P-01</b> Home dashboard · night · mixed states</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div style="padding:2px 2px 0;">
+            <div class="display" style="font-size:var(--fs-2xl);">Good evening.</div>
+            <div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <div class="card grow row" style="padding:10px 12px;gap:10px;"><span data-icon="cloud" class="muted"></span><div style="line-height:1.2"><b class="num">34°</b> <span class="muted" style="font-size:13px;">Clear</span><div class="muted" style="font-size:12px;">H 41° · L 28°</div></div></div>
+            <div class="card grow row" style="padding:10px 12px;gap:10px;"><span data-icon="thermo" class="muted"></span><div style="line-height:1.2"><b class="num">71°F</b><div class="muted" style="font-size:12px;">42% humidity</div></div></div>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:2px;"><span class="eyebrow">Scenes</span><span class="link">All scenes</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>All off · strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;">
+            <div class="master__ring" data-icon="power"></div>
+            <div class="master__txt"><b>All lights</b><span>4 of 7 on · 1 offline</span></div>
+            <div class="switch is-on"></div>
+          </div>
+        </div>
+        <div class="room" data-preset="mixed">
+          <div class="room__overlay" style="left:18px;bottom:16px;">
+            <div class="display" style="font-size:26px;">Bedroom</div>
+            <div class="muted" style="font-size:var(--fs-sm);">4 on · 2 assumed · 1 unknown</div>
+          </div>
+          <div class="room__overlay row" style="right:14px;bottom:14px;gap:8px;">
+            <button class="btn" style="min-height:48px;padding:0 14px;border-radius:999px;background:rgba(16,16,15,.7);" data-icon="list">List</button>
+            <button class="btn" style="min-height:48px;padding:0 14px;border-radius:999px;background:rgba(16,16,15,.7);" data-icon="moon">Night</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-02 DEVICES -->
+<section class="shot" data-shot="panel-02-devices" data-dsf="1.25">
+  <div class="shot__cap"><b>P-02</b> Devices · all seven lights · groups · discovery</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="devices"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Devices" data-sub="7 lights · 1 offline"></header>
+      <div class="content col" style="gap:12px;">
+        <div class="row" style="gap:10px;">
+          <div class="seg" style="width:520px;"><span class="is-active">All · 7</span><span>On · 4</span><span>Groups · 3</span><span>Attention · 2</span></div>
+          <span class="grow"></span>
+          <button class="btn" data-icon="search">Discover</button>
+          <button class="btn btn--primary" data-icon="plus">Add</button>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="dcard is-on" style="--glow:#ffa757;"><div class="dcard__top"><div class="dcard__icon" data-icon="ceiling"></div><span class="grow"></span><span class="badge-t">RF</span></div><div><div class="dcard__name">Ceiling 1</div><div class="dcard__state">On · 75% · 2700 K</div></div><div class="dcard__foot"><span class="chip chip--assumed">Assumed</span><span class="grow"></span><div class="switch is-on"></div></div></div>
+          <div class="dcard"><div class="dcard__top"><div class="dcard__icon" data-icon="ceiling"></div><span class="grow"></span><span class="badge-t">RF</span></div><div><div class="dcard__name">Ceiling 2</div><div class="dcard__state">Off</div></div><div class="dcard__foot"><span class="chip chip--assumed">Assumed</span><span class="grow"></span><div class="switch"></div></div></div>
+          <div class="dcard is-offline"><div class="dcard__top"><div class="dcard__icon" data-icon="ceiling"></div><span class="grow"></span><span class="badge-t">RF</span></div><div><div class="dcard__name">Ceiling 3</div><div class="dcard__state">RF bridge not connected</div></div><div class="dcard__foot"><span class="chip chip--offline">Offline</span><span class="grow"></span><div class="switch is-disabled"></div></div></div>
+          <div class="dcard is-on" style="--glow:#ffa757;"><div class="dcard__top"><div class="dcard__icon" data-icon="ceiling"></div><span class="grow"></span><span class="badge-t">RF</span></div><div><div class="dcard__name">Ceiling 4</div><div class="dcard__state">On · 40% · 2700 K</div></div><div class="dcard__foot"><span class="chip chip--assumed">Assumed</span><span class="grow"></span><div class="switch is-on"></div></div></div>
+          <div class="dcard is-on" style="--glow:#ff7626;"><div class="dcard__top"><div class="dcard__icon" data-icon="strip"></div><span class="grow"></span><span class="badge-t">BLE</span></div><div><div class="dcard__name">LED Strip</div><div class="dcard__state">On · 95% · Amber</div></div><div class="dcard__foot"><span class="chip chip--confirmed">Confirmed</span><span class="grow"></span><div class="switch is-on"></div></div></div>
+          <div class="dcard is-on" style="--glow:#ff6040;"><div class="dcard__top"><div class="dcard__icon" data-icon="bulb"></div><span class="grow"></span><span class="badge-t">IR</span></div><div><div class="dcard__name">Accent A</div><div class="dcard__state">On · coral · level ~3/5</div></div><div class="dcard__foot"><span class="chip chip--assumed">Assumed</span><span class="grow"></span><div class="switch is-on"></div></div></div>
+          <div class="dcard"><div class="dcard__top"><div class="dcard__icon" data-icon="bulb"></div><span class="grow"></span><span class="badge-t">IR</span></div><div><div class="dcard__name">Accent B</div><div class="dcard__state">State unknown since restart</div></div><div class="dcard__foot"><span class="chip chip--unknown">Unknown</span><span class="grow"></span><button class="btn" style="min-height:40px;padding:0 12px;font-size:14px;">Set state</button></div></div>
+          <div class="dcard" style="border-style:dashed;align-items:center;justify-content:center;color:var(--c-text-muted);"><span data-icon="plus" data-icon-class="i--lg"></span><div style="font-weight:600;">Add device</div><div class="note" style="text-align:center;">IR learn · BLE scan · RF bridge</div></div>
+        </div>
+        <div class="row" style="gap:10px;">
+          <span class="eyebrow" style="width:70px;">Groups</span>
+          <div class="master grow" style="min-height:64px;padding:0 14px;border-radius:16px;"><span data-icon="ceiling" class="muted"></span><div class="master__txt"><b>Ceiling</b><span>2 of 4 on · 1 offline</span></div><div class="switch is-on"></div></div>
+          <div class="master grow" style="min-height:64px;padding:0 14px;border-radius:16px;"><span data-icon="bulb" class="muted"></span><div class="master__txt"><b>Accents</b><span>1 on · 1 unknown</span></div><div class="switch is-on"></div></div>
+          <div class="master grow" style="min-height:64px;padding:0 14px;border-radius:16px;"><span data-icon="strip" class="muted"></span><div class="master__txt"><b>Desk side</b><span>Strip + Accent A</span></div><div class="switch is-on"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-03 DEVICE SHEET -->
+<section class="shot" data-shot="panel-03-device-sheet" data-dsf="1.25">
+  <div class="shot__cap"><b>P-03</b> Device control sheet · LED strip (BLE, RGB) · opened from a hotspot or card</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:minmax(0,1fr);">
+        <div class="room" data-preset="mixed" data-selected="L-03"></div>
+      </div>
+    </div>
+    <div class="scrim" style="background:rgba(8,8,7,.35);"></div>
+    <aside class="sheet sheet--side" style="gap:10px;">
+      <div class="sheet__head">
+        <div class="dcard__icon" style="background:#ff7626;color:#10100f;box-shadow:0 0 18px rgba(255,118,38,.7);" data-icon="strip"></div>
+        <div class="grow"><div class="h-sheet" style="font-size:26px;">LED Strip</div><div class="note">L-03 · BLE · Govee H617A profile</div>
+          <div class="row" style="gap:6px;margin-top:6px;"><span class="chip chip--confirmed" data-icon="check" data-icon-class="i--sm">Confirmed</span><span class="chip chip--sim">SIMULATED</span></div></div>
+        <div class="row" style="gap:10px;"><div class="switch is-on" aria-label="Power"></div><button class="btn btn--icon" data-icon="close" aria-label="Close"></button></div>
+      </div>
+      <div class="slider" style="--v:95%;min-height:60px;"><div class="slider__fill"></div><span class="slider__label" data-icon="sun">Brightness</span><span class="slider__value">95%</span></div>
+      <div class="seg"><span class="is-active">Colour</span><span>White</span><span>Effects</span></div>
+      <div class="row" style="gap:18px;align-items:center;">
+        <div class="wheel-wrap"><div class="wheel"></div><div class="wheel-thumb" style="--a:-62deg;--swatch:#ff7626;"></div><div class="wheel-center" style="--swatch:#ff7626;">FF7626</div></div>
+        <div class="swatches grow" style="--cols:3;">
+          <div class="swatch is-active" style="--s:#ff7626"></div><div class="swatch" style="--s:#ffb15c"></div><div class="swatch" style="--s:#ff3d2e"></div>
+          <div class="swatch" style="--s:#2a5aff"></div><div class="swatch" style="--s:#1ecdc3"></div><div class="swatch" style="--s:#ffe7c7"></div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:auto;">Real H617A state read-back is <b>[UNVERIFIED]</b>; until tested the real strip shows <i>Assumed</i>.</div>
+      <div class="row" style="gap:8px;"><button class="btn grow" data-icon="star">Save as scene</button><button class="btn" data-icon="pulse">Details</button></div>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================================================== P-04 SCENES -->
+<section class="shot" data-shot="panel-04-scenes" data-dsf="1.25">
+  <div class="shot__cap"><b>P-04</b> Scenes library · favourites · one-tap activation</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="scenes"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Scenes" data-sub="8 scenes · Relax active"></header>
+      <div class="content col" style="gap:14px;">
+        <div class="row"><div class="tabs"><span class="is-active">All</span><span data-icon="star">Favourites</span><span>Mine</span><span>Built-in</span></div><span class="grow"></span><button class="btn btn--primary" data-icon="plus">New scene</button></div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;flex:1;">
+          <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;"><span class="star" data-icon="star"></span><b style="font-size:20px;">Relax</b><small>Active · 5 lights · 2 s fade</small></div>
+          <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;"><span class="star" data-icon="star"></span><b style="font-size:20px;">Movie</b><small>Strip blue · Accent B low</small></div>
+          <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;"><span class="star" data-icon="star"></span><b style="font-size:20px;">Study</b><small>Ceiling 4000 K · desk accent</small></div>
+          <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;"><span class="star" data-icon="star"></span><b style="font-size:20px;">Sleep</b><small>All off · strip ember 20%</small></div>
+          <div class="scene-tile" style="--g1:#16a39a;--g2:#5a1410;"><b style="font-size:20px;">Gaming</b><small>Strip teal · Accent A red</small></div>
+          <div class="scene-tile" style="--g1:#f0e2c8;--g2:#a08a62;"><b style="font-size:20px;">Bright</b><small>All on · 100% · 4000 K</small></div>
+          <div class="scene-tile" style="--g1:#c4762b;--g2:#1a1410;"><b style="font-size:20px;">Wind down</b><small>Used by a routine</small></div>
+          <div class="scene-tile" style="border-style:dashed;align-items:center;justify-content:center;"><span data-icon="plus" class="muted"></span><small>Capture current room</small></div>
+        </div>
+        <div class="note">Long-press a tile to edit, duplicate or reorder. Scenes only include settings each light can actually perform.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-05 SCENE EDITOR -->
+<section class="shot" data-shot="panel-05-scene-editor" data-dsf="1.25">
+  <div class="shot__cap"><b>P-05</b> Scene editor · per-device settings · live preview</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="scenes"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Edit scene"></header>
+      <div class="content" style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:10px;min-height:0;">
+          <div class="field"><span class="field__label">Name</span><div class="field__box">Study<span class="grow"></span><span data-icon="edit" class="muted"></span></div></div>
+          <div class="list">
+            <div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 1–2</b><span>On · 90% · 4000 K</span></div><span data-icon="chev" class="muted"></span></div>
+            <div class="list-row is-selected"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 3–4</b><span>On · 70% · 4000 K</span></div><span data-icon="chev" class="muted"></span></div>
+            <div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A</b><span>On · cool white · level 3</span></div><span data-icon="chev" class="muted"></span></div>
+            <div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>Not included</span></div><div class="switch"></div></div>
+            <div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent B</b><span>Not included</span></div><div class="switch"></div></div>
+          </div>
+          <div class="row" style="gap:8px;"><span class="muted" style="font-size:14px;">Fade</span><div class="stepper grow"><button class="btn">−</button><div class="stepper__mid"><b>2 s</b></div><button class="btn">+</button></div></div>
+        </div>
+        <div class="col" style="gap:10px;min-height:0;">
+          <div class="room grow" data-preset="study" data-labels="L-06,L-07" data-selected="L-06">
+            <div class="room__overlay row" style="right:12px;bottom:12px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(16,16,15,.78);"><span class="row" style="gap:6px;font-size:14px;" data-icon="eye">Preview on lights</span><div class="switch is-on"></div></div>
+          </div>
+          <div class="row" style="gap:10px;"><span class="note grow">IR and RF lights cannot report back; after activation their state shows as <i>Assumed</i>.</span><button class="btn">Cancel</button><button class="btn btn--primary" data-icon="check">Save scene</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-06 ROUTINES -->
+<section class="shot" data-shot="panel-06-routines" data-dsf="1.25">
+  <div class="shot__cap"><b>P-06</b> Routines · next run · invalid-clock safety banner · history tab</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="routines"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Routines" data-sub="4 routines" data-time="--:--"></header>
+      <div class="content col" style="gap:12px;">
+        <div class="banner banner--warn"><span data-icon="alert"></span><div class="grow"><b>Clock not synchronised.</b> Time-based routines are paused until the time is confirmed (no network time and no RTC battery yet). Sensor and manual triggers still work.</div><button class="btn" style="min-height:48px;">Set time</button></div>
+        <div class="row"><div class="tabs"><span class="is-active">Routines</span><span>History</span><span>Overrides</span></div><span class="grow"></span><button class="btn btn--primary" data-icon="plus">New routine</button></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;flex:1;min-height:0;">
+          <div class="list">
+            <div class="list-row" style="min-height:72px;"><span data-icon="moon" class="muted"></span><div class="list-row__main"><b>Wind down</b><span>Every day · 10:30 PM · Scene “Wind down”, then off after 30 min</span></div><span class="chip chip--warn">Paused · clock</span><div class="switch is-on"></div></div>
+            <div class="list-row" style="min-height:72px;"><span data-icon="sun" class="muted"></span><div class="list-row__main"><b>Wake glow</b><span>Weekdays · 6:45 AM · Ceiling 1–2 fade up over 15 min</span></div><span class="chip chip--warn">Paused · clock</span><div class="switch is-on"></div></div>
+            <div class="list-row" style="min-height:72px;"><span data-icon="thermo" class="muted"></span><div class="list-row__main"><b>Too warm</b><span>When temperature &gt; 78 °F for 10 min · notify</span></div><span class="chip chip--confirmed">Active</span><div class="switch is-on"></div></div>
+            <div class="list-row" style="min-height:72px;"><span data-icon="eye" class="muted"></span><div class="list-row__main"><b>Night path</b><span>When motion after 11 PM · strip 10% amber for 2 min</span></div><span class="tag-future">NEEDS SENSOR</span><div class="switch is-disabled"></div></div>
+          </div>
+          <div class="col" style="gap:10px;">
+            <div class="card col" style="gap:6px;"><span class="eyebrow">Next up</span><div class="display" style="font-size:26px;">Wind down</div><div class="note">Tonight 10:30 PM — waiting for a valid clock.</div></div>
+            <div class="card col" style="gap:8px;"><span class="eyebrow">Override</span><button class="btn btn--block">Skip tonight</button><button class="btn btn--block btn--ghost">Pause all · 1 h</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-07 ROUTINE EDITOR -->
+<section class="shot" data-shot="panel-07-routine-editor" data-dsf="1.25">
+  <div class="shot__cap"><b>P-07</b> Routine editor · When / Only if / Then / Options</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="routines"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Edit routine"></header>
+      <div class="content col" style="gap:12px;">
+        <div class="row" style="gap:10px;"><div class="field__box grow" style="font-size:20px;">Wind down<span class="grow"></span><span class="muted" style="font-size:14px;">Enabled</span><div class="switch is-on"></div></div><button class="btn btn--icon btn--danger" data-icon="close" aria-label="Delete routine"></button><button class="btn" data-icon="pulse">Test (sim)</button><button class="btn btn--primary" data-icon="check">Save</button></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1.25fr;flex:1;min-height:0;">
+          <div class="card col" style="gap:10px;"><span class="eyebrow">1 · When</span>
+            <div class="seg"><span class="is-active">Time</span><span>Sensor</span></div>
+            <div class="display num" style="font-size:40px;text-align:center;">10:30 <small style="font-size:18px;">PM</small></div>
+            <div class="row" style="gap:4px;justify-content:space-between;"><span class="chip chip--accent">M</span><span class="chip chip--accent">T</span><span class="chip chip--accent">W</span><span class="chip chip--accent">T</span><span class="chip chip--accent">F</span><span class="chip chip--accent">S</span><span class="chip chip--accent">S</span></div>
+            <div class="note">Sunset triggers need an approximate location (stored on the Pi only). Off.</div>
+          </div>
+          <div class="card col" style="gap:10px;"><span class="eyebrow">2 · Only if</span>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>A light is on</b></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>Room ≤ 74 °F</b></div><div class="switch"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>No motion 10 min</b><span>Needs sensor</span></div><span class="tag-future">FUTURE</span></div>
+            <button class="btn btn--ghost" data-icon="plus" style="margin-top:auto;">Condition</button>
+          </div>
+          <div class="card col" style="gap:10px;"><span class="eyebrow">3 · Then</span>
+            <div class="action-card"><div class="action-row"><i></i><b>Scene · Wind down</b></div><div class="note">Fade over 10 min</div></div>
+            <div class="note" style="text-align:center;">↓ wait 30 min</div>
+            <div class="action-card"><div class="action-row"><i style="--c:90 90 90"></i><b>All lights · off</b></div></div>
+            <button class="btn btn--ghost" data-icon="plus" style="margin-top:auto;">Action</button>
+          </div>
+          <div class="card col" style="gap:8px;"><span class="eyebrow">4 · Options</span>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>Respect manual changes</b><span>Skip if lights changed &lt; 15 min ago</span></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>Catch up if missed</b><span>Up to 10 min late</span></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>Never with invalid clock</b><span>Always on</span></div><span data-icon="lock" class="muted"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-08 ASSISTANT -->
+<section class="shot" data-shot="panel-08-assistant" data-dsf="1.25">
+  <div class="shot__cap"><b>P-08</b> AI assistant · validated actions with confirmation · optional, off by default</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Assistant" data-sub="Optional · cloud provider"></header>
+      <div class="content" style="display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div class="col grow" style="gap:12px;min-height:0;">
+            <div class="bubble bubble--me">Make it cosy for reading in bed.</div>
+            <div class="bubble bubble--ai" style="max-width:88%;display:flex;flex-direction:column;gap:10px;">
+              <span>Here’s a warm reading setup. I’ll change 3 lights:</span>
+              <div class="action-card">
+                <div class="action-row"><i style="--c:255 167 87"></i>Ceiling 1 · on · 45% · 2700 K <span class="grow"></span><span class="chip chip--assumed" style="height:22px;font-size:12px;">assumed after</span></div>
+                <div class="action-row"><i style="--c:255 118 38"></i>LED Strip · amber · 30%</div>
+                <div class="action-row"><i style="--c:70 70 70"></i>Ceiling 2–4 · off</div>
+              </div>
+              <div class="row" style="gap:8px;"><button class="btn btn--primary" data-icon="check">Run</button><button class="btn" data-icon="star">Save as scene</button><button class="btn btn--ghost">Cancel</button><span class="grow"></span><button class="btn btn--icon btn--ghost" aria-label="Good">👍</button><button class="btn btn--icon btn--ghost" aria-label="Bad">👎</button></div>
+            </div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <div class="field__box grow" style="min-height:60px;"><span class="muted">Ask about your room…</span></div>
+            <button class="btn btn--icon" style="width:60px;min-height:60px;opacity:.45;" data-icon="mic" aria-label="Voice (future)"></button>
+            <button class="btn btn--icon btn--primary" style="width:60px;min-height:60px;" data-icon="send" aria-label="Send"></button>
+          </div>
+        </div>
+        <div class="col" style="gap:10px;">
+          <span class="eyebrow">Try</span>
+          <div class="list">
+            <div class="list-row"><div class="list-row__main"><b>Why is Ceiling 3 offline?</b></div></div>
+            <div class="list-row"><div class="list-row__main"><b>Draft a weekday wake-up</b></div></div>
+            <div class="list-row"><div class="list-row__main"><b>Suggest a movie scene</b></div></div>
+          </div>
+          <div class="card col" style="gap:6px;margin-top:auto;"><div class="row" style="gap:8px;"><span data-icon="shield" class="muted"></span><b style="font-size:14px;">What it can do</b></div><div class="note">Only whitelisted ROOM OS actions. No shell, files or network. Multi-light and routine changes always ask first. Lights work without it.</div></div>
+          <div class="row" style="gap:6px;"><span class="tag-future">VOICE · FUTURE</span><span class="chip chip--sim">SIM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-09 MUSIC SYNC -->
+<section class="shot" data-shot="panel-09-music" data-dsf="1.25">
+  <div class="shot__cap"><b>P-09</b> Music sync · capability-aware participation · honest limitations</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Music sync" data-sub="Stopped"></header>
+      <div class="content" style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;">
+        <div class="col" style="gap:12px;">
+          <div class="card col" style="gap:10px;">
+            <div class="section-h"><span class="eyebrow">Source</span><span class="chip chip--sim">SIMULATED INPUT</span></div>
+            <div class="seg"><span class="is-active">Microphone</span><span>Device music mode</span><span>Line-in <span class="tag-future">FUTURE</span></span></div>
+            <div class="eq"><i style="--h:30%"></i><i style="--h:55%"></i><i style="--h:80%"></i><i style="--h:62%"></i><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:92%"></i><i style="--h:58%"></i><i style="--h:36%"></i><i style="--h:48%"></i><i style="--h:66%"></i><i style="--h:40%"></i><i style="--h:26%"></i><i style="--h:34%"></i><i style="--h:22%"></i><i style="--h:15%"></i></div>
+            <div class="note">No microphone detected — showing a simulated signal. Audio never leaves the Pi.</div>
+          </div>
+          <div class="slider" style="--v:62%;min-height:60px;"><div class="slider__fill"></div><span class="slider__label" data-icon="pulse">Sensitivity</span><span class="slider__value">62%</span></div>
+          <div class="seg" style="min-height:60px;"><span class="is-active">Pulse</span><span>Colour cycle</span><span>Ambient</span><span>Strobe</span></div>
+          <div class="row" style="margin-top:auto;gap:10px;"><span class="note grow">Strobe is limited to ≤ 3 flashes/s and disabled when reduced motion is on.</span><button class="btn btn--primary" style="min-height:64px;padding:0 32px;" data-icon="music">Start</button></div>
+        </div>
+        <div class="col" style="gap:8px;">
+          <span class="eyebrow">Which lights can follow</span>
+          <div class="list">
+            <div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>Beat-level · BLE rate <b style="display:inline;">[NEEDS-TEST]</b></span></div><div class="switch is-on"></div></div>
+            <div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A · B</b><span>Slow colour changes only (IR, one-way)</span></div><div class="switch"></div></div>
+            <div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 1–4</b><span>Not supported · stay as they are</span></div><span class="chip chip--unknown">N/A</span></div>
+          </div>
+          <div class="banner banner--info"><span data-icon="alert"></span><span>The strip’s own built-in music mode is <b>[UNVERIFIED]</b> over BLE.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-10 ENVIRONMENT -->
+<section class="shot" data-shot="panel-10-environment" data-dsf="1.25">
+  <div class="shot__cap"><b>P-10</b> Environment · temperature & humidity · history · future sensors</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="climate"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Climate"></header>
+      <div class="content" style="display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;">
+        <div class="col" style="gap:12px;">
+          <div class="row" style="gap:12px;">
+            <div class="card grow col" style="gap:4px;"><span class="eyebrow">Temperature</span><div class="display num" style="font-size:64px;">71.2<small style="font-size:26px;" class="muted">°F</small></div><div class="note">Comfort range 66–74 °F · steady</div></div>
+            <div class="card grow col" style="gap:4px;"><span class="eyebrow">Humidity</span><div class="display num" style="font-size:64px;">42<small style="font-size:26px;" class="muted">%</small></div><div class="note">Comfortable · 30–55%</div></div>
+          </div>
+          <div class="card col" style="gap:8px;flex:1;">
+            <div class="section-h"><span class="eyebrow">Last 24 hours</span><div class="seg" style="width:240px;"><span class="is-active">24 h</span><span>7 d</span><span>30 d</span></div></div>
+            <div class="chart" style="flex:1;height:auto;">
+              <svg viewBox="0 0 600 160" preserveAspectRatio="none"><path d="M0 95 C60 92 90 80 140 84 S230 110 290 100 380 60 440 66 540 88 600 80" fill="none" stroke="#e89a42" stroke-width="2.5"/><path d="M0 120 C70 118 120 126 180 122 S300 108 360 112 480 124 600 118" fill="none" stroke="#9fb8c8" stroke-width="2" stroke-dasharray="6 5"/></svg>
+              <div class="chart__axis"><span>9 PM</span><span>3 AM</span><span>9 AM</span><span>3 PM</span><span>Now</span></div>
+            </div>
+            <div class="row" style="gap:14px;font-size:13px;"><span class="row" style="gap:6px;"><i style="width:14px;height:3px;background:var(--c-accent);display:inline-block;"></i>Temperature</span><span class="row" style="gap:6px;"><i style="width:14px;height:3px;background:var(--c-info);display:inline-block;"></i>Humidity</span></div>
+          </div>
+        </div>
+        <div class="col" style="gap:10px;">
+          <div class="card col" style="gap:6px;"><span class="eyebrow">Source</span><b>BroadLink HTS2 probe</b><div class="note">Read via RM4 Mini every 60 s</div><div class="row" style="gap:6px;"><span class="chip chip--sim">SIMULATED</span><span class="tag-test">NEEDS-TEST</span></div></div>
+          <span class="eyebrow" style="margin-top:4px;">Future sensors</span>
+          <div class="list">
+            <div class="list-row"><span data-icon="eye" class="muted"></span><div class="list-row__main"><b>Motion</b><span>Not installed</span></div></div>
+            <div class="list-row"><span data-icon="sun" class="muted"></span><div class="list-row__main"><b>Light level</b><span>Not installed</span></div></div>
+            <div class="list-row"><span data-icon="cloud" class="muted"></span><div class="list-row__main"><b>Air quality</b><span>Not installed</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-11 ROOM EDITOR -->
+<section class="shot" data-shot="panel-11-room-editor" data-dsf="1.25">
+  <div class="shot__cap"><b>P-11</b> Room editor · drag hotspots · overlay handles · safe area · replace artwork</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Room editor" data-sub="Unsaved changes"></header>
+      <div class="content" style="display:grid;grid-template-columns:60px minmax(0,1fr) 270px;gap:12px;">
+        <div class="tool-col">
+          <div class="tool-btn is-active" data-icon="grip">Move</div>
+          <div class="tool-btn" data-icon="sun">Glow</div>
+          <div class="tool-btn" data-icon="image">Art</div>
+          <div class="tool-btn" data-icon="eye">Hit</div>
+          <div class="tool-btn" data-icon="moon">Day</div>
+        </div>
+        <div class="room" data-preset="mixed" data-labels="L-02,L-03" data-selected="L-01" data-show-hit data-safe>
+          <div class="room__stage" style="pointer-events:none;z-index:15;"><div class="handle-box" style="--x:0.677;--y:0.452;--w:0.3;--h:0.38;"><i style="left:-7px;top:calc(50% - 7px);"></i><i style="right:-7px;top:calc(50% - 7px);"></i><i style="top:-7px;left:calc(50% - 7px);"></i><i style="bottom:-7px;left:calc(50% - 7px);"></i></div></div>
+          <div class="room__overlay" style="left:12px;bottom:12px;"><span class="chip chip--warn" style="background:rgba(16,16,15,.75);">Positions are placeholders until measurements are confirmed</span></div>
+        </div>
+        <div class="col" style="gap:10px;min-height:0;">
+          <div><div class="h-sheet" style="font-size:24px;">Accent A</div><div class="note">L-01 · IR · hotspot + glow overlay</div></div>
+          <div class="row" style="gap:12px;align-items:center;">
+            <div class="nudge"><span></span><span data-icon="chev" style="transform:rotate(-90deg)"></span><span></span><span data-icon="back"></span><span class="c">1 px</span><span data-icon="chev"></span><span></span><span data-icon="chev" style="transform:rotate(90deg)"></span><span></span></div>
+            <dl class="kv grow" style="grid-template-columns:auto 1fr;"><dt>x</dt><dd>0.677</dd><dt>y</dt><dd>0.452</dd><dt>w</dt><dd>0.30</dd><dt>h</dt><dd>0.38</dd></dl>
+          </div>
+          <div class="seg"><span class="is-active">Procedural</span><span>Mask image</span></div>
+          <div class="slider" style="--v:80%;"><div class="slider__fill"></div><span class="slider__label">Glow strength</span><span class="slider__value">0.8</span></div>
+          <button class="btn btn--block" data-icon="image">Replace artwork…</button>
+          <div class="row" style="gap:8px;margin-top:auto;"><button class="btn grow">Discard</button><button class="btn btn--primary grow" data-icon="check">Save</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-12 CUSTOMIZATION -->
+<section class="shot" data-shot="panel-12-customization" data-dsf="1.25">
+  <div class="shot__cap"><b>P-12</b> Customization · accent · home widgets · motion · accessibility</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Customize"></header>
+      <div class="content" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="col" style="gap:12px;">
+          <div class="card col" style="gap:10px;"><span class="eyebrow">Accent</span>
+            <div class="swatches" style="--cols:6;"><div class="swatch is-active" style="--s:#e89a42"></div><div class="swatch" style="--s:#f3d4a3"></div><div class="swatch" style="--s:#d9774a"></div><div class="swatch" style="--s:#b9c39a"></div><div class="swatch" style="--s:#9fb8c8"></div><div class="swatch" style="--s:#d8b46a"></div></div>
+            <div class="note">Amber (default) · Ivory · Copper · Sage · Steel · Brass. All pass 4.5 : 1 on the background.</div></div>
+          <div class="card col" style="gap:10px;"><span class="eyebrow">Theme</span><div class="seg"><span class="is-active">Night (dark)</span><span>Dim warm</span><span>Follow time</span></div></div>
+          <div class="card col" style="gap:10px;"><span class="eyebrow">Motion</span><div class="seg"><span class="is-active">Full</span><span>Reduced</span><span>Off</span></div><div class="note">Light fades on the room image follow this setting.</div></div>
+        </div>
+        <div class="col" style="gap:12px;">
+          <div class="card col" style="gap:4px;padding-bottom:6px;"><div class="section-h"><span class="eyebrow">Home widgets</span><span class="link">Reorder</span></div>
+            <div class="list-row" style="padding:0;"><span data-icon="grip" class="faint"></span><div class="list-row__main"><b>Weather</b></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;"><span data-icon="grip" class="faint"></span><div class="list-row__main"><b>Climate</b></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><span data-icon="grip" class="faint"></span><div class="list-row__main"><b>Quick scenes (4)</b></div><div class="switch is-on"></div></div>
+            <div class="note" style="padding:2px 0 6px;">More: next routine, music, clock — add from the widget library.</div>
+          </div>
+          <div class="card col" style="gap:4px;"><span class="eyebrow">Accessibility</span>
+            <div class="list-row" style="padding:0;"><div class="list-row__main"><b>Larger text</b></div><span class="muted" style="font-size:13px;">+20%</span><div class="switch"></div></div>
+            <div class="list-row" style="padding:0;"><div class="list-row__main"><b>Always show hotspot labels</b></div><div class="switch is-on"></div></div>
+            <div class="list-row" style="padding:0;border:0;"><div class="list-row__main"><b>High-contrast outlines</b></div><div class="switch"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-13 SYSTEM · DISPLAY & SLEEP -->
+<section class="shot" data-shot="panel-13-settings-display" data-dsf="1.25">
+  <div class="shot__cap"><b>P-13</b> System settings · Display &amp; sleep · wall vs battery timers · wake-shield</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Settings"></header>
+      <div class="content" style="display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;">
+        <div class="sub-nav">
+          <span class="is-active" data-icon="sun">Display &amp; sleep</span><span data-icon="wifi">Network</span><span data-icon="lock">Access &amp; PIN</span><span data-icon="shield">Remote access</span><span data-icon="refresh">Updates</span><span data-icon="list">Backups</span><span data-icon="battery">Power</span><span data-icon="pulse">Diagnostics</span>
+        </div>
+        <div class="col" style="gap:10px;min-height:0;">
+          <div class="slider" style="--v:70%;min-height:60px;"><div class="slider__fill"></div><span class="slider__label" data-icon="sun">Screen brightness</span><span class="slider__value">70%</span></div>
+          <div class="card row" style="gap:12px;padding:10px 16px;"><div class="grow"><b>Dim at night</b><div class="note">10:00 PM – 7:00 AM · 20% brightness</div></div><div class="switch is-on"></div></div>
+          <div class="card col" style="gap:8px;padding:10px 16px;">
+            <div class="row"><b class="grow">Sleep after · on wall power</b><span class="muted">2 min</span></div>
+            <div class="seg"><span>30 s</span><span>1 min</span><span class="is-active">2 min</span><span>5 min</span><span>10 min</span><span>Never</span></div>
+            <div class="row"><b class="grow">Sleep after · on battery</b><span class="muted">30 s</span><span class="tag-future">FUTURE · NO BATTERY YET</span></div>
+          </div>
+          <div class="card row" style="gap:12px;padding:10px 16px;"><div class="grow"><b>Ambient clock before sleep</b><div class="note">Dimmed clock for 1 min, then screen off</div></div><div class="switch is-on"></div></div>
+          <div class="row" style="gap:10px;"><div class="banner banner--info grow"><span data-icon="lock"></span><span>The first touch only wakes the screen. Lights keep running while it sleeps.</span></div><button class="btn btn--primary" style="min-height:60px;" data-icon="moon">Sleep now</button></div>
+          <div class="note"><span class="tag-test">NEEDS-TEST</span>&nbsp; Backlight control, touch-to-wake and power draw are not yet verified on the Pi.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-14 DIAGNOSTICS -->
+<section class="shot" data-shot="panel-14-diagnostics" data-dsf="1.25">
+  <div class="shot__cap"><b>P-14</b> Diagnostics · Pi health · adapters simulated vs physical · command history · errors</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="more"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Diagnostics" data-sub="Simulation mode"></header>
+      <div class="content col" style="gap:12px;">
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="card metric"><span class="metric__l">SoC temperature</span><span class="metric__v">52.3<small>°C</small></span><div class="bar" style="--v:40%"><i></i></div></div>
+          <div class="card metric"><span class="metric__l">CPU</span><span class="metric__v">7<small>%</small></span><div class="bar" style="--v:7%"><i></i></div></div>
+          <div class="card metric"><span class="metric__l">Memory</span><span class="metric__v">1.1<small>/ 4 GB</small></span><div class="bar" style="--v:28%"><i></i></div></div>
+          <div class="card metric"><span class="metric__l">Uptime · clock</span><span class="metric__v">3<small>d</small></span><span class="note">NTP synced</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;flex:1;min-height:0;">
+          <div class="card" style="padding:4px 6px;"><table class="table"><thead><tr><th>Adapter</th><th>Lights</th><th>Mode</th><th>Health</th></tr></thead><tbody>
+            <tr><td>broadlink_ir</td><td>L-01 L-02</td><td><span class="chip chip--sim">SIMULATED</span></td><td><span class="dot"></span> OK</td></tr>
+            <tr><td>govee_ble</td><td>L-03</td><td><span class="chip chip--sim">SIMULATED</span></td><td><span class="dot"></span> OK</td></tr>
+            <tr><td>rf_bridge</td><td>L-04–07</td><td><span class="chip chip--sim">SIMULATED</span></td><td><span class="dot dot--danger"></span> 1 fault</td></tr>
+            <tr><td>broadlink_sensor</td><td>HTS2</td><td><span class="chip chip--sim">SIMULATED</span></td><td><span class="dot"></span> OK</td></tr>
+          </tbody></table>
+          <div class="divider" style="margin:4px 12px;"></div>
+          <div class="row" style="padding:8px 12px;gap:10px;"><span data-icon="alert" style="color:var(--c-warn)"></span><div class="grow" style="font-size:14px;"><b>Errors · 1 today</b><div class="note">21:38 rf_bridge — injected fault (simulator)</div></div><button class="btn">Logs</button></div></div>
+          <div class="col" style="gap:10px;min-height:0;">
+            <div class="list">
+              <div class="list-row"><span class="num muted" style="font-size:13px;">21:40</span><div class="list-row__main"><b>Scene Relax · 5 commands</b><span>4 sent · assumed, 1 confirmed</span></div></div>
+              <div class="list-row"><span class="num muted" style="font-size:13px;">21:38</span><div class="list-row__main"><b style="color:var(--c-danger)">Ceiling 3 · on → failed</b><span>Simulated fault: bridge unreachable</span></div></div>
+            </div>
+            <div class="card col" style="gap:6px;padding:10px 16px;"><span class="eyebrow">Connectivity</span><dl class="kv"><dt>Wi-Fi</dt><dd>Connected · −52 dBm</dd><dt>Bluetooth</dt><dd>Adapter OK · 1 device</dd><dt>Remote access</dt><dd>Off</dd></dl></div>
+            <div class="card row" style="gap:10px;"><span data-icon="alert" class="muted"></span><div class="grow"><b>Hardware tests</b><div class="note">None run yet — all results are simulated.</div></div><button class="btn">Open</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-15 SETUP · WELCOME -->
+<section class="shot" data-shot="panel-15-setup-welcome" data-dsf="1.25">
+  <div class="shot__cap"><b>P-15</b> First launch · welcome · simulation mode choice</div>
+  <div class="frame frame--panel" data-mode="panel" style="display:flex;">
+    <div class="setup" style="width:100%;">
+      <div class="row"><div class="brand" style="flex-direction:row;margin:0;gap:12px;"><div class="brand__mark"></div><div class="brand__word" style="font-size:12px;">ROOM&nbsp;OS</div></div><span class="grow"></span><div class="steps"><i class="is-done"></i><i></i><i></i><i></i><i></i><i></i></div><span class="muted" style="font-size:14px;">1 of 6</span></div>
+      <div><div class="display" style="font-size:48px;">Welcome to your room.</div><div class="muted" style="font-size:18px;margin-top:6px;">Let’s set up the screen, your lights and how you get in from your phone.</div></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="choice is-active"><span class="radio"></span><div class="col" style="gap:6px;"><b style="font-size:19px;">Start in simulation</b><span class="note" style="font-size:15px;">Try everything with virtual lights. Every screen shows a SIMULATION badge. Recommended until each light is tested.</span></div></div>
+        <div class="choice"><span class="radio"></span><div class="col" style="gap:6px;"><b style="font-size:19px;">Connect real devices</b><span class="note" style="font-size:15px;">Find the RM4 Mini and the strip, then learn remotes. RF ceiling lights need the RF bridge (not built yet).</span></div></div>
+      </div>
+      <div class="row" style="margin-top:auto;"><span class="note grow">You can switch any light between simulated and real later in Devices.</span><button class="btn" style="min-height:60px;">Restore backup</button><button class="btn btn--primary" style="min-height:60px;padding:0 36px;">Continue</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-16 SETUP · ACCOUNT (OSK) -->
+<section class="shot" data-shot="panel-16-setup-account" data-dsf="1.25">
+  <div class="shot__cap"><b>P-16</b> First launch · owner PIN with on-screen keyboard</div>
+  <div class="frame frame--panel" data-mode="panel" style="display:flex;">
+    <div class="setup" style="width:100%;padding-bottom:0;">
+      <div class="row"><button class="btn btn--icon btn--ghost" data-icon="back" aria-label="Back"></button><div class="grow"><div class="display" style="font-size:30px;">Protect settings</div><div class="note" style="font-size:15px;">Lights and scenes stay one-tap. The PIN guards settings, devices and remote access.</div></div><div class="steps"><i class="is-done"></i><i class="is-done"></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="row" style="gap:28px;align-items:flex-end;">
+        <div class="field" style="width:300px;"><span class="field__label">Your name</span><div class="field__box is-focus">Owner<span class="caret"></span></div></div>
+        <div class="field"><span class="field__label">6-digit PIN</span><div class="pin"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="note">Opens a large number pad</span></div>
+      </div>
+    </div>
+    <div class="osk">
+      <div class="osk__row"><span class="osk__k">q</span><span class="osk__k">w</span><span class="osk__k">e</span><span class="osk__k">r</span><span class="osk__k">t</span><span class="osk__k">y</span><span class="osk__k">u</span><span class="osk__k">i</span><span class="osk__k">o</span><span class="osk__k">p</span><span class="osk__k osk__k--w">⌫</span></div>
+      <div class="osk__row"><span class="osk__k">a</span><span class="osk__k">s</span><span class="osk__k">d</span><span class="osk__k">f</span><span class="osk__k">g</span><span class="osk__k">h</span><span class="osk__k">j</span><span class="osk__k">k</span><span class="osk__k">l</span><span class="osk__k osk__k--go">Next</span></div>
+      <div class="osk__row"><span class="osk__k osk__k--w">⇧</span><span class="osk__k">z</span><span class="osk__k">x</span><span class="osk__k">c</span><span class="osk__k">v</span><span class="osk__k">b</span><span class="osk__k">n</span><span class="osk__k">m</span><span class="osk__k osk__k--w">123</span></div>
+      <div class="osk__row"><span class="osk__k osk__k--space"></span><span class="osk__k osk__k--w">Hide</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== P-17 HOME @1.5 -->
+<section class="shot" data-shot="panel-17-home-scale150" data-dsf="1.5">
+  <div class="shot__cap"><b>P-17</b> Home at kiosk scale 1.5 (853 × 480 CSS) — fallback if 1.25 feels too small</div>
+  <div class="frame frame--panel frame--panel-sm" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;padding-bottom:12px;">
+        <div class="col" style="gap:10px;min-height:0;">
+          <div class="display" style="font-size:var(--fs-xl);">Good evening.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;min-height:76px;">Relax</div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;min-height:76px;">Movie</div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;min-height:76px;">Study</div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;min-height:76px;">Sleep</div>
+          </div>
+          <div class="master" style="margin-top:auto;min-height:72px;padding:0 12px;gap:10px;"><div class="master__ring" style="width:40px;height:40px;" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="mixed"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+<script src="wireframe-kit.js"></script>
+</html>

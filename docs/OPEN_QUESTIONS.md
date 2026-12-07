@@ -2,8 +2,10 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B) |
 | Last updated | 2026-12-07 |
+
+**Resolved in Phase 3B** (owner directive): Q-01 (count Christmas items conservatively), Q-02 (architecture approved), Q-03 (stack approved; 3D removed from core), Q-04 partly (identity direction approved; fonts and tokens still to approve). See §E. New design questions Q-23 to Q-28 are in §A.
 
 **Blocks** is the earliest phase that needs an answer. **Owner** marks questions only the owner can answer. **Recommendation** is the proposed default if the owner has no preference.
 
@@ -13,17 +15,24 @@
 
 | ID | Question | Blocks | Owner? | Recommendation |
 |---|---|---|---|---|
-| Q-01 | Do the Christmas-requested items count against the $300 budget? | Budget planning | Owner | — |
-| Q-02 | Approve the proposed architecture: single Python service with direct adapters, **no Home Assistant core** (AD-01, AD-02)? | Phase 4/5 | Owner | Approve |
-| Q-03 | Approve React + TypeScript + Vite + React Three Fiber for the frontend (AD-03)? | Phase 4 | Owner | Approve |
-| Q-04 | Approve the design direction and initial tokens (`DESIGN_DIRECTION.md`)? Any font preference? | Phase 4 | Owner | Approve; choose fonts from samples in 3B |
-| Q-05 | Room survey: dimensions, ceiling height, beams, doors, closet, **windows (if any)**, furniture positions | Final room geometry (Phase 5); blockout uses estimates | Owner | Measure in one session with the checklist (3B) |
-| Q-06 | Physical location of each light, and **which ceiling fixture is L-04, L-05, L-06 and L-07** | Room hotspots | Owner | Label during the survey |
-| Q-07 | Which shelves in the reference photos **actually exist**? Do LED strips exist under any of them? | Room model | Owner | — |
-| Q-08 | Where are L-01, L-02 (IR) and L-03 (Govee strip) installed? | Room model; IR blaster placement | Owner | — |
+| ~~Q-01~~ | ~~Do the Christmas-requested items count against the $300 budget?~~ | — | — | **Resolved:** count them conservatively until the owner confirms otherwise; keep separate value and out-of-pocket ledgers (`BUDGET.md` §1, §6) |
+| ~~Q-02~~ | ~~Approve the proposed architecture?~~ | — | — | **Resolved: approved** (AD-01, AD-02; HA optional) |
+| ~~Q-03~~ | ~~Approve the frontend stack?~~ | — | — | **Resolved:** React + TypeScript + Vite approved; React Three Fiber dropped from the core because the hybrid image visualization is primary (AD-03 amended, AD-10) |
+| Q-04 | Approve the design system and tokens (`DESIGN_SYSTEM.md`)? Font preference (Fraunces + Inter proposed)? | Phase 4 | Owner | Approve; compare real-font samples at the start of Phase 4 |
+| Q-05 | Room survey: dimensions, ceiling height, beams, doors, closet, **windows (if any)**, furniture positions | Final hotspot positions and artwork | Owner | Use `ROOM_SURVEY_GUIDE.md` |
+| Q-06 | Physical location of each light, and **which ceiling fixture is L-04, L-05, L-06 and L-07** | Room hotspots | Owner | Label during the survey (`ROOM_SURVEY_GUIDE.md` §5) |
+| Q-07 | Which shelves in the reference photos **actually exist**? Do LED strips exist under any of them? | Room artwork | Owner | — |
+| Q-08 | Where are L-01, L-02 (IR) and L-03 (Govee strip) installed? | Room artwork; IR blaster placement | Owner | — |
 | Q-09 | Preferred names for the seven lights (e.g. "Desk Ceiling", "Bed Strip") | Phase 4 UI | Owner | Placeholder names until answered |
-| Q-17 | How should the Phase 4 prototype be reviewed on the iPhone before the Pi arrives? Options: (a) run it on the owner's computer and open it from the iPhone over home Wi-Fi; (b) a private preview link (third-party hosting needs approval, and must exclude room-derived assets unless approved); (c) wait for the Pi | Phase 4 | Owner | (a) if the owner's computer can run Node/Python; otherwise discuss (b) |
+| Q-17 | How should the Phase 4 prototype be reviewed on the iPhone? Phase 3B previews: private repo + this conversation (no approval needed). Phase 4: LAN dev server, private Claude artifact or Codespaces private port | Phase 4 | Owner | LAN dev server if the owner's computer can run Node; otherwise a private Claude artifact with placeholder art (needs approval). See `PROTOTYPE_REVIEW_PLAN.md` |
 | Q-18 | Which iPhone model? Does it have **LiDAR**? (Optional faster room capture, local processing only) | Room survey method | Owner | Tape-measure survey is fine |
+| Q-23 | Which viewpoint should the final room artwork use (bed, door or desk)? | Owner artwork | Owner | Decide from the survey viewpoint photos |
+| Q-24 | Day variant of the artwork, or night only? | Owner artwork | Owner | Night first; day optional |
+| Q-25 | Show the fish tank glow in the artwork (not a controlled light)? | Owner artwork | Owner | Yes, subtle and static |
+| Q-26 | Should long-press on a hotspot toggle power, or only open the sheet? | Phase 4 | Owner | Toggle, with a setting to turn it off |
+| Q-27 | May the final room artwork be committed to the private repository, or only live on the Pi and in backups? | Phase 4/5 | Owner | Pi + backups only; local git-ignored folder for development |
+| Q-28 | Allow direct taps while the screen is dimmed (skip the wake-shield in Dimmed)? | Phase 4/6 | Owner | No (shield in all non-active states) |
+| Q-29 | Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9? | Phase 4 | Owner | Defer unless wanted for review |
 
 ## B. Needed before Phase 5/6
 
@@ -35,11 +44,11 @@
 | Q-13 | Is the weather widget wanted, and in Fahrenheit or Celsius? 12 h or 24 h clock? | Phase 4/5 | Owner | °F and 12 h (US), configurable |
 | Q-14 | Default behaviour after a power cut for one-way lights: show the last assumed state (flagged stale) or "unknown"? | Phase 5 | Owner | Last assumed, flagged stale |
 | Q-15 | Build the frontend on the Pi during updates, or use CI-built artifacts (AD-09)? | Phase 6 | Shared | Build on the Pi first (simplest); revisit |
-| Q-16 | Should built-in scenes (Gaming, Movie and the rest) have specific looks in mind? E.g. Gaming = RGB accent strip + dim ceiling | Phase 4 | Owner | Propose defaults in 3B for approval |
-| Q-19 | Kiosk device scale factor (1.25 versus 1.5) | Phase 6 | Shared | Prototype at both; decide on hardware |
+| Q-16 | Should built-in scenes (Gaming, Movie and the rest) have specific looks in mind? | Phase 4 | Owner | Proposed defaults are shown in `design/previews/viz-02-states.png` and P-04 (Gaming = strip teal + Accent A red + dim ceiling; Movie = strip blue + Accent B low; Study = ceiling 4000 K + desk accent; Sleep = strip ember 20 %) |
+| Q-19 | Kiosk device scale factor (1.25 versus 1.5) | Phase 6 | Shared | Designed at 1.25, checked at 1.5 (P-17); decide on hardware |
 | Q-20 | Desktop edition (labwc) versus Lite + `cage` kiosk | Phase 6 | Shared | Desktop edition first |
 | Q-21 | Unattended security updates (security-only, auto) versus manual OS updates | Phase 6 | Owner | Security-only automatic, with a reboot window at night |
-| Q-22 | Git LFS for Blender sources and large textures? | Phase 5 (3D assets) | Shared | Avoid at first; keep only optimized GLB in git; revisit if sources exceed ~50 MB |
+| Q-22 | Git LFS for large binary assets (preview PNGs now; 3D sources only if 3D is ever built)? | Later | Shared | Not needed yet: design previews total about 10 MB; revisit above ~50 MB |
 
 ## C. Hardware and protocol unknowns (answered by investigation)
 
@@ -54,7 +63,8 @@
 | U-07 | Radio protocol of L-04, L-05, L-06 and L-07 | Staged investigation (`DEVICE_PROTOCOLS.md` §4.3) | 7 |
 | U-08 | Touch Display 2 backlight sysfs path; does touch work with the panel or backlight off? | Test on hardware | 6 |
 | U-09 | Active Cooler clearance and airflow inside the SmartiPi Touch Pro 3 Large | Physical fit + thermal test | 8 |
-| U-10 | WebGL performance of the room model in kiosk Chromium on the Pi 5 | Benchmark | 6 |
+| U-10 | Compositing performance of the hybrid room view (CSS `plus-lighter` layers; WebGL2 only if used) in kiosk Chromium on the Pi 5 | Benchmark | 6 |
+| U-16 | `mix-blend-mode: plus-lighter` rendering on the owner's iPhone Safari | Owner review of the Phase 4 prototype | 4 |
 | U-11 | BroadLink RM4 Mini firmware behaviour (cloud check-in, lock setting) for the specific unit | Setup and monitoring | 7 |
 | U-12 | HTS2 reading reliability and accuracy | 24 h comparison | 7 |
 | U-13 | Real power draw (Pi + display), idle and active | USB-C power meter | 6 |
@@ -69,3 +79,16 @@ These can speed up Phase 7 considerably:
 2. **Install a BLE scanner app** (e.g. Nordic *nRF Connect*) on the iPhone, sort by signal strength, and press buttons on each RF remote held next to the phone. Note whether new devices or advertisements appear only while pressing (U-04).
 3. **Check whether each IR remote has separate ON and OFF buttons** or one power toggle (U-02).
 4. Note whether the remotes for L-04/L-05 also have colour-temperature or night-light buttons; a photo of each remote's button layout is fine. **Keep photos private.**
+
+## E. Resolved and changed in Phase 3B
+
+| Item | Resolution |
+|---|---|
+| Q-01 | Conservative counting; two ledgers (`BUDGET.md`) |
+| Q-02, Q-03 | Stack approved; AD-03 amended (no R3F in the core); AD-10 hybrid visualization |
+| Q-04 | Visual identity direction approved (cinematic minimalism; near-black, charcoal, amber, ivory); token values and fonts still need sign-off |
+| Room model | 3D is now optional future; image-based hybrid visualization is primary |
+| Battery | ~18 Wh battery approved as a future feature; **no purchase approved** |
+| RF hardware | **No RF purchases authorized** |
+| RTC battery | Under consideration; routines must handle invalid time safely regardless (RTN-12) |
+

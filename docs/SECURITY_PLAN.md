@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B: artwork uploads, review plan) |
 | Status | **PROPOSED.** Controls are implemented in the phases noted |
 | Last updated | 2026-12-07 |
 
@@ -13,7 +13,7 @@
 | Asset | Why it matters |
 |---|---|
 | Control of the room's lights and future devices | Nuisance or safety (e.g. lights off at night); privacy (occupancy patterns) |
-| Bedroom photographs and the derived 3D model | Highly personal; reveal the home's interior |
+| Bedroom photographs, room survey photos and **room artwork derived from them** (and any future 3D model) | Highly personal; reveal the home's interior |
 | Location (latitude/longitude, timezone) | Personal data used for sun calculations and weather |
 | Credentials: user passwords, sessions, deploy key, Tailscale identity, future AI API key | Account takeover; cost abuse (AI) |
 | Wi-Fi credentials | Network access |
@@ -155,3 +155,24 @@ Recommendation: **C, with A as a fallback for the kiosk (localhost) and guests.*
 - [ ] Backups contain no plaintext secrets, or are encrypted
 - [ ] AI assistant (if enabled) passes prompt-injection and permission tests
 - [ ] Tailscale Funnel disabled; no port forwarding on the router
+- [ ] Artwork uploads re-encoded and metadata-stripped (tested); upload size and type limits enforced
+- [ ] No prototype or preview was ever published publicly without approval (`PROTOTYPE_REVIEW_PLAN.md`)
+
+## 12. Room artwork uploads and design previews (added in Phase 3B)
+
+The room editor lets the owner replace the room artwork and masks (`ROOM_VISUALIZATION_PLAN.md` §8). Uploads are an attack surface and a privacy risk.
+
+| Control | Detail |
+|---|---|
+| Who | Owner role only (PIN on the kiosk, session elsewhere) |
+| Types | PNG, JPEG, WebP, AVIF; detected by content, not by file name; SVG **not accepted** (it can carry scripts) |
+| Size limits | ≤ 20 MB per file, ≤ 8192 px per side; decompression-bomb guard (pixel-count limit before decoding) |
+| Re-encoding | The server decodes and re-encodes to WebP in sRGB; the original bytes are discarded |
+| Metadata | All metadata (EXIF, GPS, XMP, ICC beyond sRGB, comments) stripped by the re-encode; verified by a test |
+| Storage | `/var/lib/room-os/room/` (owner-only permissions), included in backups; not served from a public path |
+| Serving | Same-origin, authenticated, `Content-Type` set explicitly, `X-Content-Type-Options: nosniff` |
+| Decoder safety | A maintained image library (e.g. Pillow) kept updated; decoding runs with resource limits |
+| Git | Final artwork is not committed to the repository without explicit owner approval (Q-27). Phase 4 keeps private art in a git-ignored folder |
+
+Design previews: the Phase 3B wireframes and previews contain **placeholder art only** and no bedroom imagery. They live in the private repository. Reviewing them on the iPhone uses private channels only (`PROTOTYPE_REVIEW_PLAN.md`); GitHub Pages and other public hosting are not used.
+

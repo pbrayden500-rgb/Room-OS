@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B: room artwork storage, clock rule, kiosk scale) |
 | Status | **Plan only (Phase 6).** Nothing is deployed. Commands are illustrative and must be verified on the actual OS release at install time |
 | Last updated | 2026-12-07 |
 
@@ -48,6 +48,7 @@
 | `/opt/room-os/releases/<version>/` | Immutable release directories | root-owned, read-only to `roomos` |
 | `/opt/room-os/current` → symlink | Active release | Atomic switch |
 | `/var/lib/room-os/` | SQLite DB, backups, caches | `roomos:roomos 0750` |
+| `/var/lib/room-os/room/` | Room artwork, masks and layout versions (private; included in backups) | `roomos:roomos 0750` |
 | `/etc/room-os/room-os.env` | Secrets and configuration | `root:roomos 0640` |
 | `/etc/room-os/deploy_key` | Read-only GitHub deploy key | `root:root 0600` (used only by the update script) |
 
@@ -143,7 +144,7 @@ Every flag must be verified against the installed Chromium version. `[NEEDS-TEST
 | Backlight path | Find it under `/sys/class/backlight/` and record it in `HARDWARE_INVENTORY.md` | `[NEEDS-TEST]` |
 | Sleep and wake | Per `SYSTEM_ARCHITECTURE.md` §8. **Test early**: does touch work while the panel or backlight is off? | `[NEEDS-TEST]` |
 | OS screen blanking | Disable the OS-level blanking so ROOM OS's display manager is the only controller (avoids conflicting timers) | `[PROPOSED]` |
-| Scale factor | Tune `--force-device-scale-factor` with real fingers (`DESIGN_DIRECTION.md` §5) | `[NEEDS-TEST]` |
+| Scale factor | Start at `--force-device-scale-factor=1.25` (layouts designed at 1024 × 576 CSS) and compare with 1.5 (853 × 480) using real fingers; keep the labwc output scale at 1 (`RESPONSIVE_LAYOUTS.md` §2) | `[NEEDS-TEST]` |
 
 ## 6. Networking
 
@@ -157,7 +158,7 @@ Every flag must be verified against the installed Chromium version. `[NEEDS-TEST
 
 - NTP via systemd-timesyncd when internet is available.
 - **RTC:** the Pi 5 has an onboard RTC that keeps time through power loss **only with the optional RTC battery** installed. Recommended (see `BUDGET.md`), because routines depend on correct time after a power cut without internet.
-- ROOM OS shows a "time not synchronised" warning and holds time-based routines if the time can't be trusted (configurable).
+- ROOM OS shows a "time not synchronised" warning and **always** holds time- and sun-based routines while the time can't be trusted (not configurable; see `POWER_MANAGEMENT_UI.md` §7). A manual "Set time" (owner PIN) marks the clock as trusted until the next reboot.
 
 ## 8. Backups
 

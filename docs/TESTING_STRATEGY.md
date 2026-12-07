@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B: room visualization, hotspot mapping, wake-shield and invalid-clock tests) |
 | Status | Proposed. No tests exist yet (no code exists yet) |
 | Last updated | 2026-12-07 |
 
@@ -29,7 +29,7 @@
 | End-to-end | **Playwright** (Chromium) | Primary user flows against the backend in sim mode | Dev + CI |
 | Visual | Playwright screenshots | Panel (1024×576, 853×480), phone (390×844), desktop (1440×900) | Dev + CI (review artifacts) |
 | Accessibility | `@axe-core/playwright` | WCAG violations per screen | CI |
-| Performance (UI) | Playwright traces + an in-app FPS harness | 3D frame time; bundle size; time to interactive | Dev; **authoritative on the Pi** |
+| Performance (UI) | Playwright traces + an in-app frame-time harness | Room compositor frame time during lighting transitions; bundle size; decoded image memory; time to interactive | Dev; **authoritative on the Pi** |
 | Load / soak | Custom asyncio client swarm | N WebSocket clients; 24 h simulated routine soak | Dev / Pi |
 | Hardware | Manual + scripted procedures | IR, BLE and RF reliability; coverage; latency | Pi (Phase 7) |
 | System | Scripted on the Pi | Boot time, sleep/wake, power loss, update/rollback, thermal | Pi (Phase 6/8) |
@@ -72,11 +72,26 @@ Scenario files make test runs **repeatable** (fixed seed, scripted events).
 - Sunrise trigger is computed offline for the configured location and date.
 - A manual override suspends the routine's effect for N minutes.
 - Missed-run policy after simulated downtime (skip versus catch up).
-- Time-not-synced holds time routines and shows a warning.
+- Time-not-synced **always** holds time and sun routines (not configurable), still runs sensor/manual triggers and shows `--:--` plus a warning.
+- A clock jump forward or backward never causes a double run; catch-up after the clock becomes valid is limited to 10 minutes.
+
+### Room visualization and hotspot mapping (added in 3B)
+
+- Cover and contain mapping: for random container sizes and focal points, artwork coordinates map to screen points and back within 0.5 px (property-based).
+- Safe area: every point in x 15–85 %, y 10–90 % is visible for container aspect ratios 1.05–2.0 with 3:2 art.
+- Hotspot hit testing at 1024 × 576, 853 × 480 and 390 × 844: tapping each hotspot centre opens the right device; hit areas never shrink below the mode's minimum.
+- Clustering: hotspots closer than the minimum target merge; the cluster picker lists exactly the merged lights; clusters recompute on resize.
+- Overlays reflect state: off → no overlay; assumed → reduced intensity and dashed ring; unknown/offline → no overlay with the right glyph; Kelvin and RGB map to the documented colours.
+- Visual regression: lighting presets (off, warm, study, movie, gaming, day) at panel, phone and desktop sizes.
+- Manifest validation: out-of-range coordinates, unknown keys and too many overlays are rejected.
+- Room editor round trip: move, resize, save, reload and roll back; unsaved-changes guard.
+- Artwork import: wrong aspect ratio warns; metadata (EXIF/GPS) is absent from the stored file (Phase 5).
+- The page is usable with the room image failing to load (list view, placeholder).
 
 ### Display (wake-shield)
 
-- In the sleeping state, the first `pointerdown` on a control **does not** trigger it. The display wakes and the control works on the next tap after the grace period.
+- In the dimmed, ambient and asleep states, the first `pointerdown` on a control **does not** trigger it (checked in command history, not only in the UI). The display wakes and the control works on the next tap after the finger lifts + grace period.
+- Multi-touch during the shield period is swallowed entirely.
 - Activity resets the idle timer; manual "sleep now" works.
 - Wall versus battery timers (2 min / 30 s defaults) switch with the power source.
 

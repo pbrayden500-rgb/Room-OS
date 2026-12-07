@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
-| Status | **PROPOSED, pending owner approval.** Nothing here is implemented |
+| Document version | 1.1 (Phase 3B) |
+| Status | **Stack APPROVED** by the owner in the Phase 3B directive (§2): Python/FastAPI, React/TypeScript/Vite, SQLite, WebSockets, direct modular adapters, Chromium kiosk, ARM64 Raspberry Pi OS, Home Assistant optional, Tailscale later. Room visualization changed to the **image-based hybrid** approach (AD-10). Details not covered by that approval remain PROPOSED. Nothing here is implemented |
 | Last updated | 2026-12-07 |
 
 ---
 
 ## 1. Architectural goals (in priority order)
 
-1. **Reliability:** lights respond every time. A failure in one part (3D model, weather, AI, one adapter) never takes down room control.
+1. **Reliability:** lights respond every time. A failure in one part (room artwork, weather, AI, one adapter) never takes down room control.
 2. **Simplicity:** the fewest processes, frameworks and moving parts that meet the requirements.
 3. **Hardware fit:** ARM64 Pi 5 with 4 GB shared with Chromium; low idle CPU; low SD card write rates.
 4. **Honest device modelling:** capabilities, one-way devices, and assumed versus confirmed state.
@@ -148,10 +148,10 @@ There is one application process. The backend keeps working whether or not Chrom
 | IR | `python-broadlink` | De facto library for local BroadLink control `[REPORTED]` | Home Assistant bridge |
 | BLE | `bleak` (BlueZ over D-Bus) | Standard async BLE library for Linux | — |
 | ESP32 bridge link | ESPHome native API through `aioesphomeapi`, **or** a custom USB-serial protocol | Decided in Phase 7 after the RF investigation | MQTT (would add a broker) |
-| Frontend | React + TypeScript + Vite | Mature, typed, fast builds, large ecosystem for R3F | Svelte (smaller bundle; less 3D ecosystem) |
+| Frontend | React + TypeScript + Vite **(approved)** | Mature, typed, fast builds | Svelte (smaller bundle) |
 | UI state | Zustand (or similar small store), fed by the WebSocket | Minimal and predictable | Redux Toolkit |
 | API client | Types generated from OpenAPI (`openapi-typescript`) | One contract | Hand-written types |
-| 3D | Three.js through React Three Fiber + drei | Declarative scene, render-on-demand | Raw Three.js; Babylon.js |
+| Room visualization | **Image-based hybrid compositor** (CSS layers with additive blending; optional WebGL2 or canvas pre-composite) — see `ROOM_VISUALIZATION_PLAN.md` (AD-10) | Highest visual quality per Pi resource; artwork owned by the owner | 3D with React Three Fiber (now an **optional future** feature, `ROOM_MODEL_SPECIFICATION.md`) |
 | Accessible primitives | Headless components (e.g. Radix UI) styled with our tokens | Accessibility without a visual framework | MUI (generic look; avoided) |
 | Styling | CSS custom properties (design tokens) + CSS Modules | No runtime CSS-in-JS cost on the Pi | Tailwind (acceptable alternative) |
 | Fonts | Self-hosted (OFL-licensed) | Offline and private: no Google Fonts CDN | — |
@@ -330,7 +330,7 @@ PowerProvider (interface)
 | `simulated_battery` | Development: exercises the UI, sleep timers and shutdown logic |
 | `ups_<model>` | Future, after a specific certified board is approved and verified |
 
-The policy engine maps events to actions: the battery sleep timer, a battery-saving profile (lower brightness, 3D model paused or 2D-only, reduced polling), warnings, and an **orderly shutdown** at a critical threshold.
+The policy engine maps events to actions: the battery sleep timer, a battery-saving profile (lower brightness, static pre-composited room image, reduced polling), warnings, and an **orderly shutdown** at a critical threshold.
 
 ## 10. Routine engine
 
@@ -339,7 +339,7 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 - **Actions:** apply a scene, set a device, a group command, a display action, or a notification.
 - **Manual override:** a manual change to a device or scene can suspend routine actions on that device for N minutes (configurable).
 - **History:** every evaluation that fires is logged with trigger, conditions, actions and results.
-- **Time integrity:** if the system time isn't synchronized (no NTP and no RTC battery), the UI shows a warning and time-based routines are **held** rather than run at a wrong time (configurable).
+- **Time integrity:** if the system time can't be trusted (no NTP since boot and no valid RTC), the UI shows a warning and time-based and sun-based routines are **always held** rather than run at a wrong time. This is not configurable. Sensor and manual triggers still run. Catch-up after the clock becomes valid is limited to 10 minutes, and a clock jump never causes double runs. See `POWER_MANAGEMENT_UI.md` §7.
 
 ## 11. Assistant gateway (Phase 9, optional)
 
@@ -352,12 +352,13 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 ## 12. Frontend architecture
 
 - **Single SPA** with three responsive layout modes:
-  - **Panel** (kiosk 7-inch landscape): left rail navigation, the room model as hero, large controls.
-  - **Phone:** bottom tab bar, the room model as a compact card or 2D plan, sheets for device controls.
+  - **Panel** (kiosk 7-inch landscape): left rail navigation, the hybrid room image as hero, large controls.
+  - **Phone:** bottom tab bar, the room image as a compact card with clustered hotspots, sheets for device controls.
   - **Desktop:** a top or side navigation, a multi-column dashboard closer to the reference image.
 - Kiosk mode is detected by a query parameter or device token, not by user agent.
 - **The room view is lazy-loaded** (code-split). The app is fully usable before and without it, and falls back to 2D on WebGL failure or low FPS.
-- **Render on demand:** the 3D scene renders only when something changes (camera move, state change), not continuously. This keeps idle GPU and CPU near zero.
+- **Room visualization** (`ROOM_VISUALIZATION_PLAN.md`): background artwork + additive light overlays + hotspots in normalized coordinates. Nothing animates at rest; overlays change only on state changes, so idle GPU and CPU stay near zero. If layer compositing is slow on the Pi, the client pre-composites to one bitmap per state change.
+- The list view is the always-available accessible alternative to the room image (replaces the earlier "2D fallback" for the 3D model).
 - PWA manifest and service worker (where HTTPS allows) for an app-like iPhone experience.
 
 ## 13. Failure modes and behaviour
@@ -368,22 +369,24 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 | Wi-Fi LAN down | Kiosk keeps working through localhost; IR (BroadLink) is unavailable and marked offline; BLE and RF bridge (if USB) keep working |
 | BroadLink offline | IR lights shown offline; commands fail fast with a clear message; background reconnect |
 | BLE connection lost | Reconnect with backoff; commands queued briefly, then failed |
-| 3D model fails | Automatic 2D fallback; error logged |
+| Room artwork fails to load | Placeholder art or list view; error logged; controls unaffected |
 | Chromium crash | systemd/labwc restarts it; backend unaffected; evdev wake fallback |
 | Backend crash | systemd restarts it (watchdog); UI shows "reconnecting"; state restored from snapshot |
 | Power cut | WAL keeps the DB consistent; services start at boot; missed-routine policy applies |
-| Time not synced | Warning shown; time routines held (configurable) |
+| Time not synced | Warning shown; time and sun routines always held; sensor/manual triggers run |
 
 ## 14. Decision log
 
 | ID | Decision | Status |
 |---|---|---|
-| AD-01 | Single Python service with direct adapters (Option B) | PROPOSED |
-| AD-02 | Home Assistant not a core dependency; `ha_bridge` slot reserved | PROPOSED |
-| AD-03 | React + TypeScript + Vite frontend; R3F for 3D with a mandatory 2D fallback | PROPOSED |
-| AD-04 | SQLite (WAL) + aiosqlite + numbered SQL migrations | PROPOSED |
-| AD-05 | Chromium kiosk on the Raspberry Pi OS Wayland desktop (labwc) | PROPOSED, verify in Phase 6 |
-| AD-06 | Tailscale for remote access; no port forwarding; Funnel disabled | PROPOSED |
+| AD-01 | Single Python service with direct adapters (Option B) | **APPROVED** (Phase 3B directive §2) |
+| AD-02 | Home Assistant not a core dependency; `ha_bridge` slot reserved | **APPROVED** (HA optional) |
+| AD-03 | React + TypeScript + Vite frontend. *Amended in 3B:* React Three Fiber is no longer part of the core; 3D is an optional future feature | **APPROVED** (as amended) |
+| AD-04 | SQLite (WAL) + aiosqlite + numbered SQL migrations | **APPROVED** (SQLite); access layer details PROPOSED |
+| AD-05 | Chromium kiosk on the Raspberry Pi OS Wayland desktop (labwc), ARM64 | **APPROVED**, verify in Phase 6 |
+| AD-06 | Tailscale for remote access; no port forwarding; Funnel disabled | **APPROVED for later** (Phase 9) |
 | AD-07 | Layered display sleep with a UI wake-shield | PROPOSED, verify in Phase 6 |
 | AD-08 | RF integration through an ESP32-based bridge (protocol TBD) | PROVISIONAL, depends on the RF investigation |
 | AD-09 | Build the frontend on the Pi vs. CI-built artifacts | OPEN (see `OPEN_QUESTIONS.md`) |
+| AD-10 | **Image-based hybrid room visualization** as the primary room view: unlit background artwork, independent additive light overlays, normalized hotspots, editable placement; list view as the accessible alternative; 3D optional later | **APPROVED direction** (Phase 3B directive §3); implementation details PROPOSED in `ROOM_VISUALIZATION_PLAN.md` |
+| AD-11 | Time-based routines never run while the clock is untrusted (not configurable) | PROPOSED (Phase 3B directive §8) |

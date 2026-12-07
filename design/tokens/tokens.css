@@ -1,0 +1,133 @@
+/* =============================================================================
+   ROOM OS — Design tokens (v0.1, Phase 3B)
+   Single source of truth for colour, type, spacing, radius, elevation, motion
+   and touch sizing. Phase 4 copies this file into the frontend unchanged.
+   Documented in docs/DESIGN_SYSTEM.md. Contrast ratios: docs/DESIGN_SYSTEM.md §2.3
+   ============================================================================= */
+
+:root {
+  /* ---- Colour: surfaces ------------------------------------------------- */
+  --c-bg: #10100f;              /* Obsidian — app background                */
+  --c-surface: #1c1c1a;         /* Charcoal — cards, panels                 */
+  --c-raised: #262623;          /* Sheets, popovers, active cards           */
+  --c-sunken: #0b0b0a;          /* Wells, slider tracks, inputs             */
+  --c-scrim: rgba(8, 8, 7, 0.62);
+  --c-line: rgba(241, 239, 234, 0.08);
+  --c-line-strong: rgba(241, 239, 234, 0.16);
+
+  /* ---- Colour: text ----------------------------------------------------- */
+  --c-text: #f1efea;            /* Ivory                                    */
+  --c-text-muted: #a8a398;      /* Secondary text (≥ 6:1 on all surfaces)  */
+  --c-text-faint: #77736b;      /* Decorative / disabled only — fails AA body */
+
+  /* ---- Colour: accent (user-selectable set, see DESIGN_SYSTEM §2.4) ----- */
+  --c-accent: #e89a42;          /* Amber — on / active / selected / primary */
+  --c-accent-soft: #f3d4a3;     /* Warm gold — highlights, accent text      */
+  --c-accent-ink: #10100f;      /* Text on accent fills                     */
+  --c-accent-tint: rgba(232, 154, 66, 0.14);
+  --c-accent-line: rgba(232, 154, 66, 0.45);
+  --c-accent-glow: rgba(232, 154, 66, 0.30);
+
+  /* ---- Colour: status --------------------------------------------------- */
+  --c-ok: #9dbf8f;              /* Connected / healthy                      */
+  --c-warn: #e3b341;            /* Assumed-stale, time not synced, low batt */
+  --c-danger: #e26a5c;          /* Error / offline / destructive            */
+  --c-info: #9fb8c8;            /* Neutral information (sparingly)          */
+  --c-sim: #c9b98f;             /* Simulation badge text (with dashed border) */
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-display: "Fraunces", "Instrument Serif", "Charter", "Bitstream Charter", Georgia, serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --fs-xs: 12px;   /* metadata only                      */
+  --fs-sm: 14px;   /* secondary text, chips              */
+  --fs-md: 16px;   /* body (panel minimum for body)      */
+  --fs-lg: 20px;   /* card titles, list primary          */
+  --fs-xl: 24px;   /* section titles                     */
+  --fs-2xl: 32px;  /* greeting, sheet titles             */
+  --fs-3xl: 48px;  /* big values                         */
+  --fs-4xl: 72px;  /* ambient clock                      */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-tight: 1.15;
+  --lh-normal: 1.4;
+  --tracking-caps: 0.14em;
+
+  /* ---- Spacing (4-pt base) ---------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* ---- Radius ------------------------------------------------------------ */
+  --r-sm: 10px;     /* controls          */
+  --r-md: 16px;     /* cards, tiles      */
+  --r-lg: 24px;     /* sheets, hero      */
+  --r-pill: 999px;
+
+  /* ---- Elevation (tonal first; one shadow for floating layers) ---------- */
+  --shadow-float: 0 24px 48px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-glow-accent: 0 0 0 1px var(--c-accent-line), 0 0 24px var(--c-accent-glow);
+
+  /* ---- Motion ------------------------------------------------------------ */
+  --dur-instant: 80ms;   /* press feedback                         */
+  --dur-fast: 120ms;     /* toggles, chips                         */
+  --dur-base: 220ms;     /* sheets, cards                          */
+  --dur-slow: 400ms;     /* screen transitions                     */
+  --dur-light: 700ms;    /* lighting overlay cross-fades           */
+  --dur-wake: 450ms;     /* wake transition; also wake-shield grace */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Layering ---------------------------------------------------------- */
+  --z-room: 0;
+  --z-hotspot: 10;
+  --z-chrome: 20;
+  --z-scrim: 30;
+  --z-sheet: 40;
+  --z-toast: 60;
+  --z-dialog: 80;
+  --z-wake-shield: 100;
+
+  /* ---- Touch sizing (defaults = desktop; overridden per layout mode) ---- */
+  --touch-min: 40px;
+  --touch-primary: 48px;
+  --control-h: 44px;
+}
+
+/* Layout-mode overrides. Kiosk runs at a device scale factor of 1.25–1.5
+   (DESIGN_SYSTEM §5), so 60 CSS px ≈ 9.1–10.9 mm physical. */
+[data-mode="panel"] {
+  --touch-min: 60px;
+  --touch-primary: 80px;
+  --control-h: 60px;
+}
+
+[data-mode="phone"] {
+  --touch-min: 44px;     /* Apple HIG minimum */
+  --touch-primary: 56px;
+  --control-h: 52px;
+}
+
+/* Reduced motion: transitions become near-instant cross-fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-light: 150ms;
+  }
+}
+[data-motion="reduced"] {
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-light: 150ms;
+}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOM OS — Sleep and power states (Phase 3B)</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="wireframes.css">
+</head>
+<body class="board">
+<div>
+  <h1 class="board-title">ROOM OS · sleep, wake and power states (7-inch panel)</h1>
+  <p class="board-sub">1024 × 576 CSS @1.25 → 1280 × 720. Annotations explain behaviour; they are not part of the UI. Backlight behaviour and battery hardware are not verified — see docs/POWER_MANAGEMENT_UI.md.</p>
+</div>
+
+<section class="shot" data-shot="power-01-normal" data-dsf="1.25">
+  <div class="shot__cap"><b>S-01</b> Normal · active use · full brightness (70% default)</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="annot" style="right:16px;top:58px;">ACTIVE · backlight 70% · idle timer reset on every touch</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-02-dimmed" data-dsf="1.25">
+  <div class="shot__cap"><b>S-02</b> Dimmed · after 90 s idle · backlight lowered, UI unchanged</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="dim-overlay" style="--dim:0.62;"></div>
+    <div class="annot" style="right:16px;top:58px;">DIMMED · backlight → 20% (simulated here with an overlay)<br>Wake-shield ON: the next touch only restores brightness</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-03-ambient" data-dsf="1.25">
+  <div class="shot__cap"><b>S-03</b> Ambient clock (optional) · before full sleep · no controls</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <div class="ambient" style="grid-column:1/-1;">
+      <div class="clock-xl num">9:41</div>
+      <div style="font:400 20px var(--font-display);color:#6f685d;">Monday, December 7</div>
+      <div class="row" style="gap:18px;margin-top:18px;color:#5d574e;font-size:15px;"><span class="row" style="gap:6px;" data-icon="thermo">71°F</span><span class="row" style="gap:6px;" data-icon="bulb">4 lights on</span></div>
+    </div>
+    <div class="annot" style="right:16px;top:16px;">AMBIENT · backlight 5–10% · pure-black background, dim warm text<br>Pixels shift a few px each minute · any touch = wake only</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-04-asleep" data-dsf="1.25">
+  <div class="shot__cap"><b>S-04</b> Asleep · backlight off · everything else keeps running</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <div class="ambient" style="grid-column:1/-1;"></div>
+    <div class="annot" style="left:50%;top:50%;transform:translate(-50%,-50%);max-width:460px;text-align:center;">ASLEEP · backlight power off (sysfs bl_power) <span class="tag-test">NEEDS-TEST</span><br><br>Still running: light control from phone/desktop, routines, BLE, sensor polling, WebSocket server.<br>Chromium stays open; the page is not reloaded.</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-05-wake" data-dsf="1.25">
+  <div class="shot__cap"><b>S-05</b> Wake transition · first touch is swallowed by the wake-shield</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="dim-overlay" style="--dim:0.35;"></div>
+    <div class="shield"></div>
+    <div class="wake-ripple" style="left:340px;top:160px;"></div>
+    <div class="annot" style="left:410px;top:120px;">TOUCH 1 → caught by the shield, NOT by “Movie”.<br>Backlight on, UI fades in over 450 ms.</div>
+    <div class="annot" style="right:16px;bottom:30px;">Shield lifts 300 ms after the finger is released (and never before the fade ends). Touch 2 acts normally. Haptic-free; a soft ring confirms the wake.</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-06-low-battery" data-dsf="1.25">
+  <div class="shot__cap"><b>S-06</b> Low battery · future battery feature · saver profile</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom" data-battery="18"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          <div class="banner banner--warn" style="padding:8px 12px;"><span data-icon="battery"></span><span><b>Battery 18%</b> · ~25 min. Battery saver on: sleep 30 s, brightness 40%.</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="annot" style="right:16px;top:58px;"><span class="tag-future">FUTURE · NO BATTERY APPROVED</span> runtime estimate from the UPS HAT readings</div>
+  </div>
+</section>
+<section class="shot" data-shot="power-07-charging" data-dsf="1.25">
+  <div class="shot__cap"><b>S-07</b> Charging · wall power restored · normal timers return</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom" data-battery="64+"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="toast" style="left:calc(50% + 48px);"><span data-icon="bolt" style="color:var(--c-ok)"></span>Wall power restored · charging · 64%</div>
+    <div class="annot" style="right:16px;top:58px;"><span class="tag-future">FUTURE</span> switch-over must not reboot the Pi <span class="tag-test">NEEDS-TEST</span></div>
+  </div>
+</section>
+<section class="shot" data-shot="power-08-critical" data-dsf="1.25">
+  <div class="shot__cap"><b>S-08</b> Critical battery · safe shutdown countdown</div>
+  <div class="frame frame--panel" data-mode="panel">
+    <nav class="rail" data-rail="home"></nav>
+    <div class="main">
+      <header class="status" data-status data-title="Bedroom" data-battery="5"></header>
+      <div class="content" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;">
+        <div class="col" style="gap:12px;min-height:0;">
+          <div><div class="display" style="font-size:var(--fs-2xl);">Good evening.</div><div class="muted" style="font-size:var(--fs-sm);margin-top:2px;">Monday, December 7</div></div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;">Relax<small>Active</small></div>
+            <div class="scene-tile" style="--g1:#1f3d8a;--g2:#2a1a10;">Movie<small>3 lights</small></div>
+            <div class="scene-tile" style="--g1:#d6c3a0;--g2:#3c3a33;">Study<small>5 lights</small></div>
+            <div class="scene-tile" style="--g1:#5a1d10;--g2:#120b08;">Sleep<small>Strip dim</small></div>
+          </div>
+          <div class="master" style="margin-top:auto;"><div class="master__ring" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+        </div>
+        <div class="room" data-preset="warm"></div>
+      </div>
+    </div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="row" style="gap:12px;"><span data-icon="alert" data-icon-class="i--lg" style="color:var(--c-danger)"></span><div class="h-sheet" style="font-size:28px;">Battery 5%</div></div>
+      <div style="line-height:1.45;">ROOM OS will shut down safely in <b class="num">0:52</b> to protect the SD card. Lights stay as they are. Plug in power to cancel.</div>
+      <div class="bar" style="--v:13%;height:8px;"><i style="background:var(--c-danger)"></i></div>
+      <div class="row" style="gap:10px;justify-content:flex-end;"><button class="btn">Hide</button><button class="btn btn--danger">Shut down now</button></div>
+    </div>
+    <div class="annot" style="right:16px;bottom:16px;"><span class="tag-future">FUTURE</span> thresholds set after measuring the real UPS</div>
+  </div>
+</section>
+</body>
+<script src="wireframe-kit.js"></script>
+</html>

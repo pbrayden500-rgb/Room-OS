@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
+| Document version | 1.1 (Phase 3B: budgets for the image-based room view; 3D optional) |
 | Status | **Targets only.** Nothing has been measured. No benchmark results exist yet |
 | Last updated | 2026-12-07 |
 
@@ -26,7 +26,7 @@ Every number below is a **target or initial budget**. They are verified (or revi
 | Component | Budget (steady state) | Measured |
 |---|---|---|
 | OS + labwc desktop session | ≤ 600 MB | — |
-| Chromium (browser + GPU + renderer, with the 3D room) | ≤ 1.2 GB | — |
+| Chromium (browser + GPU + renderer, with the hybrid room view) | ≤ 1.0 GB (≤ 1.2 GB if the optional 3D view is ever enabled) | — |
 | ROOM OS backend (Python) | ≤ 150 MB RSS | — |
 | Other services (bluetoothd, avahi, tailscaled later) | ≤ 150 MB | — |
 | **Headroom** | **≥ 1.5 GB free / available** | — |
@@ -36,12 +36,12 @@ Every number below is a **target or initial budget**. They are verified (or revi
 
 | Scenario | Target | Measured |
 |---|---|---|
-| Idle, screen on, Home visible, 3D **at rest** (render-on-demand) | Total CPU ≤ 10% averaged over 1 min | — |
+| Idle, screen on, Home visible, room view **at rest** (no animation) | Total CPU ≤ 10% averaged over 1 min | — |
 | Idle, screen asleep | Total CPU ≤ 5% | — |
 | Backend alone, idle (routines scheduled, adapters connected) | ≤ 2% CPU | — |
-| Interacting with the 3D room (orbit/zoom) | ≥ 30 FPS sustained; **goal 60 FPS** | — |
-| Standard 2D UI interactions (sheets, sliders, navigation) | 60 FPS; no frame > 50 ms | — |
-| 3D quality fallback trigger | Median frame time > 40 ms for 2 s, so drop a quality tier | — |
+| Room lighting transition (overlay cross-fade, 7 lights) | ≥ 30 FPS; **goal 60 FPS**; no frame > 50 ms | — |
+| Standard UI interactions (sheets, sliders, navigation) | 60 FPS; no frame > 50 ms | — |
+| Room compositor fallback trigger | Median frame time > 40 ms during transitions, so switch to the pre-composited bitmap mode (`ROOM_VISUALIZATION_PLAN.md` §4.2) | — |
 
 ## 4. Responsiveness
 
@@ -64,26 +64,26 @@ Every number below is a **target or initial budget**. They are verified (or revi
 | Power-on to backend healthy | ≤ 30 s |
 | Power-on to ROOM OS interactive on the touchscreen | ≤ 60 s |
 | Backend restart to healthy | ≤ 5 s |
-| Phone page load (LAN, cold) | ≤ 2 s to interactive; 3D loads afterwards, lazily |
+| Phone page load (LAN, cold) | ≤ 2 s to interactive; room artwork loads progressively (phone-sized variant) |
 
 ## 6. Frontend asset budget
 
 | Asset | Budget |
 |---|---|
-| Initial JS (gzip), excluding the 3D chunk | ≤ 250 KB |
-| 3D chunk (Three.js + R3F + scene code, gzip) | ≤ 350 KB |
-| Room model GLB (compressed) | ≤ 3 MB |
-| Textures + lightmaps (KTX2) | ≤ 6 MB total GPU-uploaded; ≤ 1024² per texture |
-| Triangles | ≤ 50k |
-| Draw calls | ≤ 60 |
+| Initial JS (gzip) | ≤ 250 KB |
+| Room background per variant (WebP, 2400 × 1600) | ≤ 600 KB file; phone variant (≈ 1200 × 800) ≤ 200 KB |
+| Light masks (all lights, cropped, WebP alpha) | ≤ 1 MB total |
+| Decoded room images in memory (backgrounds + masks) | ≤ 64 MB (`ROOM_VISUALIZATION_PLAN.md` §4.3) |
+| Composited overlay layers on screen | ≤ 28 (7 lights × up to 4 overlays) |
 | Fonts (self-hosted, subsetted WOFF2) | ≤ 200 KB |
+| Optional future 3D chunk (Three.js + R3F, gzip), GLB and textures | Kept from the 3A plan for reference: ≤ 350 KB JS, ≤ 3 MB GLB, ≤ 6 MB textures; not loaded unless 3D is enabled |
 
 ## 7. Thermal
 
 | Metric | Target | Notes |
 |---|---|---|
 | SoC temperature, idle in enclosure | ≤ 55 °C at a typical room temperature | `[ASSUMPTION]` target |
-| SoC temperature, 60 min 3D load in enclosure | ≤ 75 °C; **no throttling** | Pi firmware is reported to begin throttling at about 80 °C; verify with `vcgencmd get_throttled` |
+| SoC temperature, 60 min sustained UI + backend load in enclosure | ≤ 75 °C; **no throttling** | Pi firmware is reported to begin throttling at about 80 °C; verify with `vcgencmd get_throttled` |
 | Under-voltage events | 0 | Official 27 W PSU |
 
 ## 8. Storage and database
@@ -113,21 +113,23 @@ Every number below is a **target or initial budget**. They are verified (or revi
 | Average draw, screen asleep | Measure. Goal: noticeably lower than screen on |
 | Battery runtime with about 18 Wh | Estimated about 2–3 h `[ASSUMPTION]`; measure |
 
-## 11. Adaptive quality tiers (3D room)
+## 11. Room view quality modes
 
-| Tier | Settings | Trigger |
+| Mode | Settings | Trigger |
 |---|---|---|
-| High | Full DPR, all light layers, subtle bloom (only if benchmarks allow) | Default if the budget is met |
-| Medium | DPR 0.75 while moving, no bloom | Frame-time trigger |
-| Low | DPR 0.5, simplified materials | Repeated trigger |
-| 2D | SVG fallback | WebGL failure, persistent low FPS, battery saver, user choice |
+| Live layers | CSS overlays with additive blending, animated transitions | Default if the budget is met |
+| Pre-composited | One bitmap rendered per state change (Canvas 2D "lighter"); instant swap or short cross-fade | Frame-time trigger, battery saver |
+| Static | Pre-composited, no transitions | Reduced motion "Off", persistent low frame rate |
+| List | No image | User choice, artwork failure |
+
+The 3A tiers for a 3D room (DPR scaling, bloom, quality tiers) apply only if the optional 3D view is built later.
 
 ## 12. Measurement methods (Phase 6)
 
 | Metric | Method |
 |---|---|
 | CPU and RAM | `pidstat` / `ps` sampling, `/proc/meminfo`, `systemd-cgtop` |
-| FPS / frame time | In-app FPS harness (rolling median and p95 frame time) |
+| FPS / frame time | In-app frame-time harness during lighting transitions (rolling median and p95) |
 | Latency | Backend timestamps per command stage; client-side timing; high-speed phone video for physical response |
 | Startup | Timestamps from journald (`systemd-analyze` + app log) |
 | Thermal | `vcgencmd measure_temp` and `get_throttled`, logged every 10 s |

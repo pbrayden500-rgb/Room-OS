@@ -1,10 +1,12 @@
-# ROOM OS — Interactive Room Model Specification
+# ROOM OS — Interactive Room Model Specification (3D, optional future)
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
-| Status | **Planning only.** Geometry is **not** final until measurements are confirmed |
+| Document version | 1.1 (Phase 3B) |
+| Status | **Superseded as the primary room view.** In Phase 3B the owner made the **image-based hybrid visualization** primary (`ROOM_VISUALIZATION_PLAN.md`, AD-10). This document is kept for two reasons: §2 records what the reference photos show (still valid for the artwork and survey), and the 3D plan in §4–§12 is the basis for an **optional future** 3D view. Geometry is **not** final until measurements are confirmed |
 | Last updated | 2026-12-07 |
+
+> **Read first:** for the current room view, see `ROOM_VISUALIZATION_PLAN.md`. For the measurements to collect, see `ROOM_SURVEY_GUIDE.md` (it replaces the checklist in §3 below). Where this document says "2D fallback", the current design uses the **list view** as the always-available alternative.
 
 ---
 

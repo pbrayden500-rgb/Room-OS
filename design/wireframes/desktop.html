@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ROOM OS — Desktop wireframes (Phase 3B)</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="wireframes.css">
+</head>
+<body class="board">
+<div>
+  <h1 class="board-title">ROOM OS · desktop wireframes</h1>
+  <p class="board-sub">1440 × 900 CSS @1. Top pill navigation, three-column home, denser tables where a mouse is available. Placeholder art and data.</p>
+</div>
+
+<section class="shot" data-shot="desktop-01-home" data-dsf="1">
+  <div class="shot__cap"><b>D-01</b> Desktop · Home · hero room, scenes, light list</div>
+  <div class="frame frame--desktop" data-mode="desktop">
+    <header class="topnav"><div class="brand"><div class="brand__mark"></div><div class="brand__word">ROOM&nbsp;OS</div></div><nav class="pill-nav"><a class="is-active" data-icon="home">Home</a><a class="" data-icon="bulb">Devices</a><a class="" data-icon="scenes">Scenes</a><a class="" data-icon="clock">Routines</a><a class="" data-icon="thermo">Climate</a><a class="" data-icon="more">More</a></nav><span class="grow"></span><span class="chip chip--sim">SIMULATION</span><span class="muted row" style="gap:6px;font-size:14px;" data-icon="thermo">71°F · 42%</span><span class="status__time" style="margin-left:10px;">9:41 PM</span></header>
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:20px;padding:24px 32px 28px;">
+      <div class="col" style="gap:14px;">
+        <div><div class="display" style="font-size:44px;">Good evening.</div><div class="muted">Monday, December 7</div></div>
+        <div class="card row" style="gap:12px;"><span data-icon="cloud" class="muted"></span><div class="grow"><b>34° Clear</b><div class="note">H 41° · L 28°</div></div></div>
+        <div class="card row" style="gap:12px;"><span data-icon="thermo" class="muted"></span><div class="grow"><b>71.2 °F · 42%</b><div class="note">Comfortable</div></div></div>
+        <div class="section-h"><span class="eyebrow">Scenes</span><span class="link">Manage</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="scene-tile is-active" style="--g1:#a5531a;--g2:#4a2a12;min-height:72px;">Relax</div><div class="scene-tile " style="--g1:#1f3d8a;--g2:#2a1a10;min-height:72px;">Movie</div><div class="scene-tile " style="--g1:#d6c3a0;--g2:#3c3a33;min-height:72px;">Study</div><div class="scene-tile " style="--g1:#5a1d10;--g2:#120b08;min-height:72px;">Sleep</div><div class="scene-tile " style="--g1:#16a39a;--g2:#5a1410;min-height:72px;">Gaming</div><div class="scene-tile " style="--g1:#f0e2c8;--g2:#a08a62;min-height:72px;">Bright</div></div>
+      </div>
+      <div class="col" style="gap:16px;min-width:0;">
+        <div class="room" data-preset="mixed" data-labels="L-01,L-02,L-03" style="aspect-ratio:3/2;flex:none;">
+          <div class="room__overlay" style="left:22px;bottom:20px;"><div class="display" style="font-size:34px;">Bedroom</div><div class="muted">4 on · 2 assumed · 1 unknown · 1 offline</div></div>
+          <div class="room__overlay row" style="right:18px;bottom:18px;gap:8px;"><button class="btn" data-icon="sun">Day view</button><button class="btn" data-icon="edit">Edit room</button></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;flex:none;">
+          <div class="card col" style="gap:6px;"><span class="eyebrow">Next routine</span><b>Wind down · 10:30 PM</b><div class="note">Scene, then all off after 30 min</div></div>
+          <div class="card col" style="gap:6px;"><span class="eyebrow">Climate · 24 h</span><div class="chart" style="height:56px;"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M0 36 C40 34 70 26 110 28 S170 44 210 38 260 20 300 24" fill="none" stroke="#e89a42" stroke-width="2"/></svg></div></div>
+          <div class="card col" style="gap:6px;"><span class="eyebrow">System</span><div class="row" style="gap:8px;"><span class="dot"></span><b>All services running</b></div><div class="note">4 adapters simulated · 1 fault</div></div>
+        </div>
+        <div class="card col" style="gap:2px;flex:1;padding:10px 16px;"><span class="eyebrow">Recent activity</span>
+          <div class="row" style="font-size:14px;min-height:34px;"><span class="num muted">21:40</span><span class="grow">Scene <b>Relax</b> from the panel · 5 commands</span><span class="chip chip--assumed" style="height:22px;font-size:12px;">4 assumed</span></div>
+          <div class="row" style="font-size:14px;min-height:34px;"><span class="num muted">21:38</span><span class="grow">Ceiling 3 failed · simulated fault</span><span class="chip chip--offline" style="height:22px;font-size:12px;">Error</span></div>
+          <div class="row" style="font-size:14px;min-height:34px;"><span class="num muted">21:02</span><span class="grow">LED Strip colour changed from iPhone</span><span class="chip chip--confirmed" style="height:22px;font-size:12px;">Confirmed</span></div>
+        </div>
+      </div>
+      <div class="col" style="gap:12px;">
+        <div class="section-h"><span class="eyebrow">Lights</span><span class="link">Devices</span></div>
+        <div class="list"><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 1</b><span>On · 75% · 2700 K</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 2</b><span>Off</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch "></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 3</b><span>RF bridge not connected</span></div><span class="chip chip--offline" style="height:22px;font-size:12px;padding:0 8px;">Offline</span><div class="switch is-disabled"></div></div><div class="list-row"><span data-icon="ceiling" class="muted"></span><div class="list-row__main"><b>Ceiling 4</b><span>On · 40%</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="strip" class="muted"></span><div class="list-row__main"><b>LED Strip</b><span>On · amber · 95%</span></div><span class="chip chip--confirmed" style="height:22px;font-size:12px;padding:0 8px;">Confirmed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent A</b><span>On · coral</span></div><span class="chip chip--assumed" style="height:22px;font-size:12px;padding:0 8px;">Assumed</span><div class="switch is-on"></div></div><div class="list-row"><span data-icon="bulb" class="muted"></span><div class="list-row__main"><b>Accent B</b><span>Unknown since restart</span></div><span class="chip chip--unknown" style="height:22px;font-size:12px;padding:0 8px;">Unknown</span><div class="switch "></div></div></div>
+        <div class="master"><div class="master__ring" style="width:40px;height:40px;" data-icon="power"></div><div class="master__txt"><b>All lights</b><span>4 of 7 on</span></div><div class="switch is-on"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="shot" data-shot="desktop-02-devices" data-dsf="1">
+  <div class="shot__cap"><b>D-02</b> Desktop · Devices · capability table + detail panel</div>
+  <div class="frame frame--desktop" data-mode="desktop">
+    <header class="topnav"><div class="brand"><div class="brand__mark"></div><div class="brand__word">ROOM&nbsp;OS</div></div><nav class="pill-nav"><a class="" data-icon="home">Home</a><a class="is-active" data-icon="bulb">Devices</a><a class="" data-icon="scenes">Scenes</a><a class="" data-icon="clock">Routines</a><a class="" data-icon="thermo">Climate</a><a class="" data-icon="more">More</a></nav><span class="grow"></span><span class="chip chip--sim">SIMULATION</span><span class="muted row" style="gap:6px;font-size:14px;" data-icon="thermo">71°F · 42%</span><span class="status__time" style="margin-left:10px;">9:41 PM</span></header>
+    <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding:24px 32px 28px;">
+      <div class="col" style="gap:14px;">
+        <div class="row"><div class="display grow" style="font-size:40px;">Devices</div><button class="btn" data-icon="search">Discover</button><button class="btn btn--primary" data-icon="plus">Add device</button></div>
+        <div class="card" style="padding:4px 8px;"><table class="table"><thead><tr><th>Light</th><th>Link</th><th>Capabilities (verified per device)</th><th>State confidence</th><th>Adapter</th></tr></thead><tbody><tr><td><b>Ceiling 1</b><div class="note">L-04</div></td><td><span class="badge-t">RF</span></td><td style="font-size:13px;">On/off <i class="muted">[ASSUMPTION]</i> · others unknown</td><td><span class="chip chip--assumed">Assumed</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr><td><b>Ceiling 2</b><div class="note">L-05</div></td><td><span class="badge-t">RF</span></td><td style="font-size:13px;">Unknown — remote not decoded</td><td><span class="chip chip--assumed">Assumed</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr><td><b>Ceiling 3</b><div class="note">L-06</div></td><td><span class="badge-t">RF</span></td><td style="font-size:13px;">Unknown — remote not decoded</td><td><span class="chip chip--offline">Offline</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr><td><b>Ceiling 4</b><div class="note">L-07</div></td><td><span class="badge-t">RF</span></td><td style="font-size:13px;">Unknown — remote not decoded</td><td><span class="chip chip--assumed">Assumed</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr><td><b>LED Strip</b><div class="note">L-03</div></td><td><span class="badge-t">BLE</span></td><td style="font-size:13px;">On/off · brightness · RGB · effects?</td><td><span class="chip chip--confirmed">Confirmed</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr style="background:var(--c-raised);box-shadow:inset 3px 0 0 var(--c-accent);"><td><b>Accent A</b><div class="note">L-01</div></td><td><span class="badge-t">IR</span></td><td style="font-size:13px;">On/off · preset colours · brightness steps</td><td><span class="chip chip--assumed">Assumed</span></td><td><span class="chip chip--sim">SIM</span></td></tr><tr><td><b>Accent B</b><div class="note">L-02</div></td><td><span class="badge-t">IR</span></td><td style="font-size:13px;">On/off · preset colours · brightness steps</td><td><span class="chip chip--unknown">Unknown</span></td><td><span class="chip chip--sim">SIM</span></td></tr></tbody></table></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;">
+          <div class="card col" style="gap:8px;"><span class="eyebrow">Groups</span><div class="row" style="gap:8px;flex-wrap:wrap;"><span class="chip chip--solid">Ceiling · 4</span><span class="chip chip--solid">Accents · 2</span><span class="chip chip--solid">Desk side · 2</span><span class="chip">+ New group</span></div></div>
+          <div class="card col" style="gap:8px;"><span class="eyebrow">Last discovery · simulated</span><dl class="kv"><dt>BroadLink (LAN)</dt><dd>1 found · RM4 Mini</dd><dt>Bluetooth LE</dt><dd>1 found · Govee strip</dd><dt>RF bridge</dt><dd>Not built yet</dd></dl></div>
+        </div>
+        <div class="banner banner--info"><span data-icon="alert"></span><span>Capabilities come from each device profile. RF ceiling capabilities stay <b>unknown</b> until the RF investigation decodes their remotes. L-01 and L-02 may share IR codes <b>[ASSUMPTION]</b>.</span></div>
+      </div>
+      <div class="card col" style="gap:14px;padding:20px;">
+        <div class="sheet__head"><div class="dcard__icon" style="background:#ff6040;color:#10100f;" data-icon="bulb"></div><div class="grow"><div class="h-sheet" style="font-size:26px;">Accent A</div><div class="note">L-01 · IR via BroadLink RM4 Mini</div></div><div class="switch is-on"></div></div>
+        <div class="row" style="gap:6px;"><span class="chip chip--assumed">Assumed · last command 21:40</span><span class="chip chip--sim">SIMULATED</span></div>
+        <div class="stepper"><button class="btn">−</button><div class="stepper__mid"><b>Brightness ~3 of 5</b>step-only</div><button class="btn">+</button></div>
+        <div class="swatches" style="--cols:6;"><div class="swatch is-active" style="--s:#ff6040"></div><div class="swatch" style="--s:#ff2d20"></div><div class="swatch" style="--s:#3dd36b"></div><div class="swatch" style="--s:#2f6bff"></div><div class="swatch" style="--s:#ffd36a"></div><div class="swatch" style="--s:#fff1e0"></div></div>
+        <div class="divider"></div>
+        <dl class="kv"><dt>Learned codes</dt><dd>0 of 14 (simulated)</dd><dt>Room position</dt><dd>x 0.677 · y 0.452 (placeholder)</dd><dt>Group</dt><dd>Accents, Desk side</dd></dl>
+        <div class="row" style="gap:8px;margin-top:auto;"><button class="btn grow">Learn codes</button><button class="btn grow">Fix shown state</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+<script src="wireframe-kit.js"></script>
+</html>

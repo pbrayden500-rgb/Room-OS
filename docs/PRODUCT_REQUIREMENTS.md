@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Document version | 1.0 (initialization) |
-| Source | Owner's *Master Project Directive v1.0*, plus earlier Phase 1–2 discussions |
-| Status | **Draft, pending owner approval** |
+| Document version | 1.1 (Phase 3B) |
+| Source | Owner's *Master Project Directive v1.0*, the *Phase 3B Authorization and Design Directive*, plus earlier Phase 1–2 discussions |
+| Status | **Draft, pending owner approval.** 3B change: the room model requirements (MDL) now describe the image-based hybrid visualization; 3D is optional future |
 | Last updated | 2026-12-07 |
 
 Labels follow `CLAUDE.md` §4. **Priority**: `P0` is needed for first daily use, `P1` is needed for a complete v1, and `P2` is a later or advanced feature. **Phase** is the roadmap phase where the requirement is first delivered (see `DEVELOPMENT_ROADMAP.md`).
@@ -17,7 +17,7 @@ ROOM OS is a dedicated, premium control centre for one bedroom. It should feel l
 
 ### 1.1 Product principles
 
-1. **Reliability before spectacle.** Lights must respond even if the 3D model, the internet or the AI service fails.
+1. **Reliability before spectacle.** Lights must respond even if the room artwork, the internet or the AI service fails.
 2. **Honest state.** The UI never claims to know a light's state when it can't. One-way devices show *assumed* state.
 3. **Capability-driven UI.** Controls appear only for features the device actually supports.
 4. **Local-first and private.** No cloud dependency for core control, and no personal data leaves the device without approval.
@@ -80,6 +80,7 @@ ROOM OS is a dedicated, premium control centre for one bedroom. It should feel l
 | RTN-09 | Enable or disable routines without deleting them | P0 | 5 |
 | RTN-10 | Routines keep running while the screen sleeps, with no browser open, and through network outages | P0 | 5 |
 | RTN-11 | Missed-run policy after a power cut (skip or catch up, set per routine) | P1 | 5 |
+| RTN-12 | **Invalid system time is handled safely:** time- and sun-based routines never run while the clock is untrusted (no NTP and no valid RTC); the UI shows the clock as invalid; sensor and manual triggers still work; no double runs after a clock jump; catch-up limited to 10 min (added in 3B) | P0 | 4 (sim) / 5 |
 
 ### 2.4 Environmental monitoring (ENV)
 
@@ -125,21 +126,25 @@ IR and RF lights cannot follow audio in real time. Their command rates are too l
 | AI-06 | Core controls never depend on the assistant or its subscription | P0 | all |
 | AI-07 | Records every assistant action in history with "assistant" as the origin | P1 | 9 |
 
-### 2.8 Interactive bedroom model (MDL)
+### 2.8 Interactive room visualization (MDL)
 
-Details are in `ROOM_MODEL_SPECIFICATION.md`.
+Changed in Phase 3B: the primary room view is an **image-based hybrid visualization** (owner directive §3). Details are in `ROOM_VISUALIZATION_PLAN.md`. The earlier 3D plan (`ROOM_MODEL_SPECIFICATION.md`) is an optional future feature (MDL-12).
 
 | ID | Requirement | Priority | Phase |
 |---|---|---|---|
-| MDL-01 | 3D isometric-style representation of the real bedroom | P1 | 4 (draft) / 5 |
-| MDL-02 | Rotate and zoom within constrained limits | P1 | 4 |
-| MDL-03 | Light hotspots: tapping one opens that light's controls | P0 | 4 |
-| MDL-04 | Visual lighting responds to power, brightness, colour and white temperature | P1 | 4 |
-| MDL-05 | Visually distinguishes assumed from confirmed state | P1 | 4 |
-| MDL-06 | Day and night presentation states | P2 | 5 |
-| MDL-07 | Editable device and furniture placement | P2 | 5+ |
-| MDL-08 | **2D fallback** with the same hotspots, always available | P0 | 4 |
-| MDL-09 | Adaptive quality: pauses rendering when idle, reduces quality on low FPS | P1 | 4 / 6 |
+| MDL-01 | High-quality architectural illustration of the real bedroom as the Home hero, using **unlit or neutrally lit** background artwork (lights are never baked in) | P1 | 4 (placeholder art) / owner art when ready |
+| MDL-02 | Background artwork, hotspots and lighting masks/overlays are **independently replaceable** | P0 | 4 |
+| MDL-03 | Light hotspots at **normalized coordinates**; tapping one opens that light's controls; nearby hotspots cluster instead of overlapping | P0 | 4 |
+| MDL-04 | Separate per-light overlays respond to power, brightness, RGB colour and warm/cool white, blended additively | P1 | 4 |
+| MDL-05 | Visually distinguishes confirmed, assumed, unknown, offline and simulated state | P0 | 4 |
+| MDL-06 | Smooth lighting transitions; reduced-motion variant | P1 | 4 |
+| MDL-07 | Day and night appearance (background variants) | P2 | 4 / 5 |
+| MDL-08 | **Accessible alternative**: list view with the same controls, always available | P0 | 4 |
+| MDL-09 | Responsive scaling: cover/contain fit, focal point and a safe area, on panel, phone and desktop | P0 | 4 |
+| MDL-10 | **Editable placement mode** (room editor): move hotspots, edit overlays, replace artwork, rename and configure lights; owner PIN | P1 | 4 |
+| MDL-11 | Artwork uploads are validated and re-encoded with metadata stripped | P0 (when uploads exist) | 5 |
+| MDL-12 | Optional 3D view in future, never replacing the image view or list | P2 | 9+ |
+| MDL-13 | Geometry, furniture and light coordinates stay placeholders until the owner's measurements are confirmed | P0 | 3B onward |
 
 ### 2.9 Customization (CUS)
 
@@ -153,7 +158,7 @@ Details are in `ROOM_MODEL_SPECIFICATION.md`.
 | CUS-06 | Background appearance | P2 | 5 |
 | CUS-07 | Animation preferences, including reduced motion | P1 | 5 |
 | CUS-08 | Screen brightness and sleep timers | P0 | 6 |
-| CUS-09 | Room model: furniture and device positions | P2 | 5+ |
+| CUS-09 | Room artwork, hotspot and overlay placement (room editor, MDL-10) | P1 | 4 |
 
 ### 2.10 Display, sleep and touch-to-wake (DSP)
 

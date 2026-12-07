@@ -5,7 +5,7 @@
 | Date | 2026-12-07 |
 | Branch | `claude/room-os-init-2agltn` |
 | Scope | Repository initialization, research, architecture proposal and planning documents **only** |
-| Status | Complete. **Awaiting owner approval** |
+| Status | Complete. **Approved by the owner** (Phase 3B directive, 2026-12-07) |
 
 ## Objectives
 
@@ -40,3 +40,5 @@ See `PROJECT_STATUS.md` §4.
 ## Approval gate
 
 The owner reviews the initialization report. On approval: Phase 3B (design system, IA, interface specifications, room survey checklist).
+
+**Outcome:** approved by the owner in the Phase 3B Authorization and Design Directive (2026-12-07). `main` was created from `37d8e3b`.
