@@ -24,8 +24,8 @@ Kiosk page settings (Phase 4/6): disable pinch-zoom, double-tap zoom, pull-to-re
 | Gesture | Where | Result |
 |---|---|---|
 | Tap | Everywhere | Primary action. Fires on release (pointer up inside the target) so a finger can slide off to cancel |
-| Long-press (500 ms) | Scene tile | Edit menu (Edit, Duplicate, Favourite, Delete) |
-| Long-press (500 ms) | Hotspot | Toggle power directly `[PROPOSED; Q-26]` |
+| Long-press (550 ms) | Scene tile | Edit menu (Edit, Duplicate, Favourite, Delete) |
+| Long-press (550 ms) | Hotspot | Toggle power directly. **Approved in the Phase 4 directive** (Q-26). Protection against accidents: a progress ring fills while held; moving more than 10 px cancels; a long-press never also counts as a tap; lights in an unknown state are not toggled. Can be turned off per screen |
 | Drag | Sliders, colour wheel, editor | Continuous adjustment; the value follows the finger |
 | Swipe down | Phone bottom sheet | Close |
 | Tap scrim | Any sheet | Close (never loses unsaved editor data; asks first) |
@@ -71,7 +71,7 @@ The UI never shows "Confirmed" for a device that cannot report state.
 |---|---|
 | Single light on/off | Immediate; no confirmation |
 | **Master power off** | Immediate; toast "All lights off · Undo" for 6 s. Undo restores each light's previous state (assumed for IR/RF) |
-| **Master power on** | Restores the last active scene. Asks for confirmation only if more than 4 lights would change (configurable) |
+| **Master power on** | Immediate, no confirmation (Phase 4 directive: the "more than 4 lights" confirmation is removed) |
 | Scene tile | Activates the scene; the tile shows a progress ring for the fade time; partial failures toast "Relax applied to 4 of 5 lights · Ceiling 3 offline" |
 | Group switch | Same as master power, for the group |
 | Undo | Available for master power, group power and scene activation; not after the toast closes |
@@ -80,12 +80,11 @@ The UI never shows "Confirmed" for a device that cannot report state.
 
 Ask before:
 
-- turning on more than 4 lights at once (configurable);
 - deleting a scene, routine, group or layout version;
 - restoring a backup, changing the PIN, enabling remote access, factory reset;
 - any assistant action that changes more than one device or any routine (AI-04).
 
-Never ask before a single light toggle, a scene activation or a brightness change.
+Never ask before a single light toggle, All on, All off, a scene activation or a brightness change (Phase 4 directive).
 
 Dialogs name exactly what will happen ("Turn on 7 lights?"), use verbs on buttons ("Turn on", "Delete scene"), and put the destructive action on the right in danger style.
 

@@ -104,7 +104,9 @@ Light adds up, so blending is **additive**. Two lights on the same wall get brig
 
 **Optional compositor (only if needed):** one WebGL2 fragment shader that decodes the background and masks to linear light, adds the contributions, applies a soft tone curve and re-encodes. It is more physically correct and draws in one pass. WebGL2 is available in the preview Chromium `[VERIFIED in this environment]`; on the Pi it is `[NEEDS-TEST]` (U-10). It is used only if the CSS version looks wrong or measures too slow on the Pi.
 
-**Static fallback:** if layer compositing is slow on the Pi, the client pre-composites the current state into one bitmap (Canvas 2D `globalCompositeOperation = "lighter"`) **when state changes**, then shows the bitmap. Lighting state changes rarely, so this costs almost nothing at rest. `[PROPOSED]`
+**As built in Phase 4 (M3):** the masks of one element that share a weight are combined in **one** layer (a comma-separated `mask-image` list over the union of their boxes), so ten elements cost ten blend layers rather than one per mask. The lights group is its own blend context with `plus-lighter`, so overlapping lights add up before the sum is added to the background. Placeholder masks are per surface (ceiling, wall, floor, furniture) and computed by the generator in `frontend/tools/placeholder-room/`; see `ROOM_ARTWORK_INTEGRATION.md`. `[VERIFIED in the development Chromium; NEEDS-TEST on the Pi and the owner's iPhone]`
+
+**Static fallback:** if layer compositing is slow on the Pi, the client pre-composites the current state into one bitmap (Canvas 2D `globalCompositeOperation = "lighter"`) **when state changes**, then shows the bitmap. Lighting state changes rarely, so this costs almost nothing at rest. Implemented in M3 as the **Room quality: static** preference (`CanvasRoomRenderer`); whether the Pi needs it is `[NEEDS-TEST]`.
 
 ### 4.3 Mask resolution and memory
 
@@ -149,10 +151,10 @@ Lights with **step-only** brightness (IR remotes) map their assumed step (e.g. 3
 | State | Overlay | Hotspot |
 |---|---|---|
 | On, confirmed | Full intensity | Filled with the light's colour, glow ring |
-| On, **assumed** | Intensity × 0.85 | Filled, **dashed** ring |
+| On, **assumed** | Intensity × 0.85 | Filled, **dashed** ring (also dashed when off and assumed) |
 | Off | None | Dark fill, solid ring |
-| **Unknown** | None | Dotted grey ring with "?" |
-| Pending (command in flight) | Animates towards the requested state | Ring pulses (static ring with reduced motion) |
+| **Unknown** | None | Dashed amber ring with "?" |
+| Pending (command in flight) | Animates towards the requested state | **Dotted** ivory ring until the command finishes (no repeating animation: the Phase 4 directive rules out continuous loops) |
 | **Offline** | None | Red ring with a slash |
 | Simulated | As above | Global "SIMULATION" badge in the status strip; "SIM" chip in the device sheet and lists |
 
@@ -176,19 +178,20 @@ State never relies on colour alone: each state also differs in ring pattern or g
 ## 6. Hotspots
 
 - One hotspot per light at its fixture (or, for strips, at a representative point along the strip).
-- **Hit area** is always a fixed touch size and never scales with the image: 60 CSS px on the panel, 44 CSS px on phones and desktop. The visible dot is 24 px (20 px on phones).
-- Labels are hidden by default (a calm image), shown for the selected light and shown for all lights when "Always show hotspot labels" is on.
+- **Hit area** is always a fixed touch size and never scales with the image: 60 CSS px on the panel, 48 on tablets, 44 on phones and desktop. The visible marker is small (16 px; 26 px for a cluster), as the Phase 4 directive asked: small visible markers, large invisible targets.
+- **Marker modes** (per-screen preference): *always* (every marker), *selected* (only the selected light's marker) and *hidden* (no markers). Touch targets stay active in every mode, and keyboard focus always reveals the marker. Implemented in M3.
+- The name label is shown only for the selected light (a calm image); every name is in the list view.
 - **Clustering:** if two hotspot centres are closer than the minimum hit size on the current screen, they merge into a **cluster hotspot** showing a count ("4") and a summary label ("Ceiling · 2 on"). Tapping a cluster opens a small picker listing its lights. Clusters are recomputed on resize. The phone wireframe shows the four ceiling fixtures as one cluster (`phone-01-home.png`). `[PROPOSED]`
 - Label collision: when labels overlap, the selected light's label wins, then lights that are on, then by list order; hidden labels remain available through the list view.
-- Tap behaviour: tap opens the device sheet. Long-press (500 ms) toggles power directly. `[PROPOSED; long-press toggle can be disabled in Customize]`
+- Tap behaviour: tap opens the device sheet (M4; in M3 it selects the light in the list). **Long-press (550 ms)** toggles power directly, with a progress ring; moving more than 10 px cancels it, a long-press never also counts as a tap, and a light whose state is unknown is never toggled (the sheet asks for on or off instead). Approved in the Phase 4 directive; can be turned off per screen.
 
 ## 7. Responsive fitting
 
 - The room uses **cover fit** by default: it fills its container and crops the edges. The editor and the accessibility "show whole room" option use **contain fit**.
 - The manifest defines a **focal point** (default centre) that cover-fit keeps in view.
-- **Safe area:** every light and important feature must sit inside x 15–85 %, y 10–90 % of the artwork. With 3:2 artwork, this stays visible in any container whose aspect ratio is between about **1.05 : 1 and 2.0 : 1**.
-- **Layout rule:** every layout keeps the room container within 1.05 : 1 to 2.0 : 1. Narrower containers switch to contain fit with letterboxing in `--c-sunken`. The first desktop draft broke this rule (a tall, narrow hero cropped the LED strip off-screen) and was corrected; see `RESPONSIVE_LAYOUTS.md` §6.
-- Hotspots outside the visible region (only possible if art ignores the safe area) are pinned to the nearest edge with an arrow, so no light becomes unreachable.
+- **Safe area:** every light and important feature must sit inside x 15–85 %, y 10–90 % of the artwork. With 3:2 artwork, this stays visible in any container whose aspect ratio is between **1.05 : 1 and 1.875 : 1** (1.5 × 0.7 and 1.5 ÷ 0.8; corrected in Phase 4 from 2.0 : 1, which would crop the vertical safe area; checked by `frontend/src/room/fit.test.ts`).
+- **Layout rule:** every layout keeps the room container within 1.05 : 1 to 1.875 : 1. Containers outside the range switch to contain fit; the empty space is the dashboard background, and the image's edges fade into it (`artwork.edgeFade`), because the Phase 4 directive asked for the room to blend into the dashboard without a card. The first desktop draft broke this rule (a tall, narrow hero cropped the LED strip off-screen) and was corrected; see `RESPONSIVE_LAYOUTS.md` §6.
+- Hotspots outside the visible region (only possible if art ignores the safe area) are pinned to the nearest edge with a dimmed marker, so no light becomes unreachable.
 
 ## 8. Room editor (placement mode)
 
@@ -266,36 +269,14 @@ Final hotspot positions, which fixture is L-04 to L-07, strip routing and overla
 - Using an external AI tool with the photos is the owner's own decision and outside ROOM OS.
 - Storage: the final artwork lives on the Pi (`/var/lib/room-os/room/`) and in its backups. Committing it to the private repository needs explicit owner approval (open question Q-27). During Phase 4, the developer can load private art from a git-ignored folder; the repository keeps only placeholder art.
 
-## 10. Room manifest (draft schema)
+## 10. Room manifest (schema 2, implemented)
 
-Stored as JSON, validated by the backend (Pydantic) from Phase 5 and by a TypeScript type in Phase 4.
+The Phase 3B draft (schema 1, lights keyed by device id) was replaced in Phase 4 by **schema 2**, which separates devices from visual elements and supports several viewpoints, transparent artwork, surface-tagged masks and a reserved 3D model block.
 
-```json
-{
-  "schema": 1,
-  "artwork": {
-    "aspect": [3, 2],
-    "focal": { "x": 0.5, "y": 0.45 },
-    "variants": {
-      "night": { "src": "night.webp", "width": 2400, "height": 1600 },
-      "day":   { "src": "day.webp",   "width": 2400, "height": 1600 }
-    },
-    "placeholder": false
-  },
-  "lights": {
-    "L-01": {
-      "hotspot": { "x": 0.6770, "y": 0.4520, "label": "below" },
-      "overlays": [
-        { "type": "procedural", "x": 0.677, "y": 0.452, "w": 0.30, "h": 0.38, "rot": 0, "falloff": "soft", "weight": 0.8 },
-        { "type": "mask", "src": "masks/L-01-wall.webp", "box": { "x": 0.55, "y": 0.30, "w": 0.30, "h": 0.35 }, "weight": 1.0 }
-      ]
-    }
-  },
-  "version": { "n": 3, "saved": "2026-12-07T21:40:00Z", "by": "owner" }
-}
-```
-
-Unknown keys are rejected; numbers are bounded (coordinates in [0, 1], sizes in (0, 2], weight in [0, 2], up to 4 overlays per light).
+- Source of truth: `frontend/src/contracts/room.ts` (strict Zod; unknown keys rejected, every number bounded).
+- JSON Schema: `docs/api/RoomManifest.schema.json` (generated; a test fails if it is stale).
+- Structure, coordinates, asset rules and the replacement procedure: `ROOM_ARTWORK_INTEGRATION.md` §2–5.
+- From Phase 5 the backend validates the same shape with Pydantic.
 
 ## 11. Accessible alternatives
 

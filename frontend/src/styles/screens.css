@@ -1,0 +1,77 @@
+/* ROOM OS — screen layouts (RESPONSIVE_LAYOUTS.md §2–5). Tokens only. */
+
+/* ---- Home -------------------------------------------------------------------
+   Panel: left column 300 (250 compact) + room view, no scrolling.
+   Phone portrait: room card (≈ 1.52 : 1) then the list; the page may scroll.
+   Desktop: room at 3 : 2 + lights column 340. */
+.home {
+  height: 100%;
+}
+
+.home__grid {
+  display: grid;
+  gap: var(--sp-4);
+  min-height: 0;
+  height: 100%;
+}
+
+[data-mode='panel'] .home__grid,
+[data-mode='tablet'][data-orient='landscape'] .home__grid,
+[data-mode='phone'][data-orient='landscape'] .home__grid {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+/* Tablet portrait: room at 3 : 2 across the top, the list below. */
+[data-mode='tablet'][data-orient='portrait'] .home__grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+[data-mode='tablet'][data-orient='portrait'] .home__room {
+  order: -1;
+  aspect-ratio: 3 / 2;
+}
+
+[data-mode='panel'][data-compact='true'] .home__grid {
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+[data-mode='phone'][data-orient='landscape'] .home__grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+[data-mode='phone'][data-orient='landscape'] .home__side {
+  order: 2;
+}
+
+[data-mode='phone'][data-orient='portrait'] .home {
+  height: auto;
+}
+
+[data-mode='phone'][data-orient='portrait'] .home__grid {
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-mode='phone'][data-orient='portrait'] .home__room {
+  order: -1;
+  height: 236px;
+  margin: 0 calc(-1 * var(--sp-2));
+}
+
+[data-mode='desktop'] .home {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+[data-mode='desktop'] .home__grid {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+
+[data-mode='desktop'] .home__room {
+  order: -1;
+  aspect-ratio: 3 / 2;
+  max-height: calc(100dvh - var(--strip-h) - 2 * var(--pad-y) - 80px);
+}

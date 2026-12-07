@@ -114,7 +114,7 @@ Rules: no scrolling on Home; other screens may scroll vertically inside the cont
 
 ## 6. Room view sizing rule
 
-The room artwork is 3:2. Every layout must give the room view an aspect ratio between **1.05 : 1 and 2.0 : 1** so the safe area (x 15–85 %, y 10–90 %) stays visible with cover fit (`ROOM_VISUALIZATION_PLAN.md` §7). Outside that range the view switches to contain fit with letterboxing.
+The room artwork is 3:2. Every layout must give the room view an aspect ratio between **1.05 : 1 and 1.875 : 1** (corrected in Phase 4 from 2.0 : 1, which crops the vertical safe area) so the safe area (x 15–85 %, y 10–90 %) stays visible with cover fit (`ROOM_VISUALIZATION_PLAN.md` §7). Outside that range the view switches to contain fit with letterboxing.
 
 Lesson from the wireframes: the first desktop Home draft gave the room a tall column (about 0.9 : 1); the LED strip on the left wall fell outside the visible crop. The desktop layout was changed to a 3 : 2 room view with cards beneath it.
 

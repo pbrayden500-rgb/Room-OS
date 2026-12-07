@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { Toaster } from '../components/Toaster'
 import { useLayout } from './LayoutContext'
 import { NAV_ITEMS, type NavItem } from './nav'
 import { StatusStrip } from './StatusStrip'
@@ -56,6 +57,7 @@ export function AppShell() {
           ))}
         </nav>
       ) : null}
+      <Toaster />
     </div>
   )
 }

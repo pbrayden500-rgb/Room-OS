@@ -1,0 +1,699 @@
+/* ROOM OS — room view, light compositing and hotspots (ROOM_VISUALIZATION_PLAN.md).
+   Tokens only. The room blends into the dashboard: no card, no border, faded edges. */
+
+.room-view {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+}
+
+.room-view__canvas,
+.room-view__list {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.room-view__list {
+  overflow: auto;
+  padding-bottom: calc(var(--touch-min) + var(--sp-4));
+}
+
+.room-view__clip {
+  position: absolute;
+  overflow: hidden;
+  /* Edge fade into the dashboard background (artwork.edgeFade). */
+  --fade: 0px;
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+
+.room-view__stage {
+  position: absolute;
+}
+
+/* ---- CSS renderer --------------------------------------------------------- */
+.room-css,
+.room-css__bg,
+.room-css__lights {
+  position: absolute;
+  inset: 0;
+}
+
+.room-css__bg {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.room-css__bg--day {
+  opacity: 0;
+  transition: opacity var(--dur-light) var(--ease-in-out);
+}
+
+.room-css__bg--day.is-shown {
+  opacity: 1;
+}
+
+/* Light overlays add light to the artwork. The group is its own blend context, so
+   overlapping lights add up, then the sum is added to the image. */
+.room-css__lights {
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.room-light {
+  position: absolute;
+  mix-blend-mode: plus-lighter;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    opacity var(--dur-light) var(--ease-in-out),
+    background-color var(--dur-light) var(--ease-in-out);
+}
+
+@supports not (mix-blend-mode: plus-lighter) {
+  .room-css__lights,
+  .room-light {
+    mix-blend-mode: screen;
+  }
+}
+
+/* ---- Canvas renderer ------------------------------------------------------ */
+.room-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Toolbar over the image ----------------------------------------------
+   At the bottom: the floor rarely has hotspots, the ceiling always does. */
+.room-view__toolbar {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: var(--z-chrome);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  pointer-events: none;
+}
+
+.room-view__toolbar > * {
+  pointer-events: auto;
+}
+
+.room-view__toolbar > .tag {
+  pointer-events: none;
+  background: rgba(16, 16, 15, 0.55);
+}
+
+.room-view__spacer {
+  flex: 1;
+  pointer-events: none;
+}
+
+.btn--glass {
+  background: rgba(16, 16, 15, 0.55);
+  border-color: var(--c-line);
+  color: var(--c-text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-pill);
+  background: rgba(16, 16, 15, 0.55);
+  border: 1px solid var(--c-line);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.segmented__item {
+  min-height: calc(var(--touch-min) - 8px);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.segmented__item[aria-pressed='true'] {
+  background: var(--c-raised);
+  color: var(--c-text);
+}
+
+.room-view__failed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(227, 179, 65, 0.4);
+  color: var(--c-warn);
+  font-size: var(--fs-sm);
+}
+
+/* ---- Hotspots -------------------------------------------------------------- */
+.hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hotspot);
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hotspot:focus-visible {
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+
+.hotspot__dot {
+  --hs-color: var(--c-accent);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(241, 239, 234, 0.85);
+  background: rgba(16, 16, 15, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  color: var(--c-text);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
+}
+
+.hotspot__dot--on {
+  background: var(--hs-color);
+  border-color: var(--c-text);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 0 12px var(--hs-color);
+}
+
+.hotspot__dot--unknown {
+  width: 18px;
+  height: 18px;
+  border-style: dashed;
+  border-color: var(--c-warn);
+  color: var(--c-warn);
+}
+
+.hotspot__dot--offline {
+  position: relative;
+  border-color: var(--c-danger);
+  background: rgba(16, 16, 15, 0.75);
+}
+
+/* Offline: red ring with a slash. */
+.hotspot__dot--offline::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2px;
+  height: 18px;
+  background: var(--c-danger);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Assumed (one-way control): dashed ring. Pending: dotted ring until the command ends. */
+.hotspot__dot--on.is-assumed,
+.hotspot__dot--off.is-assumed {
+  border-style: dashed;
+}
+
+.hotspot__dot.is-pending {
+  border-style: dotted;
+  border-color: var(--c-text);
+}
+
+.hotspot__dot--cluster {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  background: rgba(16, 16, 15, 0.7);
+  border-color: var(--c-text);
+}
+
+.hotspot.is-selected .hotspot__dot {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 5px var(--c-accent);
+}
+
+.hotspot.is-pinned .hotspot__dot {
+  opacity: 0.8;
+}
+
+.hotspot:active .hotspot__dot {
+  transform: scale(0.9);
+}
+
+.hotspot__label {
+  position: absolute;
+  top: calc(50% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(16, 16, 15, 0.78);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Long-press progress ring (one-shot, 550 ms). */
+.hotspot__ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+}
+
+.hotspot__ring circle {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 107;
+  stroke-dashoffset: 107;
+  animation: hotspot-hold 550ms linear forwards;
+}
+
+@keyframes hotspot-hold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Modes: markers hidden, touch targets kept. Keyboard focus always reveals the marker. */
+[data-hotspots='selected'] .hotspot:not(.is-selected) .hotspot__dot,
+[data-hotspots='hidden'] .hotspot .hotspot__dot,
+[data-hotspots='hidden'] .hotspot__label {
+  opacity: 0;
+}
+
+[data-hotspots] .hotspot:focus-visible .hotspot__dot {
+  opacity: 1;
+}
+
+/* Cluster picker */
+.hotspot-picker {
+  position: absolute;
+  z-index: 1;
+  transform: translateX(-50%);
+  min-width: 220px;
+  max-width: min(320px, 90%);
+  margin-top: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  background: var(--c-raised);
+  border: 1px solid var(--c-line-strong);
+  box-shadow: var(--shadow-float);
+  pointer-events: auto;
+}
+
+.hotspot-picker__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+
+.hotspot-picker__item:hover {
+  background: rgba(241, 239, 234, 0.05);
+}
+
+.hotspot-picker__name {
+  flex: 1;
+  font-weight: var(--fw-medium);
+}
+
+.hotspot-picker__state {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- Light list (list view and Home column) ------------------------------- */
+.light-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 0;
+  min-width: 0;
+}
+
+.light-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 28px;
+  padding: 0 var(--sp-2);
+}
+
+.light-list-wrap > .light-list {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+}
+
+.light-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.light-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch-min);
+  padding-right: var(--sp-1);
+  border-radius: var(--r-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.light-row.is-selected {
+  background: var(--c-accent-tint);
+}
+
+.light-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+
+.light-row__swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--c-line-strong);
+}
+
+.light-row__swatch--on {
+  background: var(--swatch);
+  border-color: transparent;
+  box-shadow: 0 0 10px var(--swatch);
+}
+
+.light-row__swatch--unknown {
+  border-style: dashed;
+  border-color: var(--c-warn);
+}
+
+.light-row__swatch--offline {
+  border-color: var(--c-danger);
+}
+
+.light-row__text {
+  display: grid;
+  min-width: 0;
+}
+
+.light-row__name {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.light-row__state {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.light-row__state .tag {
+  min-height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+/* Power switch: large target, small visual. */
+.switch {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--touch-min) + 8px);
+  height: var(--touch-min);
+  color: var(--c-text-muted);
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 48px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-pill);
+  background: var(--c-sunken);
+  border: 1px solid var(--c-line-strong);
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.switch__knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-text-muted);
+  color: var(--c-bg);
+  transform: translateX(-10px);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.switch__knob svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
+
+.switch.is-on::before {
+  background: var(--c-accent);
+  border-color: transparent;
+}
+
+.switch.is-on .switch__knob {
+  background: var(--c-accent-ink);
+  color: var(--c-accent);
+  transform: translateX(10px);
+}
+
+.switch.is-pending::before {
+  border-style: dashed;
+  border-color: var(--c-accent-line);
+}
+
+.switch--unknown,
+.switch--offline {
+  color: var(--c-warn);
+}
+
+.switch--offline {
+  color: var(--c-danger);
+}
+
+.switch--unknown::before,
+.switch--offline::before {
+  border-style: dashed;
+  background: transparent;
+}
+
+.switch--unknown svg,
+.switch--offline svg {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Toasts ---------------------------------------------------------------- */
+.toaster {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--sp-5), env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  transform: translateX(-50%);
+  display: grid;
+  gap: var(--sp-2);
+  width: min(480px, calc(100% - 2 * var(--sp-4)));
+  pointer-events: none;
+}
+
+[data-mode='phone'][data-orient='portrait'] .toaster {
+  bottom: calc(var(--tab-h) + var(--sp-6) + env(safe-area-inset-bottom));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-raised);
+  border: 1px solid var(--c-line-strong);
+  box-shadow: var(--shadow-float);
+  pointer-events: auto;
+  animation: toast-in var(--dur-base) var(--ease-out);
+}
+
+.toast > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.toast--ok > svg {
+  color: var(--c-ok);
+}
+
+.toast--warn > svg {
+  color: var(--c-warn);
+}
+
+.toast--error > svg {
+  color: var(--c-danger);
+}
+
+.toast--info > svg {
+  color: var(--c-info);
+}
+
+.toast__text {
+  flex: 1;
+  font-size: var(--fs-sm);
+}
+
+.toast__close {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--r-sm);
+  color: var(--c-text-muted);
+}
+
+.toast__close svg {
+  width: 18px;
+  height: 18px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Narrow columns (compact panel): tighter rows so state and confidence fit. */
+[data-mode='panel'][data-compact='true'] .light-row {
+  gap: var(--sp-1);
+  padding-right: 0;
+}
+
+[data-mode='panel'][data-compact='true'] .light-row__main {
+  gap: var(--sp-2);
+  padding: var(--sp-1);
+}
+
+[data-mode='panel'][data-compact='true'] .switch {
+  width: var(--touch-min);
+}

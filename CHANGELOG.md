@@ -9,6 +9,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 - M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.
 - M2: data contract (strict Zod schemas, `RoomApi`, events; JSON Schema in `docs/api/`; `docs/API_CONTRACT.md`) and the in-browser device simulator: seven provisional simulated lights, assumed/confirmed/unknown state, per-transport queues, faults, drift, toggle remotes, restart and clock trust, routine scheduler, climate, simulated battery, PIN and config import/export. Room store and boot states.
+- M3: room visualization. Generated placeholder room (two viewpoints, night/day, 70 surface masks; labelled placeholder, not the real room), CSS and static-canvas renderers behind one interface, normalized hotspots with marker modes, clustering, pinning and long-press, list fallback, day/night, edge fade, interim Home. `docs/ROOM_ARTWORK_INTEGRATION.md`.
+
+### Changed — Phase 4
+
+- Room view cover-fit range corrected from 1.05–2.0 to 1.05–1.875 (`RESPONSIVE_LAYOUTS.md`, `ROOM_VISUALIZATION_PLAN.md`).
+- `INTERACTION_SPECIFICATION.md`: hotspot long-press (550 ms) approved; the "more than 4 lights" confirmation removed.
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 
