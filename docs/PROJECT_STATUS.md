@@ -6,7 +6,7 @@
 | Current phase | **Phase 3 — Architecture and Design: sub-phase 3A (Initialization) complete, awaiting owner approval** |
 | Next phase | 3B — Design system, information architecture, interface specifications, room survey (after approval) |
 | Working branch | `claude/room-os-init-2agltn` |
-| `main` branch | **Does not exist yet.** The repository was empty at initialization. Nothing has been merged |
+| `main` branch | **Does not exist yet.** The repository was empty at initialization. Nothing has been merged. GitHub's default branch is currently the initialization branch (set automatically on first push) |
 | Application code | None (by design) |
 | Deployed | No |
 
@@ -54,7 +54,7 @@
 ## 4. Known issues and limitations (initialization)
 
 1. **Primary-source access:** the development environment's network policy blocked direct page fetches from `raspberrypi.com` and `community.home-assistant.io`. Research relied on search-result summaries, and all `[REPORTED]` facts need re-checking against primary sources before implementation.
-2. **No `main` branch yet:** the repository had no commits, so the initialization branch is now the **only** branch on GitHub. Verified after push: GitHub still reports the default branch as `main`, which **doesn't exist yet**, so the repository's front page may look empty until `main` is created. Creating `main` (e.g. from the approved initialization commit) needs owner approval.
+2. **No `main` branch yet:** the repository had no commits, so the initialization branch is the **only** branch on GitHub. Verified after push (GitHub API, re-checked after its settings updated): GitHub **automatically made `claude/room-os-init-2agltn` the default branch**. On approval, the recommended fix is to create `main` from the approved commit and set `main` as the default branch in the repository settings. Both steps need owner approval.
 3. **Reference images** are phone screenshots (with status bar and viewer chrome) of edited images that contain AI-generated suggestions. They were preserved unmodified. Cropped working copies can be made in Phase 3B if useful.
 4. **Prices** in `BUDGET.md` are estimates, not verified against live retailers.
 
@@ -68,7 +68,7 @@
 1. Owner reviews the initialization report and these documents; approves, amends or rejects 3A.
 2. Owner answers the priority open questions: Q-01, Q-02, Q-03, Q-04, Q-17, and if possible the free checks in `OPEN_QUESTIONS.md` §D.
 3. On approval: begin **Phase 3B** (design tokens, wireframes, interface specifications, API outline, device profiles, room survey checklist).
-4. Decide whether to create `main` from the approved initialization commit.
+4. Decide whether to create `main` from the approved initialization commit and make it the default branch.
 
 ## 7. History
 
