@@ -1,0 +1,7 @@
+dist
+dist-artifact
+node_modules
+playwright-report
+test-results
+package-lock.json
+public/room

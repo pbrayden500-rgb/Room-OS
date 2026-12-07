@@ -1,0 +1,61 @@
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { useLayout } from './LayoutContext'
+import { NAV_ITEMS, type NavItem } from './nav'
+import { StatusStrip } from './StatusStrip'
+
+function NavEntry({ item }: { item: NavItem }) {
+  const Icon = item.icon
+  return (
+    <NavLink to={item.to} end={item.to === '/'} className="nav-item" aria-label={item.label}>
+      <Icon aria-hidden="true" />
+      <span className="nav-item__label">{item.label}</span>
+    </NavLink>
+  )
+}
+
+export function AppShell() {
+  const { mode, orientation } = useLayout()
+  const location = useLocation()
+  const phonePortrait = mode === 'phone' && orientation === 'portrait'
+  const fixedHome = location.pathname === '/' && mode !== 'phone'
+  return (
+    <div className="app">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      {mode === 'desktop' ? (
+        <header className="topbar">
+          <span className="topbar__brand">ROOM OS</span>
+          <nav className="topbar__nav" aria-label="Main">
+            {NAV_ITEMS.map((item) => (
+              <NavEntry key={item.to} item={item} />
+            ))}
+          </nav>
+          <div className="topbar__status">
+            <StatusStrip inline />
+          </div>
+        </header>
+      ) : !phonePortrait ? (
+        <nav className="rail" aria-label="Main">
+          <span className="rail__brand">ROOM OS</span>
+          {NAV_ITEMS.map((item) => (
+            <NavEntry key={item.to} item={item} />
+          ))}
+        </nav>
+      ) : null}
+      <div className="main">
+        {mode !== 'desktop' && !phonePortrait ? <StatusStrip /> : null}
+        <main id="main" className={`content${fixedHome ? ' content--fixed' : ''}`} tabIndex={-1}>
+          <Outlet />
+        </main>
+      </div>
+      {phonePortrait ? (
+        <nav className="tabbar" aria-label="Main">
+          {NAV_ITEMS.filter((i) => i.phone).map((item) => (
+            <NavEntry key={item.to} item={item} />
+          ))}
+        </nav>
+      ) : null}
+    </div>
+  )
+}

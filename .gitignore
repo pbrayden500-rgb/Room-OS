@@ -119,3 +119,8 @@ desktop.ini
 
 # --- Claude Code local settings -----------------------------------------------
 .claude/settings.local.json
+
+# --- ROOM OS private room artwork (owner only; never committed) -----------------
+frontend/room-private/
+room-private/
+dist-*/

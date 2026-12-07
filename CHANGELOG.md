@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added — Phase 4: Interactive prototype (in progress, branch `phase-4/prototype`)
+
+- M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.
+
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 
 - `design/` directory: design tokens (`design/tokens/tokens.css`); HTML wireframe boards for the touchscreen, power and sleep states, iPhone, desktop and the room visualization; 36 rendered previews at real pixel sizes (`design/previews/`, with a gallery README); labelled placeholder room art (SVG); render and optimization scripts.

@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Last updated | 2026-12-07 |
-| Current phase | **Phase 3 — Architecture and Design: 3A approved; 3B (Design) delivered, awaiting owner approval** |
-| Next phase | Phase 4 — Interactive prototype (**not started**; needs explicit approval; plan in `PHASE_4_IMPLEMENTATION_PLAN.md`) |
-| Working branch | `phase-3b/design` |
+| Current phase | **Phase 4 — Interactive prototype: in progress** (authorized 2026-12-07; milestones in `docs/phases/PHASE-04-DEVLOG.md`) |
+| Next phase | Phase 5 — Software implementation (**not started**; needs explicit approval) |
+| Working branch | `phase-4/prototype` (from the approved 3B commit `d138498`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
-| Application code | None (by design; design artefacts only) |
+| Application code | Frontend prototype in `frontend/` (simulation only); no backend |
 | Deployed | No. Nothing published anywhere |
 
 ---
@@ -19,8 +19,8 @@
 |---|---|---|
 | 1 | Product planning | ✅ Complete |
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
-| 3 | Architecture and design | ✅ **3A approved** · 🟡 **3B delivered, awaiting approval** |
-| 4 | Interactive prototype | ⬜ Not started (planned in `PHASE_4_IMPLEMENTATION_PLAN.md`) |
+| 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
+| 4 | Interactive prototype | 🟡 **In progress** on `phase-4/prototype` |
 | 5 | Software implementation | ⬜ Not started |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
@@ -34,7 +34,8 @@
 |---|---|---|
 | `main` | `37d8e3b` (approved 3A) | Stable. Merges need explicit owner approval |
 | `claude/room-os-init-2agltn` | `37d8e3b` | Original 3A branch, preserved unchanged (currently GitHub's default) |
-| `phase-3b/design` | `37d8e3b` + the Phase 3B commit | Phase 3B work. **Not merged** |
+| `phase-3b/design` | `d138498` | Approved Phase 3B work. **Not merged** |
+| `phase-4/prototype` | `d138498` + Phase 4 milestone commits | Phase 4 work. **Not merged** |
 
 ## 3. Approved decisions (Phase 3B directive)
 
@@ -109,3 +110,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-07 | Phase 3A initialization: repository structure, 16 planning documents, private references preserved, initial research. Branch `claude/room-os-init-2agltn` |
 | 2026-12-07 | Phase 3A approved. `main` created from `37d8e3b`; `phase-3b/design` created |
 | 2026-12-07 | Phase 3B design delivered on `phase-3b/design`: design system and tokens, 36 wireframe previews, 12 specifications, earlier docs updated. Awaiting approval |
+| 2026-12-07 | Phase 3B approved with refinements; Phase 4 authorized. `phase-4/prototype` created from `d138498`. M1 (shell, routing, CI) committed |

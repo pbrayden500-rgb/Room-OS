@@ -1,7 +1,9 @@
 /* =============================================================================
-   ROOM OS — Design tokens (v0.1, Phase 3B)
+   ROOM OS — Design tokens (v0.2, Phase 4)
    Single source of truth for colour, type, spacing, radius, elevation, motion
-   and touch sizing. Phase 4 copies this file into the frontend unchanged.
+   and touch sizing. The frontend keeps an identical copy in
+   frontend/src/styles/tokens.css (a unit test checks they match).
+   v0.2: tablet mode, accent options, larger text, motion "off".
    Documented in docs/DESIGN_SYSTEM.md. Contrast ratios: docs/DESIGN_SYSTEM.md §2.3
    ============================================================================= */
 
@@ -116,6 +118,56 @@
   --control-h: 52px;
 }
 
+[data-mode="tablet"] {
+  --touch-min: 48px;
+  --touch-primary: 64px;
+  --control-h: 52px;
+}
+
+/* ---- Accent options (DESIGN_SYSTEM §2.4); amber is the default ---------- */
+[data-accent="ivory"] {
+  --c-accent: #f3d4a3;
+  --c-accent-tint: rgba(243, 212, 163, 0.14);
+  --c-accent-line: rgba(243, 212, 163, 0.45);
+  --c-accent-glow: rgba(243, 212, 163, 0.30);
+}
+[data-accent="copper"] {
+  --c-accent: #d9774a;
+  --c-accent-tint: rgba(217, 119, 74, 0.14);
+  --c-accent-line: rgba(217, 119, 74, 0.45);
+  --c-accent-glow: rgba(217, 119, 74, 0.30);
+}
+[data-accent="sage"] {
+  --c-accent: #b9c39a;
+  --c-accent-tint: rgba(185, 195, 154, 0.14);
+  --c-accent-line: rgba(185, 195, 154, 0.45);
+  --c-accent-glow: rgba(185, 195, 154, 0.30);
+}
+[data-accent="steel"] {
+  --c-accent: #9fb8c8;
+  --c-accent-tint: rgba(159, 184, 200, 0.14);
+  --c-accent-line: rgba(159, 184, 200, 0.45);
+  --c-accent-glow: rgba(159, 184, 200, 0.30);
+}
+[data-accent="brass"] {
+  --c-accent: #d8b46a;
+  --c-accent-tint: rgba(216, 180, 106, 0.14);
+  --c-accent-line: rgba(216, 180, 106, 0.45);
+  --c-accent-glow: rgba(216, 180, 106, 0.30);
+}
+
+/* ---- Larger text (+20 %, ACCESSIBILITY_SPECIFICATION §1.2) ------------- */
+[data-text="large"] {
+  --fs-xs: 14px;
+  --fs-sm: 17px;
+  --fs-md: 19px;
+  --fs-lg: 24px;
+  --fs-xl: 29px;
+  --fs-2xl: 38px;
+  --fs-3xl: 58px;
+  --fs-4xl: 86px;
+}
+
 /* Reduced motion: transitions become near-instant cross-fades. */
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -130,4 +182,12 @@
   --dur-base: 1ms;
   --dur-slow: 1ms;
   --dur-light: 150ms;
+}
+[data-motion="off"] {
+  --dur-instant: 1ms;
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-light: 1ms;
+  --dur-wake: 1ms;
 }
