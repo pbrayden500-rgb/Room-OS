@@ -54,7 +54,7 @@
 ## 4. Known issues and limitations (initialization)
 
 1. **Primary-source access:** the development environment's network policy blocked direct page fetches from `raspberrypi.com` and `community.home-assistant.io`. Research relied on search-result summaries, and all `[REPORTED]` facts need re-checking against primary sources before implementation.
-2. **Default branch:** the repository had no commits. Pushing the initialization branch makes it the **only** branch, so GitHub may show it as the default branch until `main` is created. Creating `main` (e.g. from the approved initialization commit) needs owner approval.
+2. **No `main` branch yet:** the repository had no commits, so the initialization branch is now the **only** branch on GitHub. Verified after push: GitHub still reports the default branch as `main`, which **doesn't exist yet**, so the repository's front page may look empty until `main` is created. Creating `main` (e.g. from the approved initialization commit) needs owner approval.
 3. **Reference images** are phone screenshots (with status bar and viewer chrome) of edited images that contain AI-generated suggestions. They were preserved unmodified. Cropped working copies can be made in Phase 3B if useful.
 4. **Prices** in `BUDGET.md` are estimates, not verified against live retailers.
 
