@@ -2,14 +2,14 @@
  * The list view of the room: every light with its state and a power control. Always
  * available, with or without artwork (CLAUDE.md §4: the list view must always work).
  */
-import { CircleHelp, Power, WifiOff } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Tag } from '../components/Badges'
+import { PowerSwitch } from '../components/controls/PowerSwitch'
 import type { Confidence, DeviceState } from '../contracts/schemas'
 import { rgbCss } from '../lib/color'
 import { togglePower, useCommandSource } from '../state/actions'
 import { useRoom } from '../state/room'
-import { deviceLook, type DeviceLook } from './lightModel'
+import { deviceLook } from './lightModel'
 
 const CONFIDENCE: Record<
   Confidence,
@@ -37,49 +37,6 @@ const STAGE_TEXT = { queued: 'Queued…', sending: 'Sending…', verifying: 'Che
 export function stateNote(state: DeviceState | undefined): string | null {
   if (!state?.pending) return null
   return STAGE_TEXT[state.pending.stage]
-}
-
-function PowerSwitch({
-  name,
-  look,
-  onToggle,
-}: {
-  name: string
-  look: DeviceLook
-  onToggle: () => void
-}) {
-  if (look.status === 'offline')
-    return (
-      <span className="switch switch--offline" aria-hidden="true">
-        <WifiOff />
-      </span>
-    )
-  if (look.status === 'unknown')
-    return (
-      <button
-        type="button"
-        className="switch switch--unknown"
-        aria-label={`${name}: state unknown`}
-        onClick={onToggle}
-      >
-        <CircleHelp aria-hidden="true" />
-      </button>
-    )
-  const on = look.status === 'on'
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={`${name} power`}
-      className={`switch${on ? ' is-on' : ''}${look.pending ? ' is-pending' : ''}`}
-      onClick={onToggle}
-    >
-      <span className="switch__knob">
-        <Power aria-hidden="true" />
-      </span>
-    </button>
-  )
 }
 
 /**
@@ -168,6 +125,7 @@ export function RoomList({
                 name={d.name}
                 look={look}
                 onToggle={() => void togglePower(d.id, source)}
+                onUnknown={() => onOpen(d.id)}
               />
             </li>
           )

@@ -1,16 +1,16 @@
 /**
  * Home (interim, M3): the room view in its final position with the list of lights.
  * The balanced dashboard (greeting, master power, scenes, widget, assistant shortcut)
- * replaces the left column in M5; the device sheet opens from a selection in M4.
+ * replaces the left column in M5. Tapping a light opens its sheet.
  */
-import { useState } from 'react'
 import { Screen } from '../app/Screen'
 import { RoomList } from '../room/RoomList'
 import { RoomView } from '../room/RoomView'
+import { useOpenDeviceId, useUi } from '../state/ui'
 
 export function HomeScreen() {
-  const [selected, setSelected] = useState<string | null>(null)
-  const open = (id: string) => setSelected((s) => (s === id ? null : id))
+  const selected = useOpenDeviceId()
+  const open = useUi((s) => s.openDevice)
   return (
     <Screen title="Home" className="home">
       <div className="home__grid">

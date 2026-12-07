@@ -1,0 +1,735 @@
+/* ROOM OS — controls, sheets and dialogs (COMPONENT_SPECIFICATION §3, §5). Tokens only. */
+
+/* ---- Sheet ------------------------------------------------------------------ */
+.sheet-root,
+.dialog-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+}
+
+.dialog-root {
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--c-scrim);
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+.sheet-root--light .sheet-scrim {
+  background: rgba(8, 8, 7, 0.28);
+}
+
+.sheet {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-raised);
+  border: 1px solid var(--c-line-strong);
+  box-shadow: var(--shadow-float);
+  outline: none;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.sheet--right,
+.sheet--left {
+  top: var(--sp-3);
+  bottom: var(--sp-3);
+  width: min(432px, calc(100% - 2 * var(--sp-3)));
+  border-radius: var(--r-lg);
+}
+
+.sheet--right {
+  right: var(--sp-3);
+  animation: sheet-right var(--dur-base) var(--ease-out);
+}
+
+.sheet--left {
+  left: calc(var(--rail-w, 0px) + var(--sp-3));
+  animation: sheet-left var(--dur-base) var(--ease-out);
+}
+
+[data-mode='panel'][data-compact='true'] .sheet--right,
+[data-mode='panel'][data-compact='true'] .sheet--left {
+  width: min(400px, calc(100% - 2 * var(--sp-3)));
+}
+
+[data-mode='desktop'] .sheet--left {
+  left: var(--sp-3);
+}
+
+.sheet--bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 90%;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  border-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-up var(--dur-base) var(--ease-out);
+}
+
+.sheet__grab {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet__grab span {
+  width: 40px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--c-line-strong);
+}
+
+.sheet__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4) var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.sheet--bottom .sheet__header {
+  padding-top: 0;
+}
+
+.sheet__titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.sheet__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 420;
+  line-height: var(--lh-tight);
+}
+
+.sheet__subtitle {
+  margin-top: 2px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.sheet__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.sheet__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--c-line);
+}
+
+.sheet__footer-spacer {
+  flex: 1;
+}
+
+@keyframes sheet-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Dialog ------------------------------------------------------------------ */
+.dialog {
+  position: relative;
+  width: min(460px, 100%);
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  background: var(--c-raised);
+  border: 1px solid var(--c-line-strong);
+  box-shadow: var(--shadow-float);
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+.dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 420;
+  line-height: var(--lh-tight);
+}
+
+.dialog__body {
+  margin-top: var(--sp-3);
+  color: var(--c-text-muted);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+
+/* ---- Device sheet ------------------------------------------------------------- */
+.dsheet__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dsheet__icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75;
+  color: var(--c-text-muted);
+}
+
+.dsheet__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dsheet__state {
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+}
+
+.dsheet__status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 20px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.dsheet__status:empty {
+  display: none;
+}
+
+.dsheet__status > span {
+  flex: 1;
+}
+
+.dsheet__status--ok {
+  color: var(--c-ok);
+}
+
+.dsheet__status--danger {
+  color: var(--c-danger);
+}
+
+.dsheet__section {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.dsheet__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dsheet__color {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: center;
+}
+
+.dsheet__color .swatches {
+  grid-template-columns: repeat(3, minmax(var(--touch-min), 1fr));
+}
+
+.dsheet__hint {
+  margin-top: var(--sp-1);
+}
+
+.dsheet__unknown {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px dashed rgba(227, 179, 65, 0.5);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+}
+
+.dsheet__unknown-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.dsheet__more {
+  display: grid;
+  gap: var(--sp-1);
+  border-top: 1px solid var(--c-line);
+  padding-top: var(--sp-2);
+}
+
+.dsheet__notes {
+  margin-top: var(--sp-3);
+}
+
+.banner {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line-strong);
+  font-size: var(--fs-sm);
+}
+
+.banner--danger {
+  color: var(--c-danger);
+  border-color: rgba(226, 106, 92, 0.45);
+}
+
+.banner--warn {
+  color: var(--c-warn);
+  border-color: rgba(227, 179, 65, 0.45);
+}
+
+/* ---- Disclosure and key/value lists ------------------------------------------ */
+.disclosure__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-1);
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+  text-align: left;
+}
+
+.disclosure__btn svg {
+  width: 18px;
+  height: 18px;
+  color: var(--c-text-muted);
+}
+
+.disclosure__btn > span {
+  flex: 1;
+}
+
+.disclosure__chev {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.disclosure__btn[aria-expanded='true'] .disclosure__chev {
+  transform: rotate(180deg);
+}
+
+.disclosure__body {
+  padding: 0 var(--sp-1) var(--sp-3);
+}
+
+.kv {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.kv__row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+.kv dt {
+  color: var(--c-text-muted);
+}
+
+.kv dd {
+  margin: 0;
+}
+
+/* ---- Fill slider -------------------------------------------------------------- */
+.fill-slider {
+  --pct: 50%;
+  --track: var(--c-sunken);
+  position: relative;
+  height: var(--control-h);
+  border-radius: var(--r-sm);
+  background: var(--track);
+  border: 1px solid var(--c-line);
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fill-slider[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fill-slider__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pct);
+  background:
+    linear-gradient(90deg, rgba(232, 154, 66, 0.35), var(--c-accent-tint)), var(--c-accent-tint);
+  border-right: 2px solid var(--c-accent);
+}
+
+.fill-slider:not(.is-dragging) .fill-slider__fill,
+.fill-slider:not(.is-dragging) .fill-slider__thumb {
+  transition:
+    width var(--dur-fast) var(--ease-out),
+    left var(--dur-fast) var(--ease-out);
+}
+
+.fill-slider--marker .fill-slider__fill {
+  display: none;
+}
+
+.fill-slider__thumb {
+  display: none;
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: var(--pct);
+  width: 6px;
+  margin-left: -3px;
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  box-shadow: 0 0 0 2px var(--c-text);
+}
+
+.fill-slider--marker .fill-slider__thumb {
+  display: block;
+}
+
+.fill-slider__value {
+  position: absolute;
+  inset: 0 var(--sp-4) 0 auto;
+  display: flex;
+  align-items: center;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.fill-slider--marker .fill-slider__value {
+  color: var(--c-bg);
+  text-shadow: none;
+}
+
+.fill-slider.is-inactive .fill-slider__thumb,
+.fill-slider.is-inactive .fill-slider__value {
+  opacity: 0.45;
+}
+
+/* ---- Stepper ------------------------------------------------------------------ */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-strong);
+}
+
+.stepper__btn:disabled {
+  opacity: 0.4;
+}
+
+.stepper__btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.stepper__value {
+  flex: 1;
+  text-align: center;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Colour disc and swatches ------------------------------------------------ */
+.color-disc {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0) 100%),
+    conic-gradient(from 0deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  touch-action: none;
+  cursor: crosshair;
+  flex: none;
+}
+
+[data-mode='phone'] .color-disc {
+  width: 150px;
+  height: 150px;
+}
+
+/* The 853 × 480 fallback panel: a smaller disc keeps the swatches at full touch size. */
+[data-mode='panel'][data-compact='true'] .color-disc {
+  width: 132px;
+  height: 132px;
+}
+
+.color-disc.is-disabled {
+  opacity: 0.45;
+}
+
+.color-disc__thumb {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--touch-min), 1fr));
+  gap: var(--sp-2);
+}
+
+.swatch {
+  height: var(--touch-min);
+  border-radius: var(--r-sm);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.swatch.is-selected {
+  box-shadow:
+    0 0 0 2px var(--c-raised),
+    0 0 0 4px var(--c-text);
+}
+
+.swatch:disabled {
+  opacity: 0.4;
+}
+
+/* ---- Chips -------------------------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--c-accent);
+  background: var(--c-accent-tint);
+  color: var(--c-text);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+}
+
+.chip--quiet {
+  background: transparent;
+  color: var(--c-text-muted);
+}
+
+.chip--icon {
+  width: var(--touch-min);
+  padding: 0;
+  justify-content: center;
+}
+
+.chip svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+
+.chip__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.transport {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--c-sunken);
+  color: var(--c-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Forms -------------------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--sp-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.field__label {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  padding: 0;
+}
+
+.field__error {
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+}
+
+.input {
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-sunken);
+  border: 1px solid var(--c-line-strong);
+  color: var(--c-text);
+  width: 100%;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+}
+
+.form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+.checklist {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.check__box {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--c-line-strong);
+  display: grid;
+  place-items: center;
+}
+
+.check input:checked + .check__box {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+.check input:checked + .check__box::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2.5px solid var(--c-accent-ink);
+  border-bottom: 2.5px solid var(--c-accent-ink);
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Toast action -------------------------------------------------------------- */
+.toast__action {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--c-accent-soft);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+}
+
+[data-mode='panel'] .toast__action {
+  min-height: var(--touch-min);
+}

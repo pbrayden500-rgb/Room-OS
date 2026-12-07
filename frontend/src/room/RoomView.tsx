@@ -208,7 +208,7 @@ export function RoomView({
         ) : null}
         <span className="room-view__spacer" />
         {room.viewpoints.length > 1 && !showList ? (
-          <div className="segmented" role="group" aria-label="Viewpoint">
+          <div className="segmented segmented--glass" role="group" aria-label="Viewpoint">
             {room.viewpoints.map((v) => (
               <button
                 key={v.id}

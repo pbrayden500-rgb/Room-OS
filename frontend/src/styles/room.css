@@ -166,10 +166,20 @@
   padding: 3px;
   gap: 2px;
   border-radius: var(--r-pill);
-  background: rgba(16, 16, 15, 0.55);
+  background: var(--c-sunken);
   border: 1px solid var(--c-line);
+}
+
+.segmented--glass {
+  background: rgba(16, 16, 15, 0.55);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+}
+
+.segmented__count {
+  margin-left: 4px;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .segmented__item {

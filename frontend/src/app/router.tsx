@@ -1,5 +1,6 @@
 import { createHashRouter, createMemoryRouter, type RouteObject } from 'react-router'
 import { BUILD_TARGET } from '../lib/env'
+import { DevicesScreen } from '../screens/DevicesScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { AppShell } from './AppShell'
 import { Planned } from './Planned'
@@ -12,7 +13,7 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <HomeScreen /> },
-      { path: 'devices', element: p('Devices', 'M4') },
+      { path: 'devices', element: <DevicesScreen /> },
       { path: 'scenes', element: p('Scenes', 'M5') },
       { path: 'routines', element: p('Routines', 'M6') },
       { path: 'climate', element: p('Climate', 'M6') },

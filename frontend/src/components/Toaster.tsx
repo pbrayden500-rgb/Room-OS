@@ -24,6 +24,18 @@ export function Toaster() {
           >
             <Icon aria-hidden="true" />
             <span className="toast__text">{n.text}</span>
+            {n.action ? (
+              <button
+                type="button"
+                className="toast__action"
+                onClick={() => {
+                  n.action?.run()
+                  dismiss(n.id)
+                }}
+              >
+                {n.action.label}
+              </button>
+            ) : null}
             <button
               className="toast__close"
               type="button"

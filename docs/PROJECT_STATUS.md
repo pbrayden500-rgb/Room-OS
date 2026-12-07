@@ -83,7 +83,7 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 1. **Default branch (owner action):** on GitHub (web), open the repository → **Settings** → **General** → **Default branch** → click the switch icon → choose **`main`** → **Update** → confirm. Afterwards, `claude/room-os-init-2agltn` can be kept as history (recommended) or deleted.
 2. **Primary-source access:** some primary pages could not be fetched from the development environment in 3A; `[REPORTED]` facts still need re-checking before implementation.
-3. **Fonts are not bundled:** the wireframes render with system fallback fonts. Real-font samples (Fraunces + Inter proposed) are compared at the start of Phase 4.
+3. **Fonts:** Fraunces and Inter are self-hosted in the Phase 4 app (pinned `@fontsource-variable` packages, bundled by Vite; no font CDN; `frontend/src/styles/fonts.css`). The Phase 3B wireframes still render with system fallback fonts.
 4. **Room geometry, light positions and artwork are placeholders.** Nothing is final until the room survey and the owner's artwork.
 5. **Prices** in `BUDGET.md` are estimates, not verified against live retailers.
 6. Not done from the 3A proposal for 3B, by decision: the OpenAPI outline (→ Phase 5) and device profile drafts (→ Phase 4 simulator). See `docs/phases/PHASE-03B-DESIGN.md`.
@@ -95,13 +95,13 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 - **Out-of-pocket spent:** $0.
 - No purchases are approved. Details: `BUDGET.md` §6.
 
-## 8. Immediate next steps (after owner approval)
+## 8. Immediate next steps
 
-1. Owner reviews the 3B previews (on the iPhone: `PROTOTYPE_REVIEW_PLAN.md` §4) and approves, amends or rejects 3B.
+1. Phase 4 milestones M5–M9 (`docs/PHASE_4_IMPLEMENTATION_PLAN.md`, progress in `docs/phases/PHASE-04-DEVLOG.md`), ending with the Phase 4 report and a stop for owner review.
 2. Owner switches GitHub's default branch to `main` (§6.1).
-3. Owner answers the Phase 4 decisions: Q-04 (fonts), Q-09 (light names), Q-17 (review method), Q-26, Q-28, Q-29.
-4. When convenient: the room survey (`ROOM_SURVEY_GUIDE.md`), and final artwork created by the owner (`ROOM_VISUALIZATION_PLAN.md` §9).
-5. Only after explicit approval: begin Phase 4.
+3. Owner decision when convenient: Q-30 (should All lights → On restore the last scene?).
+4. When convenient: the room survey (`ROOM_SURVEY_GUIDE.md`), and final artwork created by the owner (`ROOM_ARTWORK_INTEGRATION.md`).
+5. Phase 5 starts only after explicit approval of the Phase 4 report.
 
 ## 9. History
 
@@ -110,4 +110,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-07 | Phase 3A initialization: repository structure, 16 planning documents, private references preserved, initial research. Branch `claude/room-os-init-2agltn` |
 | 2026-12-07 | Phase 3A approved. `main` created from `37d8e3b`; `phase-3b/design` created |
 | 2026-12-07 | Phase 3B design delivered on `phase-3b/design`: design system and tokens, 36 wireframe previews, 12 specifications, earlier docs updated. Awaiting approval |
-| 2026-12-07 | Phase 3B approved with refinements; Phase 4 authorized. `phase-4/prototype` created from `d138498`. M1 (shell, routing, CI) committed. M2 (contract, simulator, room store) committed. M3 (room visualization, placeholder room package, `ROOM_ARTWORK_INTEGRATION.md`) committed |
+| 2026-12-07 | Phase 3B approved with refinements; Phase 4 authorized. `phase-4/prototype` created from `d138498`. M1 (shell, routing, CI) committed. M2 (contract, simulator, room store) committed. M3 (room visualization, placeholder room package, `ROOM_ARTWORK_INTEGRATION.md`) committed. M4 (device sheet, master power, groups, Devices screen) committed |

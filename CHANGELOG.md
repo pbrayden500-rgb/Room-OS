@@ -10,11 +10,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.
 - M2: data contract (strict Zod schemas, `RoomApi`, events; JSON Schema in `docs/api/`; `docs/API_CONTRACT.md`) and the in-browser device simulator: seven provisional simulated lights, assumed/confirmed/unknown state, per-transport queues, faults, drift, toggle remotes, restart and clock trust, routine scheduler, climate, simulated battery, PIN and config import/export. Room store and boot states.
 - M3: room visualization. Generated placeholder room (two viewpoints, night/day, 70 surface masks; labelled placeholder, not the real room), CSS and static-canvas renderers behind one interface, normalized hotspots with marker modes, clustering, pinning and long-press, list fallback, day/night, edge fade, interim Home. `docs/ROOM_ARTWORK_INTEGRATION.md`.
+- M4: device controls. One device sheet built from each light's capabilities (slider or stepper, colour disc and swatches, white temperature, effects), honest result wording, unknown and offline handling, fix shown state, rename by location; master power and groups with all-on/all-off/some-on/unknown/offline/pending states, immediate All On/Off with Undo; Devices screen with filters and a group editor.
 
 ### Changed — Phase 4
 
 - Room view cover-fit range corrected from 1.05–2.0 to 1.05–1.875 (`RESPONSIVE_LAYOUTS.md`, `ROOM_VISUALIZATION_PLAN.md`).
 - `INTERACTION_SPECIFICATION.md`: hotspot long-press (550 ms) approved; the "more than 4 lights" confirmation removed.
+- `COMPONENT_SPECIFICATION.md`: MasterPower uses separate Off and On buttons with Undo, no confirmation. `OPEN_QUESTIONS.md`: Q-04, Q-09, Q-17, Q-26, Q-28 and Q-29 resolved by the Phase 4 directive; Q-30 added.
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 

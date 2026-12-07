@@ -114,6 +114,11 @@ test.describe('room view', () => {
     await page.waitForTimeout(200)
     await page.mouse.up()
     await expect(sw).toHaveAttribute('aria-checked', before)
+    // A short tap opens the light's sheet; close it before pressing again.
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
     await page.mouse.down()
     await page.waitForTimeout(800)
     await page.mouse.up()

@@ -7,6 +7,8 @@
 
 **Resolved in Phase 3B** (owner directive): Q-01 (count Christmas items conservatively), Q-02 (architecture approved), Q-03 (stack approved; 3D removed from core), Q-04 partly (identity direction approved; fonts and tokens still to approve). See §E. New design questions Q-23 to Q-28 are in §A.
 
+**Resolved by the Phase 4 directive:** Q-04 (fonts and colours), Q-09 (editable location-based names), Q-17 (private Claude preview), Q-26 (long-press toggles, with protection), Q-28 (first touch while asleep only wakes), Q-29 (rule-based simulated assistant in Phase 4). **New in Phase 4:** Q-30.
+
 **Blocks** is the earliest phase that needs an answer. **Owner** marks questions only the owner can answer. **Recommendation** is the proposed default if the owner has no preference.
 
 ---
@@ -18,21 +20,22 @@
 | ~~Q-01~~ | ~~Do the Christmas-requested items count against the $300 budget?~~ | — | — | **Resolved:** count them conservatively until the owner confirms otherwise; keep separate value and out-of-pocket ledgers (`BUDGET.md` §1, §6) |
 | ~~Q-02~~ | ~~Approve the proposed architecture?~~ | — | — | **Resolved: approved** (AD-01, AD-02; HA optional) |
 | ~~Q-03~~ | ~~Approve the frontend stack?~~ | — | — | **Resolved:** React + TypeScript + Vite approved; React Three Fiber dropped from the core because the hybrid image visualization is primary (AD-03 amended, AD-10) |
-| Q-04 | Approve the design system and tokens (`DESIGN_SYSTEM.md`)? Font preference (Fraunces + Inter proposed)? | Phase 4 | Owner | Approve; compare real-font samples at the start of Phase 4 |
+| ~~Q-04~~ | ~~Approve the design system and tokens (`DESIGN_SYSTEM.md`)? Font preference (Fraunces + Inter proposed)?~~ | — | — | **Resolved (Phase 4):** Fraunces and Inter, self-hosted; Obsidian #10100F, Charcoal #1C1C1A, Amber #E89A42, Ivory #F1EFEA (Phase 4 directive) |
 | Q-05 | Room survey: dimensions, ceiling height, beams, doors, closet, **windows (if any)**, furniture positions | Final hotspot positions and artwork | Owner | Use `ROOM_SURVEY_GUIDE.md` |
 | Q-06 | Physical location of each light, and **which ceiling fixture is L-04, L-05, L-06 and L-07** | Room hotspots | Owner | Label during the survey (`ROOM_SURVEY_GUIDE.md` §5) |
 | Q-07 | Which shelves in the reference photos **actually exist**? Do LED strips exist under any of them? | Room artwork | Owner | — |
 | Q-08 | Where are L-01, L-02 (IR) and L-03 (Govee strip) installed? | Room artwork; IR blaster placement | Owner | — |
-| Q-09 | Preferred names for the seven lights (e.g. "Desk Ceiling", "Bed Strip") | Phase 4 UI | Owner | Placeholder names until answered |
-| Q-17 | How should the Phase 4 prototype be reviewed on the iPhone? Phase 3B previews: private repo + this conversation (no approval needed). Phase 4: LAN dev server, private Claude artifact or Codespaces private port | Phase 4 | Owner | LAN dev server if the owner's computer can run Node; otherwise a private Claude artifact with placeholder art (needs approval). See `PROTOTYPE_REVIEW_PLAN.md` |
+| ~~Q-09~~ | ~~Preferred names for the seven lights (e.g. "Desk Ceiling", "Bed Strip")~~ | — | — | **Resolved (Phase 4):** Location-based names, editable in the app (device sheet → Name and location). Placeholder names until the owner sets them |
+| ~~Q-17~~ | ~~How should the Phase 4 prototype be reviewed on the iPhone? Phase 3B previews: private repo + this conversation (no approval needed). Phase 4: LAN dev server, private Claude artifact or Codespaces private port~~ | — | — | **Resolved (Phase 4):** Private Claude preview with placeholder art; no public hosting, no personal images |
 | Q-18 | Which iPhone model? Does it have **LiDAR**? (Optional faster room capture, local processing only) | Room survey method | Owner | Tape-measure survey is fine |
 | Q-23 | Which viewpoint should the final room artwork use (bed, door or desk)? | Owner artwork | Owner | Decide from the survey viewpoint photos |
 | Q-24 | Day variant of the artwork, or night only? | Owner artwork | Owner | Night first; day optional |
 | Q-25 | Show the fish tank glow in the artwork (not a controlled light)? | Owner artwork | Owner | Yes, subtle and static |
-| Q-26 | Should long-press on a hotspot toggle power, or only open the sheet? | Phase 4 | Owner | Toggle, with a setting to turn it off |
+| ~~Q-26~~ | ~~Should long-press on a hotspot toggle power, or only open the sheet?~~ | — | — | **Resolved (Phase 4):** Long-press toggles, with accident protection (550 ms hold, cancelled by movement; never toggles an unknown state) and a setting to turn it off |
 | Q-27 | May the final room artwork be committed to the private repository, or only live on the Pi and in backups? | Phase 4/5 | Owner | Pi + backups only; local git-ignored folder for development |
-| Q-28 | Allow direct taps while the screen is dimmed (skip the wake-shield in Dimmed)? | Phase 4/6 | Owner | No (shield in all non-active states) |
-| Q-29 | Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9? | Phase 4 | Owner | Defer unless wanted for review |
+| ~~Q-28~~ | ~~Allow direct taps while the screen is dimmed (skip the wake-shield in Dimmed)?~~ | — | — | **Resolved (Phase 4):** The first touch while asleep only wakes the screen (Phase 4 directive). The prototype keeps the shield in Dimmed too; revisit after review |
+| ~~Q-29~~ | ~~Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9?~~ | — | — | **Resolved (Phase 4):** Included in Phase 4 as a rule-based, simulated assistant that only calls validated application actions |
+| Q-30 | Should **All lights → On** restore the last scene, or simply turn every light on at its own last level? | Phase 4 (M5) | Owner | Turn on at last level (built in M4); scenes stay one tap away on Home |
 
 ## B. Needed before Phase 5/6
 

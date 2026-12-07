@@ -75,3 +75,304 @@
   aspect-ratio: 3 / 2;
   max-height: calc(100dvh - var(--strip-h) - 2 * var(--pad-y) - 80px);
 }
+
+/* ---- Devices ------------------------------------------------------------------ */
+.devices__top {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.devices__toolbar .segmented__item {
+  min-height: calc(var(--touch-min) - 8px);
+}
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+[data-mode='panel'][data-compact='true'] .device-grid,
+[data-mode='tablet'][data-orient='portrait'] .device-grid,
+[data-mode='phone'][data-orient='landscape'] .device-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+[data-mode='desktop'] .device-grid {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+[data-mode='phone'][data-orient='portrait'] .device-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+[data-mode='desktop'] .devices__top {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+[data-mode='phone'][data-orient='portrait'] .devices__top {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.device-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 132px;
+  min-width: 0;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  overflow: hidden;
+}
+
+.device-card--on {
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--glow) 14%, transparent),
+      transparent 70%
+    ),
+    var(--c-surface);
+}
+
+.device-card--offline {
+  opacity: 0.7;
+}
+
+.device-card__main {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+  text-align: left;
+}
+
+/* The switch sits over the empty top-right corner of the card's main button. */
+.device-card__switch {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-1);
+}
+
+.device-card__icon {
+  margin-bottom: var(--sp-2);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-sunken);
+  color: var(--c-text-muted);
+}
+
+.device-card__icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.75;
+}
+
+.device-card--on .device-card__icon {
+  color: var(--glow);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.device-card__name {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.device-card__state {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.device-card__foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) var(--sp-3);
+  min-width: 0;
+}
+
+.device-card__foot .tag {
+  min-height: 22px;
+  padding: 0 8px;
+}
+
+/* Phone portrait: compact rows (icon, name and state, switch); chips below the name. */
+[data-mode='phone'][data-orient='portrait'] .device-card {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+[data-mode='phone'][data-orient='portrait'] .device-card__main {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) 0;
+}
+
+[data-mode='phone'][data-orient='portrait'] .device-card__icon {
+  grid-row: 1 / 3;
+  margin: 0;
+  width: 40px;
+  height: 40px;
+}
+
+[data-mode='phone'][data-orient='portrait'] .device-card__switch {
+  position: static;
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+[data-mode='phone'][data-orient='portrait'] .device-card__foot {
+  grid-column: 1;
+  padding: var(--sp-1) var(--sp-3) var(--sp-2) calc(40px + var(--sp-3) * 2);
+}
+
+/* Power cards: master and groups */
+.power-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-primary);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  min-width: 0;
+}
+
+.power-card__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+  text-align: left;
+  border-radius: var(--r-sm);
+}
+
+.power-card__ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--c-line-strong);
+  color: var(--c-text-muted);
+}
+
+.power-card__ring svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.power-card--all-on .power-card__ring,
+.power-card--some-on .power-card__ring {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+  box-shadow: var(--shadow-glow-accent);
+}
+
+.power-card--some-on .power-card__ring {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.power-card--unknown .power-card__ring {
+  border-style: dashed;
+  border-color: var(--c-warn);
+  color: var(--c-warn);
+}
+
+.power-card--offline .power-card__ring {
+  border-color: var(--c-danger);
+  color: var(--c-danger);
+}
+
+.power-card--pending .power-card__ring {
+  border-style: dotted;
+  border-color: var(--c-text);
+}
+
+.power-card__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.power-card__title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.power-card__summary {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.power-card__part {
+  white-space: nowrap;
+}
+
+.power-card__part + .power-card__part::before {
+  content: ' ';
+  white-space: normal;
+}
+
+[data-mode='panel'][data-compact='true'] .devices__top .power-card__ring,
+[data-mode='phone'][data-orient='landscape'] .devices__top .power-card__ring {
+  display: none;
+}
+
+.power-pair {
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.power-pair .btn {
+  padding: 0 var(--sp-2);
+}
+
+.add-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--touch-primary);
+  border-radius: var(--r-md);
+  border: 1px dashed var(--c-line-strong);
+  color: var(--c-text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.add-tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+.empty--small {
+  min-height: 160px;
+}
