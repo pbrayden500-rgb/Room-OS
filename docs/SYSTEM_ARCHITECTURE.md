@@ -1,0 +1,389 @@
+# ROOM OS — System Architecture
+
+| | |
+|---|---|
+| Document version | 1.0 (initialization) |
+| Status | **PROPOSED, pending owner approval.** Nothing here is implemented |
+| Last updated | 2026-12-07 |
+
+---
+
+## 1. Architectural goals (in priority order)
+
+1. **Reliability:** lights respond every time. A failure in one part (3D model, weather, AI, one adapter) never takes down room control.
+2. **Simplicity:** the fewest processes, frameworks and moving parts that meet the requirements.
+3. **Hardware fit:** ARM64 Pi 5 with 4 GB shared with Chromium; low idle CPU; low SD card write rates.
+4. **Honest device modelling:** capabilities, one-way devices, and assumed versus confirmed state.
+5. **Extensibility:** new device types are added as adapters without touching the UI.
+6. **Security:** authenticated, least-privilege, no command execution surface.
+7. **Maintainability:** typed, tested and documented code that a future session can pick up from `CLAUDE.md`.
+
+## 2. Options evaluated
+
+### Option A: Home Assistant as the core, with a custom ROOM OS UI on top
+
+Home Assistant (HA) runs on the Pi (Container or Core) and owns devices, automations and auth. ROOM OS is a custom frontend that talks to the HA WebSocket API.
+
+| Pros | Cons |
+|---|---|
+| Mature integrations: BroadLink, ESPHome, BLE proxies, a community BLE-advertising lamp integration | Heavy: HA plus its dependencies uses hundreds of MB of RAM and many processes, competing with Chromium on 4 GB `[ASSUMPTION; measure]` |
+| Automations, history, auth and a mobile app included | ROOM OS concepts (assumed or confirmed state, IR preset colours, per-transport rate limits) don't map cleanly onto HA's entity model |
+| Large community | Two sources of truth for scenes and routines, or ROOM OS becomes "just a skin" |
+| | Frequent HA releases and breaking changes create maintenance load |
+| | HA OS would take over the whole Pi and doesn't suit a custom kiosk; HA Core on Pi OS is a less common install path |
+| | The Govee H617A is **not** supported by an official HA integration `[REPORTED]`; the RF lights need custom work either way |
+
+### Option B: Single ROOM OS service with direct device adapters (**recommended**)
+
+One Python service owns everything. It uses the **same open-source libraries HA uses internally** (`python-broadlink`, `bleak`, `aioesphomeapi` and others) directly.
+
+| Pros | Cons |
+|---|---|
+| One process, a small footprint and a clear data model built for this product | Automations, scheduling, auth and history must be written (scoped, but real work) |
+| Full control of command queues, rate limits, state confidence and simulation | Fewer integrations available out of the box |
+| Simulators and real adapters share one interface, so the UI never changes | Must track upstream library changes ourselves |
+| Easy to test, deploy, back up and roll back | |
+| A Home Assistant **bridge adapter** can still be added later for any device that only HA supports | |
+
+### Option C: Node.js/TypeScript backend
+
+| Pros | Cons |
+|---|---|
+| One language end to end | Weaker device libraries: BLE support in Node (noble forks) is less actively maintained than Python's `bleak`; BroadLink Node libraries are less widely used than `python-broadlink` `[ASSUMPTION]` |
+| | Linux-specific integrations (evdev, D-Bus/BlueZ, sysfs, local sun calculations) have more mature Python options |
+
+### Option D: Microservices (separate services per adapter, an MQTT broker, and so on)
+
+Rejected for v1. It adds processes, configuration and failure modes without a matching benefit for a single-room, single-device product. The adapter interface leaves room to move one adapter out of process later; the RF bridge on an ESP32 is already effectively out of process.
+
+### Decision matrix (1 = poor, 5 = excellent; judgement-based, not measured)
+
+| Criterion (weight) | A: HA core | B: Direct adapters | C: Node backend | D: Microservices |
+|---|---|---|---|---|
+| Performance / RAM (3) | 2 | 5 | 4 | 3 |
+| Reliability (3) | 4 | 4 | 4 | 3 |
+| Simplicity (3) | 2 | 4 | 4 | 1 |
+| Maintainability (2) | 3 | 4 | 4 | 2 |
+| Hardware compatibility (3) | 4 | 4 | 3 | 4 |
+| Security (2) | 4 | 4 | 4 | 3 |
+| Extensibility (2) | 5 | 4 | 4 | 5 |
+| Fit with ROOM OS state model (3) | 2 | 5 | 5 | 4 |
+| **Weighted total (max 105)** | **66** | **90** | **84** | **65** |
+
+**Recommendation: Option B**, with an optional HA bridge adapter kept as a future escape hatch.
+
+## 3. Recommended architecture overview
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    K["Kiosk: Chromium on 7-inch Touch Display 2"]
+    P["iPhone / phones (browser or PWA)"]
+    D["Desktop / laptop browser"]
+  end
+
+  subgraph Pi["Raspberry Pi 5 — ROOM OS Core (one Python process)"]
+    API["HTTP API + WebSocket hub (FastAPI)"]
+    AUTH["Auth and sessions"]
+    REG["Device registry and capability model"]
+    STATE["State store (requested / assumed / confirmed)"]
+    CMD["Command bus: per-transport queues, rate limits, retries, coalescing"]
+    SCN["Scene engine"]
+    RTN["Routine engine (time, sun, sensor, conditions)"]
+    DSP["Display manager (idle, backlight, wake)"]
+    PWR["Power manager (wall / battery providers)"]
+    SYS["System monitor (temp, CPU, RAM, network)"]
+    WX["Weather (optional, cached)"]
+    AI["Assistant gateway (optional, whitelisted actions only)"]
+    DB[("SQLite (WAL)")]
+    subgraph Adapters
+      SIM["simulated"]
+      IR["broadlink_ir"]
+      GOV["govee_ble"]
+      RF["rf_bridge"]
+      SEN["broadlink_sensor"]
+    end
+  end
+
+  K & P & D -->|HTTPS/HTTP + WS| API
+  API --> AUTH
+  API --> REG & STATE & SCN & RTN & DSP & SYS
+  SCN & RTN & AI --> CMD
+  API --> CMD
+  CMD --> SIM & IR & GOV & RF
+  SEN --> STATE
+  IR -->|Wi-Fi LAN| BL["BroadLink RM4 Mini"]
+  SEN -->|Wi-Fi LAN| BL
+  BL -->|IR| L12["L-01, L-02 IR lights"]
+  GOV -->|BLE| L3["L-03 Govee H617A"]
+  RF -->|USB serial or Wi-Fi| ESP["ESP32 RF bridge (provisional)"]
+  ESP -->|2.4 GHz| L47["L-04 to L-07 ceiling lights"]
+  DSP -->|sysfs / compositor| SCR["Touch Display 2 backlight"]
+  STATE & SCN & RTN & AUTH --> DB
+```
+
+### 3.1 Process model on the Pi
+
+| Process | Runs as | Started by | Purpose |
+|---|---|---|---|
+| `room-os.service` | system user `roomos` | systemd (boot) | The ROOM OS Core: API, engines, adapters and static file serving |
+| Kiosk session: labwc and Chromium | desktop user `kiosk` | autologin, then labwc autostart | Displays `http://localhost:<port>` fullscreen |
+| `room-os-backup.timer` | `roomos` | systemd | Nightly SQLite backup |
+| Optional: `tailscaled` | root (vendor service) | systemd | Private remote access (Phase 9) |
+| Optional: reverse proxy (e.g. Caddy) | `caddy` | systemd | Only if HTTPS on the LAN is chosen (see `SECURITY_PLAN.md` §6) |
+
+There is one application process. The backend keeps working whether or not Chromium is running.
+
+## 4. Technology selection
+
+| Layer | Choice `[PROPOSED]` | Why | Alternatives considered |
+|---|---|---|---|
+| OS | Raspberry Pi OS 64-bit (Desktop, current Debian-based release) | Official Touch Display 2 support, Wayland (labwc), Chromium packaged and maintained for Pi | Pi OS Lite with the `cage` kiosk compositor (lighter, but rotation and touch mapping are less documented; evaluate in Phase 6) |
+| Backend language | Python ≥ 3.11 | Best ARM64-ready device libraries: `python-broadlink`, `bleak`, `aioesphomeapi`, `evdev`, `astral` | Node.js (Option C) |
+| Web framework | FastAPI + Uvicorn | Async; native WebSocket support; Pydantic validation; automatic OpenAPI schema for typed frontend clients | Litestar, aiohttp |
+| Validation | Pydantic v2 | Strict, bounded input models | — |
+| Database | SQLite in WAL mode | Zero-ops, robust, ideal for a single device | PostgreSQL (overkill) |
+| DB access | `aiosqlite` with a thin repository layer and **numbered SQL migrations** | Minimal dependencies, explicit SQL | SQLAlchemy 2 + Alembic (heavier; reconsider if the schema grows) |
+| Scheduling | Custom asyncio scheduler + `astral` (local sunrise and sunset) | Small, testable, offline | APScheduler |
+| IR | `python-broadlink` | De facto library for local BroadLink control `[REPORTED]` | Home Assistant bridge |
+| BLE | `bleak` (BlueZ over D-Bus) | Standard async BLE library for Linux | — |
+| ESP32 bridge link | ESPHome native API through `aioesphomeapi`, **or** a custom USB-serial protocol | Decided in Phase 7 after the RF investigation | MQTT (would add a broker) |
+| Frontend | React + TypeScript + Vite | Mature, typed, fast builds, large ecosystem for R3F | Svelte (smaller bundle; less 3D ecosystem) |
+| UI state | Zustand (or similar small store), fed by the WebSocket | Minimal and predictable | Redux Toolkit |
+| API client | Types generated from OpenAPI (`openapi-typescript`) | One contract | Hand-written types |
+| 3D | Three.js through React Three Fiber + drei | Declarative scene, render-on-demand | Raw Three.js; Babylon.js |
+| Accessible primitives | Headless components (e.g. Radix UI) styled with our tokens | Accessibility without a visual framework | MUI (generic look; avoided) |
+| Styling | CSS custom properties (design tokens) + CSS Modules | No runtime CSS-in-JS cost on the Pi | Tailwind (acceptable alternative) |
+| Fonts | Self-hosted (OFL-licensed) | Offline and private: no Google Fonts CDN | — |
+| Kiosk browser | Chromium `--kiosk` on Wayland | Official, GPU-accelerated WebGL `[NEEDS-TEST]` | Electron or WPE (more to maintain) |
+| Service management | systemd units with hardening, watchdog and restart | Native, reliable | Docker (extra layer; not needed) |
+| Remote access | Tailscale | Private WireGuard mesh, no port forwarding, valid HTTPS certificates through MagicDNS | WireGuard by hand; Cloudflare Tunnel (public edge; not preferred) |
+| Weather | Open-Meteo (no API key) | No secret to manage; optional | Others with keys |
+
+### 4.1 Should Home Assistant be the device integration layer? Trade-off summary
+
+| Question | Answer |
+|---|---|
+| Does HA make any of *our* seven lights work that we couldn't otherwise? | **Possibly the BLE-advertising lamps** (through a community integration), *if* L-06 and L-07 turn out to be that type. Its protocol work can be studied, and its licence must be checked before any code is reused. IR and Govee need the same libraries or custom work either way. |
+| What does it cost? | RAM, CPU, update churn, a second automation system and a mismatched state model. |
+| Decision | **Do not make HA a core dependency.** Keep an `ha_bridge` adapter slot in the design. Revisit if the RF investigation shows a device that is practical only through HA. |
+
+## 5. Device model
+
+### 5.1 Device record
+
+```text
+Device
+  id                stable slug, e.g. "ceiling-desk"
+  name              user-editable display name
+  kind              light | sensor | plug | media | ...
+  adapter           simulated | broadlink_ir | govee_ble | rf_bridge | ...
+  adapter_config    adapter-specific (IR code set id, BLE address, RF channel...)
+  simulated         bool, always shown in the UI when true
+  capabilities      list of Capability (below)
+  feedback          none | partial | full   (can the device report state?)
+  location          { x, y, z } in room coordinates + optional mount (ceiling/wall/shelf)
+  groups            ["ceiling", "accent", ...]
+  icon              icon key
+  enabled           bool
+```
+
+### 5.2 Capabilities (examples)
+
+| Capability | Parameters | Example devices |
+|---|---|---|
+| `power` | `mode: discrete \| toggle` | All. IR may be toggle-only `[NEEDS-TEST]` |
+| `brightness` | `mode: absolute(min,max) \| steps(n?)` | Govee: absolute. IR/RF: steps |
+| `color_rgb` | `mode: continuous \| presets([...])` | Govee: continuous. IR: presets matching the remote |
+| `color_temp` | `mode: continuous(kmin,kmax) \| steps(n?)` | RF ceiling lights (if supported) |
+| `segments` | `count`, `addressable` | Govee H617A `[UNVERIFIED]` |
+| `effects` | list of named native effects | IR remotes' FLASH/FADE; Govee scenes |
+| `music_mode` | native or streamed | Govee `[UNVERIFIED]` |
+| `night_light` | — | Some RF ceiling lights |
+| `sensor.temperature`, `sensor.humidity` | units, precision | HTS2 |
+
+The UI renders **only** declared capabilities. Each capability states whether it is **verified on hardware** or **expected** (pre-hardware profile).
+
+### 5.3 State model
+
+Every controllable attribute (power, brightness, colour and so on) carries:
+
+```text
+AttributeState
+  requested     last value ROOM OS asked for (or null)
+  value         current best-known value (or null = unknown)
+  confidence    unknown | assumed | confirmed
+  source        command | device_report | user_correction | simulation | startup
+  updated_at    timestamp
+  pending       bool (command in flight)
+```
+
+| Device feedback | After a successful send | After a failed send | After restart |
+|---|---|---|---|
+| `none` (IR, RF) | `assumed` | unchanged, error shown | `unknown` (or last assumed, flagged as stale) |
+| `partial` / `full` (Govee if supported, sensors) | `confirmed` when the device reports it | unchanged, error shown | re-queried |
+
+**Drift:** someone may use a physical remote, which ROOM OS can't see. The UI shows the assumed state's age and offers a one-tap correction ("it's actually off"). Scenes prefer **discrete** codes such as ON and OFF over toggles, so applying them is idempotent.
+
+### 5.4 Command pipeline
+
+```text
+UI / scene / routine / assistant
+   → validate (device exists, capability supported, values in range)
+   → Command { id, device, action, params, origin, priority }
+   → per-transport queue  (IR: shared by L-01/L-02 via one RM4; BLE: per device; RF: per bridge)
+       · coalescing: latest-wins for continuous controls (e.g. brightness slider drags)
+       · rate limiting: minimum spacing per transport (values TBD by Phase 7 measurement)
+       · timeout + retry policy per adapter (IR: optional repeat burst; BLE: reconnect + retry)
+   → adapter.execute()
+   → result → state update → WebSocket broadcast → history log
+```
+
+Command status values are `queued`, `sending`, `sent`, `confirmed`, `failed`, `timed_out` and `superseded`.
+
+Scene application is ordered. Group commands are expanded into per-device commands and kept within each transport's rate limit.
+
+### 5.5 Adapter interface (sketch)
+
+```python
+class DeviceAdapter(Protocol):
+    kind: str                          # "broadlink_ir", "simulated", ...
+    async def start(self) -> None: ...
+    async def stop(self) -> None: ...
+    async def discover(self) -> list[DiscoveredDevice]: ...      # may be empty
+    def capabilities(self, device: Device) -> list[Capability]: ...
+    async def execute(self, device: Device, command: Command) -> CommandResult: ...
+    async def refresh(self, device: Device) -> StateReport | None: ...   # None = no feedback
+    def health(self) -> AdapterHealth: ...  # connected / degraded / offline + detail
+```
+
+A shared **adapter contract test suite** runs against every adapter, using the simulator in CI and real hardware when marked `hardware`.
+
+### 5.6 Adapter catalogue
+
+| Adapter | Phase | Transport | Notes |
+|---|---|---|---|
+| `simulated` | 4/5 | in-process | One profile per real device; configurable latency, faults, drift and sensor curves |
+| `broadlink_ir` | 7 | Wi-Fi → IR | Code sets learned and stored per device; one shared queue per blaster |
+| `broadlink_sensor` | 7 | Wi-Fi | Polls the HTS2 at a modest interval (e.g. 60 s, TBD) |
+| `govee_ble` | 7 | BLE GATT | Connection management, keep-alive if required, reconnect with backoff |
+| `rf_bridge` | 7 | ESP32 over USB/Wi-Fi | Protocol determined by the investigation; may be BLE-advertising or 2.4 GHz GFSK |
+| `system` | 6 | local | SoC temperature, throttling, CPU, RAM, disk and network |
+| `power_*` | 5/9 | local / I²C | `wall` (default), `simulated_battery`, future UPS board |
+| `ha_bridge` | optional | HA WebSocket API | Only if a device proves HA-only |
+
+## 6. API and synchronization
+
+- **REST** (`/api/v1/...`): devices, commands, scenes, routines, settings, users, system and history. The OpenAPI schema is the contract.
+- **WebSocket** (`/api/v1/ws`): on connect the server sends a **snapshot** with a sequence number, then incremental **events** (`device.state`, `command.status`, `scene.changed`, `routine.ran`, `display.state`, `system.health`, `adapter.health`). If a client detects a sequence gap, it requests a new snapshot.
+- **Optimistic UI:** a control shows its new value immediately with a pending indicator, then reconciles with the server result.
+- **Reconnect:** exponential backoff with jitter, an offline banner and disabled controls when the connection can't be trusted.
+- WebSocket upgrades require a valid session and an allowed `Origin` (see `SECURITY_PLAN.md`).
+
+## 7. Persistence
+
+SQLite in WAL mode at `/var/lib/room-os/room-os.db`. Proposed tables:
+
+| Table | Contents |
+|---|---|
+| `devices`, `device_groups` | Registry and configuration |
+| `ir_codes` | Learned IR codes per device and button (not secret, but installation-specific) |
+| `scenes`, `scene_targets` | Scene definitions |
+| `routines`, `routine_runs` | Definitions and history |
+| `device_state_snapshot` | Last known state, written **debounced** (not on every slider tick) |
+| `sensor_samples` | Downsampled (e.g. 5-min averages) with retention limits |
+| `command_log` | Recent commands (bounded ring or retention days) |
+| `users`, `sessions`, `api_tokens` | Argon2id password hashes and session tokens (stored hashed) |
+| `settings` | Key/value settings |
+| `schema_migrations` | Migration version |
+
+**SD-card write discipline:** debounced state snapshots, downsampled sensor data, retention policies, journald size caps and no high-frequency logging.
+
+## 8. Display manager (screen sleep and touch-to-wake)
+
+The goal is to turn the display off after inactivity, wake it on touch, keep the Pi and every service running, and make sure **the wake touch never triggers a control**.
+
+Layered design `[PROPOSED]`, with each layer verified in Phase 6:
+
+1. **Idle tracking:** the kiosk frontend reports user activity to the backend (throttled). The backend owns the timers: 2 min on wall power and 30 s on battery by default, both configurable.
+2. **Sleep action:** the backend turns the panel off through the backlight's **sysfs** interface (`bl_power` or brightness 0), with group permissions granted by a udev rule. If sysfs control proves unavailable or insufficient, a small helper in the kiosk session switches the output off through the compositor (DPMS, e.g. `wlopm`), on instruction from the backend over a local socket.
+3. **Wake-shield (UI layer):** while asleep, the frontend renders a full-screen transparent layer that **captures** the first `pointerdown`, stops it from propagating, calls `wake` and ignores input for a short grace period (e.g. 300–500 ms, tuned on hardware). This is what stops accidental commands.
+4. **Hardware wake fallback:** if Chromium is unresponsive, a backend listener on the touch input device (`evdev`, `input` group) wakes the backlight directly.
+5. **Night dimming:** a brightness schedule (time- or sunset-based).
+
+**Critical unknown `[NEEDS-TEST]`:** whether the Touch Display 2 still reports touches while its backlight or panel is off. Community reports about touch-to-wake under labwc with `swayidle`/`wlopm` are **mixed**. If touch stops when the panel is powered down, fall back to backlight-to-zero (the panel stays powered, so the touch controller stays active).
+
+## 9. Power manager (battery-ready)
+
+```text
+PowerProvider (interface)
+  source()          wall | battery | unknown
+  battery_percent() float | None
+  charging()        bool | None
+  runtime_estimate()   minutes | None
+  events            on_source_change, on_low_battery, on_critical
+```
+
+| Provider | When |
+|---|---|
+| `wall` | Default: always reports wall power, no battery |
+| `simulated_battery` | Development: exercises the UI, sleep timers and shutdown logic |
+| `ups_<model>` | Future, after a specific certified board is approved and verified |
+
+The policy engine maps events to actions: the battery sleep timer, a battery-saving profile (lower brightness, 3D model paused or 2D-only, reduced polling), warnings, and an **orderly shutdown** at a critical threshold.
+
+## 10. Routine engine
+
+- **Triggers:** time (cron-like weekday schedules), sun events (local `astral` calculation with offset), sensor thresholds (with hysteresis), device state changes, and future motion events.
+- **Conditions:** time window, weekday, device state, sensor range and "not overridden".
+- **Actions:** apply a scene, set a device, a group command, a display action, or a notification.
+- **Manual override:** a manual change to a device or scene can suspend routine actions on that device for N minutes (configurable).
+- **History:** every evaluation that fires is logged with trigger, conditions, actions and results.
+- **Time integrity:** if the system time isn't synchronized (no NTP and no RTC battery), the UI shows a warning and time-based routines are **held** rather than run at a wrong time (configurable).
+
+## 11. Assistant gateway (Phase 9, optional)
+
+- A provider interface (`none`, a cloud LLM provider or a local model) behind an **action whitelist** (`activate_scene`, `set_light`, `get_status`, `draft_routine`, …) that uses the **same validated command pipeline** as the UI.
+- No shell, filesystem, network or arbitrary-API tools.
+- Device and scene names are treated as untrusted text (prompt-injection hardening).
+- Multi-device, destructive or routine-changing actions need user confirmation in the UI.
+- Disabled by default. Room control never depends on it.
+
+## 12. Frontend architecture
+
+- **Single SPA** with three responsive layout modes:
+  - **Panel** (kiosk 7-inch landscape): left rail navigation, the room model as hero, large controls.
+  - **Phone:** bottom tab bar, the room model as a compact card or 2D plan, sheets for device controls.
+  - **Desktop:** a top or side navigation, a multi-column dashboard closer to the reference image.
+- Kiosk mode is detected by a query parameter or device token, not by user agent.
+- **The room view is lazy-loaded** (code-split). The app is fully usable before and without it, and falls back to 2D on WebGL failure or low FPS.
+- **Render on demand:** the 3D scene renders only when something changes (camera move, state change), not continuously. This keeps idle GPU and CPU near zero.
+- PWA manifest and service worker (where HTTPS allows) for an app-like iPhone experience.
+
+## 13. Failure modes and behaviour
+
+| Failure | Behaviour |
+|---|---|
+| Internet down | Everything core works; weather shows "unavailable"; AI disabled |
+| Wi-Fi LAN down | Kiosk keeps working through localhost; IR (BroadLink) is unavailable and marked offline; BLE and RF bridge (if USB) keep working |
+| BroadLink offline | IR lights shown offline; commands fail fast with a clear message; background reconnect |
+| BLE connection lost | Reconnect with backoff; commands queued briefly, then failed |
+| 3D model fails | Automatic 2D fallback; error logged |
+| Chromium crash | systemd/labwc restarts it; backend unaffected; evdev wake fallback |
+| Backend crash | systemd restarts it (watchdog); UI shows "reconnecting"; state restored from snapshot |
+| Power cut | WAL keeps the DB consistent; services start at boot; missed-routine policy applies |
+| Time not synced | Warning shown; time routines held (configurable) |
+
+## 14. Decision log
+
+| ID | Decision | Status |
+|---|---|---|
+| AD-01 | Single Python service with direct adapters (Option B) | PROPOSED |
+| AD-02 | Home Assistant not a core dependency; `ha_bridge` slot reserved | PROPOSED |
+| AD-03 | React + TypeScript + Vite frontend; R3F for 3D with a mandatory 2D fallback | PROPOSED |
+| AD-04 | SQLite (WAL) + aiosqlite + numbered SQL migrations | PROPOSED |
+| AD-05 | Chromium kiosk on the Raspberry Pi OS Wayland desktop (labwc) | PROPOSED, verify in Phase 6 |
+| AD-06 | Tailscale for remote access; no port forwarding; Funnel disabled | PROPOSED |
+| AD-07 | Layered display sleep with a UI wake-shield | PROPOSED, verify in Phase 6 |
+| AD-08 | RF integration through an ESP32-based bridge (protocol TBD) | PROVISIONAL, depends on the RF investigation |
+| AD-09 | Build the frontend on the Pi vs. CI-built artifacts | OPEN (see `OPEN_QUESTIONS.md`) |

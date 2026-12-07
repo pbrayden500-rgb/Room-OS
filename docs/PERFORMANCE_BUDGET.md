@@ -1,0 +1,136 @@
+# ROOM OS — Performance Budget
+
+| | |
+|---|---|
+| Document version | 1.0 (initialization) |
+| Status | **Targets only.** Nothing has been measured. No benchmark results exist yet |
+| Last updated | 2026-12-07 |
+
+Every number below is a **target or initial budget**. They are verified (or revised with justification) on the physical Raspberry Pi 5 in Phase 6. "Measured" columns stay empty until then.
+
+---
+
+## 1. Platform context
+
+| Item | Value | Label |
+|---|---|---|
+| CPU | Raspberry Pi 5, 4× Cortex-A76 | `[VERIFIED]` product spec |
+| RAM | 4 GB, shared by the OS, desktop, Chromium (with GPU memory) and the backend | — |
+| GPU | VideoCore VII, used by Chromium WebGL through Mesa | WebGL acceleration in kiosk Chromium is `[NEEDS-TEST]` |
+| Display | 1280 × 720 physical, about 60 Hz `[ASSUMPTION]` | — |
+| Storage | microSD (wear-sensitive, moderate random I/O) | — |
+| Power | Pi 5 idle reported at about 3–5 W; heavy load up to about 9–12 W; display extra (unknown) | `[REPORTED]` |
+
+## 2. Memory budget
+
+| Component | Budget (steady state) | Measured |
+|---|---|---|
+| OS + labwc desktop session | ≤ 600 MB | — |
+| Chromium (browser + GPU + renderer, with the 3D room) | ≤ 1.2 GB | — |
+| ROOM OS backend (Python) | ≤ 150 MB RSS | — |
+| Other services (bluetoothd, avahi, tailscaled later) | ≤ 150 MB | — |
+| **Headroom** | **≥ 1.5 GB free / available** | — |
+| Memory growth over a 72 h soak | ≤ 50 MB (no leaks) | — |
+
+## 3. CPU and GPU budget
+
+| Scenario | Target | Measured |
+|---|---|---|
+| Idle, screen on, Home visible, 3D **at rest** (render-on-demand) | Total CPU ≤ 10% averaged over 1 min | — |
+| Idle, screen asleep | Total CPU ≤ 5% | — |
+| Backend alone, idle (routines scheduled, adapters connected) | ≤ 2% CPU | — |
+| Interacting with the 3D room (orbit/zoom) | ≥ 30 FPS sustained; **goal 60 FPS** | — |
+| Standard 2D UI interactions (sheets, sliders, navigation) | 60 FPS; no frame > 50 ms | — |
+| 3D quality fallback trigger | Median frame time > 40 ms for 2 s, so drop a quality tier | — |
+
+## 4. Responsiveness
+
+| Metric | Target | Notes |
+|---|---|---|
+| Touch to visual acknowledgement | ≤ 100 ms | Optimistic UI |
+| UI command to backend accepted (LAN) | ≤ 50 ms p95 | Local network |
+| State change broadcast to other clients | ≤ 250 ms p95 | WebSocket |
+| IR command: accepted to emitted | ≤ 300 ms p95 (excluding queueing behind other IR commands) | `[NEEDS-TEST]` BroadLink round trip |
+| BLE command (connected) | ≤ 500 ms p95 | `[NEEDS-TEST]` |
+| BLE command (needs reconnect) | ≤ 5 s, with a visible pending state | `[NEEDS-TEST]` |
+| RF command (bridge) | ≤ 500 ms p95 | Depends on the eventual RF path |
+| Scene applied (7 lights) | All commands sent ≤ 3 s | Ordering and rate limits |
+| Wake from screen sleep | Visible ≤ 500 ms after touch | `[NEEDS-TEST]` |
+
+## 5. Startup
+
+| Metric | Target |
+|---|---|
+| Power-on to backend healthy | ≤ 30 s |
+| Power-on to ROOM OS interactive on the touchscreen | ≤ 60 s |
+| Backend restart to healthy | ≤ 5 s |
+| Phone page load (LAN, cold) | ≤ 2 s to interactive; 3D loads afterwards, lazily |
+
+## 6. Frontend asset budget
+
+| Asset | Budget |
+|---|---|
+| Initial JS (gzip), excluding the 3D chunk | ≤ 250 KB |
+| 3D chunk (Three.js + R3F + scene code, gzip) | ≤ 350 KB |
+| Room model GLB (compressed) | ≤ 3 MB |
+| Textures + lightmaps (KTX2) | ≤ 6 MB total GPU-uploaded; ≤ 1024² per texture |
+| Triangles | ≤ 50k |
+| Draw calls | ≤ 60 |
+| Fonts (self-hosted, subsetted WOFF2) | ≤ 200 KB |
+
+## 7. Thermal
+
+| Metric | Target | Notes |
+|---|---|---|
+| SoC temperature, idle in enclosure | ≤ 55 °C at a typical room temperature | `[ASSUMPTION]` target |
+| SoC temperature, 60 min 3D load in enclosure | ≤ 75 °C; **no throttling** | Pi firmware is reported to begin throttling at about 80 °C; verify with `vcgencmd get_throttled` |
+| Under-voltage events | 0 | Official 27 W PSU |
+
+## 8. Storage and database
+
+| Metric | Budget |
+|---|---|
+| SQLite DB size after 1 year | ≤ 100 MB (retention policies) |
+| Steady-state write rate (DB + logs) | Low; target ≤ 1 MB/hour average | 
+| Sensor storage | 5-min averages; raw samples not persisted |
+| State snapshot writes | Debounced (e.g. ≥ 5 s after last change) |
+| journald | Capped (e.g. 100–200 MB) |
+| Backups | ≤ 7 daily + 4 weekly retained |
+
+## 9. Network
+
+| Metric | Budget |
+|---|---|
+| WebSocket idle traffic per client | ≤ 1 KB/min (heartbeat) |
+| Event burst per state change | ≤ 2 KB |
+| Weather requests | ≤ 1 per 30 min, cached |
+
+## 10. Power (future battery)
+
+| Metric | Target |
+|---|---|
+| Average draw, screen on, idle | Measure (needed for battery sizing) |
+| Average draw, screen asleep | Measure. Goal: noticeably lower than screen on |
+| Battery runtime with about 18 Wh | Estimated about 2–3 h `[ASSUMPTION]`; measure |
+
+## 11. Adaptive quality tiers (3D room)
+
+| Tier | Settings | Trigger |
+|---|---|---|
+| High | Full DPR, all light layers, subtle bloom (only if benchmarks allow) | Default if the budget is met |
+| Medium | DPR 0.75 while moving, no bloom | Frame-time trigger |
+| Low | DPR 0.5, simplified materials | Repeated trigger |
+| 2D | SVG fallback | WebGL failure, persistent low FPS, battery saver, user choice |
+
+## 12. Measurement methods (Phase 6)
+
+| Metric | Method |
+|---|---|
+| CPU and RAM | `pidstat` / `ps` sampling, `/proc/meminfo`, `systemd-cgtop` |
+| FPS / frame time | In-app FPS harness (rolling median and p95 frame time) |
+| Latency | Backend timestamps per command stage; client-side timing; high-speed phone video for physical response |
+| Startup | Timestamps from journald (`systemd-analyze` + app log) |
+| Thermal | `vcgencmd measure_temp` and `get_throttled`, logged every 10 s |
+| Power | Inline USB-C power meter |
+
+Results go into the "Measured" columns with the date, OS version and app version.

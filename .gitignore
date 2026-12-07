@@ -1,0 +1,121 @@
+# =============================================================================
+# ROOM OS — .gitignore
+# Goal: never commit secrets, local runtime data, build output or personal data
+# that is not explicitly intended for this private repository.
+# =============================================================================
+
+# --- Secrets and credentials --------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+*deploy_key*
+secrets/
+**/secrets/
+credentials*.json
+*.token
+tailscale-authkey*
+
+# --- Local / per-installation configuration -----------------------------------
+# Committed examples live in config/examples/. Real installation config lives on
+# the Raspberry Pi under /etc/room-os/ and is never committed.
+config/local/
+*.local.json
+*.local.yaml
+*.local.yml
+*.local.toml
+
+# --- Runtime data -------------------------------------------------------------
+# Root-anchored so source folders such as frontend/src/data/ are not hidden.
+/var/
+/data/
+/backups/
+backend/var/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# --- Logs ---------------------------------------------------------------------
+logs/
+*.log
+
+# --- Python -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+/env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+
+# --- Node / frontend ----------------------------------------------------------
+node_modules/
+.pnpm-store/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+.npm/
+.yarn/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Hardware investigation artefacts -----------------------------------------
+# Raw radio captures are large and may contain unrelated nearby traffic.
+# Keep only small, reviewed, decoded summaries in the repository.
+hardware/captures/raw/
+*.cu8
+*.cs8
+*.cf32
+*.iq
+*.complex16s
+*.sr
+*.pcap
+*.pcapng
+*.btsnoop
+
+# --- 3D / design working files ------------------------------------------------
+*.blend1
+*.blend2
+*.blend@
+*.autosave
+
+# --- Editors / OS -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# --- Claude Code local settings -----------------------------------------------
+.claude/settings.local.json
