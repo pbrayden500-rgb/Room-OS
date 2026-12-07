@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Settings.schema.json",
+  "type": "object",
+  "properties": {
+    "homeName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "brightness": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 100
+        },
+        "sleepAfterWallSec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "sleepAfterBatterySec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "dimBeforeSleep": {
+          "type": "boolean"
+        },
+        "dimLevel": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "ambientClock": {
+          "type": "boolean"
+        },
+        "ambientMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "nightDim": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "enabled",
+            "from",
+            "to",
+            "level"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "brightness",
+        "sleepAfterWallSec",
+        "sleepAfterBatterySec",
+        "dimBeforeSleep",
+        "dimLevel",
+        "ambientClock",
+        "ambientMinutes",
+        "nightDim"
+      ],
+      "additionalProperties": false
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "type": "string",
+          "enum": [
+            "C",
+            "F"
+          ]
+        },
+        "clock": {
+          "type": "string",
+          "enum": [
+            "12h",
+            "24h"
+          ]
+        }
+      },
+      "required": [
+        "temperature",
+        "clock"
+      ],
+      "additionalProperties": false
+    },
+    "assistant": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "pinOnPanel": {
+      "type": "boolean"
+    },
+    "sun": {
+      "type": "object",
+      "properties": {
+        "sunrise": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "sunset": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "simulated",
+            "location"
+          ]
+        }
+      },
+      "required": [
+        "sunrise",
+        "sunset",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "homeName",
+    "display",
+    "units",
+    "assistant",
+    "pinOnPanel",
+    "sun"
+  ],
+  "additionalProperties": false,
+  "title": "Settings",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ApiErrorBody.schema.json",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "offline",
+        "hub_offline",
+        "timeout",
+        "rejected",
+        "unsupported",
+        "invalid",
+        "state_unknown",
+        "not_found",
+        "forbidden",
+        "conflict"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 240
+    }
+  },
+  "required": [
+    "code",
+    "message"
+  ],
+  "additionalProperties": false,
+  "title": "ApiErrorBody",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Snapshot.schema.json",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "type": "string"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "./Device.schema.json"
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "./DeviceState.schema.json"
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "$ref": "./Sensor.schema.json"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "./Group.schema.json"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "./Scene.schema.json"
+      }
+    },
+    "routines": {
+      "type": "array",
+      "items": {
+        "$ref": "./Routine.schema.json"
+      }
+    },
+    "room": {
+      "$ref": "./RoomManifest.schema.json"
+    },
+    "settings": {
+      "$ref": "./Settings.schema.json"
+    },
+    "system": {
+      "$ref": "./SystemStatus.schema.json"
+    },
+    "climate": {
+      "anyOf": [
+        {
+          "$ref": "./ClimateReading.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "contractVersion",
+    "devices",
+    "states",
+    "sensors",
+    "groups",
+    "scenes",
+    "routines",
+    "room",
+    "settings",
+    "system",
+    "climate"
+  ],
+  "additionalProperties": false,
+  "title": "Snapshot",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

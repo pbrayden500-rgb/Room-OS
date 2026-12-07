@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./DeviceUpdate.schema.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "location": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "aliases": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    }
+  },
+  "additionalProperties": false,
+  "title": "DeviceUpdate",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

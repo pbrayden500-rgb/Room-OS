@@ -17,11 +17,11 @@ npm run dev       # http://localhost:5173
 
 Useful URL options (put them before the `#`):
 
-| Option | Effect |
-|---|---|
-| `?kiosk=1` | Panel layout and idle sleep, as on the Raspberry Pi kiosk |
+| Option         | Effect                                                            |
+| -------------- | ----------------------------------------------------------------- |
+| `?kiosk=1`     | Panel layout and idle sleep, as on the Raspberry Pi kiosk         |
 | `?frame=panel` | Shows the 1024 × 576 touchscreen layout scaled to fit this screen |
-| `?setup=skip` | Skips first-run setup with demo defaults |
+| `?setup=skip`  | Skips first-run setup with demo defaults                          |
 
 ## Checks
 

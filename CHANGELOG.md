@@ -8,6 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 ### Added — Phase 4: Interactive prototype (in progress, branch `phase-4/prototype`)
 
 - M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.
+- M2: data contract (strict Zod schemas, `RoomApi`, events; JSON Schema in `docs/api/`; `docs/API_CONTRACT.md`) and the in-browser device simulator: seven provisional simulated lights, assumed/confirmed/unknown state, per-transport queues, faults, drift, toggle remotes, restart and clock trust, routine scheduler, climate, simulated battery, PIN and config import/export. Room store and boot states.
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 

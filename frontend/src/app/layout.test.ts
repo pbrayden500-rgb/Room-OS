@@ -26,9 +26,18 @@ describe('detectLayout', () => {
   })
 
   it('detects iPhone portrait and landscape', () => {
-    expect(detectLayout(v(390, 844, true))).toMatchObject({ mode: 'phone', orientation: 'portrait' })
-    expect(detectLayout(v(844, 390, true))).toMatchObject({ mode: 'phone', orientation: 'landscape' })
-    expect(detectLayout(v(932, 430, true))).toMatchObject({ mode: 'phone', orientation: 'landscape' })
+    expect(detectLayout(v(390, 844, true))).toMatchObject({
+      mode: 'phone',
+      orientation: 'portrait',
+    })
+    expect(detectLayout(v(844, 390, true))).toMatchObject({
+      mode: 'phone',
+      orientation: 'landscape',
+    })
+    expect(detectLayout(v(932, 430, true))).toMatchObject({
+      mode: 'phone',
+      orientation: 'landscape',
+    })
   })
 
   it('detects tablets in both orientations', () => {

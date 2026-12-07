@@ -17,5 +17,11 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "playwright.screens.config.ts", "e2e", "tools"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.screens.config.ts",
+    "e2e",
+    "tools"
+  ]
 }

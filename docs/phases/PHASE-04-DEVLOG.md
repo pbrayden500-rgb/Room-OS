@@ -22,3 +22,22 @@ Branch `phase-4/prototype`, created from the approved Phase 3B commit `d138498`.
 - CI workflow `.github/workflows/frontend.yml` (lint, types, unit, build, e2e).
 
 Results: unit 8/8 passed; end-to-end 28/28 passed (4 shell tests × 7 viewports). Two failures on the first run were fixed: nav links had no accessible name when labels were hidden (phone landscape), and compact-panel rail items were 59 px wide (min 60).
+
+## M2 — Simulated device engine, RoomApi and data contracts (2026-12-07)
+
+- **Contract** (`frontend/src/contracts/`): strict Zod schemas with bounded values for devices, capabilities, state with confidence, commands, groups, scenes, routines, settings, system status, climate, log, setup, the room manifest (schema 2) and the assistant's closed action list. `RoomApi` interface and `ApiEvent` union. JSON Schema exported to `docs/api/` (28 files); a test fails if they go stale. Mapping to the future REST and WebSocket API: `docs/API_CONTRACT.md`.
+- **Simulator** (`frontend/src/sim/SimApi.ts`), all labelled simulated:
+  - Seven logical lights as directed: four RF ceiling lights, Govee H617A strip, IR devices A and B (B modelled with a power **toggle**, unconfirmed). Profiles are provisional; capability values are placeholders.
+  - Believed state is kept apart from physical "truth". IR/RF commands end as **assumed**. The Govee strip is **confirmed** only after a simulated read-back; a Bluetooth write alone stays assumed.
+  - Per-transport queues (one IR hub lane, one RF lane, one Bluetooth lane per device), latency with jitter, superseding of queued commands, fail-fast offline and hub-offline errors, timeouts, missed IR/RF commands, failed read-backs.
+  - Drift from physical remote presses: detected by read-back polling for the strip, invisible for one-way lights.
+  - Toggle remotes refuse power commands while the state is unknown; "Set state" corrects belief without sending.
+  - Restart makes one-way lights unknown and the clock untrusted until simulated NTP; routines are held while the clock is untrusted and do not catch up afterwards.
+  - Scheduler (time, sun with offsets, sensor thresholds, conditions, skip-next, pause, catch-up window, missed runs, once per occurrence, daylight saving).
+  - Synthetic climate, simulated battery, owner PIN (salted SHA-256 with a pure-JS fallback; 5 wrong attempts → 60 s lock), config export/import with validation, room layout versions (last 5).
+- **State**: zustand room store fed only by the snapshot and events; API factory (`state/api.ts`) is the single switch point for Phase 5. Boot screen with loading and error states. The status strip now shows the simulated temperature, a simulated battery when enabled, and `--:--` while the clock is untrusted.
+- Fixed: `build:preview` used the wrong Vite mode; renamed to `build:artifact` (`--mode artifact`). Prettier now runs in CI (`format:check`); the token copy is excluded because it must match `design/tokens/tokens.css` byte for byte.
+
+Results: unit 83/83 passed (11 files, including a daylight-saving test that runs in America/New_York and first checks that the time zone took effect); end-to-end 28/28 passed; lint, format and type checks clean.
+
+Development-machine build (not a Pi measurement): JS 479.5 KB (148.4 KB gzip), CSS 15.3 KB, fonts 84.9 KB. The JS bundle passed Vite's 350 KB warning, mostly because of Zod; code splitting is scheduled for M9 and measured against `PERFORMANCE_BUDGET.md`.

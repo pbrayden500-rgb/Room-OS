@@ -44,8 +44,7 @@
   height: 100%;
   display: grid;
   background:
-    radial-gradient(120% 90% at 30% 0%, rgba(232, 154, 66, 0.035), transparent 60%),
-    var(--c-bg);
+    radial-gradient(120% 90% at 30% 0%, rgba(232, 154, 66, 0.035), transparent 60%), var(--c-bg);
   isolation: isolate;
 }
 
@@ -420,4 +419,22 @@
   font-size: 12px;
   color: var(--c-text-muted);
   white-space: nowrap;
+}
+
+/* ---- Boot (loading and start-up error) ---------------------------------- */
+.boot {
+  min-height: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6);
+  text-align: center;
+}
+
+.boot__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  letter-spacing: 0.02em;
 }

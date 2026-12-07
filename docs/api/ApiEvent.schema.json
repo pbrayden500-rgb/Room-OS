@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ApiEvent.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "state"
+        },
+        "state": {
+          "$ref": "./DeviceState.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "command"
+        },
+        "result": {
+          "$ref": "./CommandResult.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "devices"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "./Device.schema.json"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "devices"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "sensors"
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "./Sensor.schema.json"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "sensors"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "groups"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "./Group.schema.json"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "scenes"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "./Scene.schema.json"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "scenes"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "scene.activated"
+        },
+        "activation": {
+          "$ref": "./SceneActivation.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "activation"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "routines"
+        },
+        "routines": {
+          "type": "array",
+          "items": {
+            "$ref": "./Routine.schema.json"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "routines"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "routine.run"
+        },
+        "run": {
+          "$ref": "./RoutineRun.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "run"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "room"
+        },
+        "room": {
+          "$ref": "./RoomManifest.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "room"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "settings"
+        },
+        "settings": {
+          "$ref": "./Settings.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "system"
+        },
+        "system": {
+          "$ref": "./SystemStatus.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "system"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "climate"
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "$ref": "./ClimateReading.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "reading"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "log"
+        },
+        "entry": {
+          "$ref": "./LogEntry.schema.json"
+        }
+      },
+      "required": [
+        "type",
+        "entry"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "title": "ApiEvent",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

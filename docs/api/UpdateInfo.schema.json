@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./UpdateInfo.schema.json",
+  "type": "object",
+  "properties": {
+    "current": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "available": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 40
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "current",
+    "available",
+    "notes",
+    "simulated"
+  ],
+  "additionalProperties": false,
+  "title": "UpdateInfo",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

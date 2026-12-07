@@ -1,0 +1,142 @@
+/**
+ * RoomApi — the only way the UI talks to ROOM OS.
+ *
+ * Phase 4: `SimApi` (in-browser simulator). Phase 5: `HttpApi` (REST + WebSocket to the
+ * FastAPI backend) implements the same interface, so screens do not change.
+ * REST/WebSocket mapping: docs/API_CONTRACT.md.
+ */
+import { z } from 'zod'
+import { AssistantReply, AssistantRequest } from './assistant'
+import { RoomManifest } from './room'
+import {
+  ClimateReading,
+  CommandResult,
+  CONTRACT_VERSION,
+  Device,
+  DeviceState,
+  Group,
+  LogEntry,
+  Routine,
+  RoutineRun,
+  Scene,
+  SceneActivation,
+  Sensor,
+  Settings,
+  SystemStatus,
+  type ApiErrorBody,
+  type CommandAck,
+  type CommandRequest,
+  type CommandSource,
+  type DeviceUpdate,
+  type ErrorCode,
+  type SetupData,
+  type StateCorrection,
+  type UpdateInfo,
+} from './schemas'
+
+export const Snapshot = z.strictObject({
+  contractVersion: z.string(),
+  devices: z.array(Device),
+  states: z.array(DeviceState),
+  sensors: z.array(Sensor),
+  groups: z.array(Group),
+  scenes: z.array(Scene),
+  routines: z.array(Routine),
+  room: RoomManifest,
+  settings: Settings,
+  system: SystemStatus,
+  climate: ClimateReading.nullable(),
+})
+export type Snapshot = z.infer<typeof Snapshot>
+
+/** Server → client events (Phase 5: WebSocket messages with the same shapes). */
+export const ApiEvent = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('state'), state: DeviceState }),
+  z.strictObject({ type: z.literal('command'), result: CommandResult }),
+  z.strictObject({ type: z.literal('devices'), devices: z.array(Device) }),
+  z.strictObject({ type: z.literal('sensors'), sensors: z.array(Sensor) }),
+  z.strictObject({ type: z.literal('groups'), groups: z.array(Group) }),
+  z.strictObject({ type: z.literal('scenes'), scenes: z.array(Scene) }),
+  z.strictObject({ type: z.literal('scene.activated'), activation: SceneActivation }),
+  z.strictObject({ type: z.literal('routines'), routines: z.array(Routine) }),
+  z.strictObject({ type: z.literal('routine.run'), run: RoutineRun }),
+  z.strictObject({ type: z.literal('room'), room: RoomManifest }),
+  z.strictObject({ type: z.literal('settings'), settings: Settings }),
+  z.strictObject({ type: z.literal('system'), system: SystemStatus }),
+  z.strictObject({ type: z.literal('climate'), reading: ClimateReading.nullable() }),
+  z.strictObject({ type: z.literal('log'), entry: LogEntry }),
+])
+export type ApiEvent = z.infer<typeof ApiEvent>
+
+export class ApiError extends Error {
+  readonly code: ErrorCode
+  constructor(body: ApiErrorBody) {
+    super(body.message)
+    this.name = 'ApiError'
+    this.code = body.code
+  }
+}
+
+export interface RoomVersionInfo {
+  n: number
+  savedAt: string
+  by: string
+}
+
+export interface RoomApi {
+  readonly info: { kind: 'simulated' | 'http'; version: string; contractVersion: string }
+
+  /** Loads everything the UI needs and starts event delivery. */
+  connect(): Promise<Snapshot>
+  subscribe(listener: (event: ApiEvent) => void): () => void
+  disconnect(): void
+
+  // Devices
+  sendCommand(request: CommandRequest): Promise<CommandAck>
+  setAllLights(power: boolean, source: CommandSource): Promise<CommandAck[]>
+  correctState(deviceId: string, correction: StateCorrection): Promise<DeviceState>
+  updateDevice(deviceId: string, update: DeviceUpdate): Promise<Device>
+
+  // Groups
+  saveGroup(group: Group): Promise<Group>
+  deleteGroup(groupId: string): Promise<void>
+
+  // Scenes
+  saveScene(scene: Scene): Promise<Scene>
+  deleteScene(sceneId: string): Promise<void>
+  activateScene(sceneId: string, source: CommandSource): Promise<SceneActivation>
+
+  // Routines
+  saveRoutine(routine: Routine): Promise<Routine>
+  deleteRoutine(routineId: string): Promise<void>
+  runRoutine(routineId: string): Promise<RoutineRun>
+  listRoutineRuns(limit: number): Promise<RoutineRun[]>
+
+  // Climate
+  getClimateHistory(hours: number): Promise<ClimateReading[]>
+
+  // Room
+  saveRoom(room: RoomManifest): Promise<RoomManifest>
+  listRoomVersions(): Promise<RoomVersionInfo[]>
+  restoreRoomVersion(n: number): Promise<RoomManifest>
+
+  // Settings, system, access
+  saveSettings(settings: Settings): Promise<Settings>
+  verifyPin(pin: string): Promise<boolean>
+  changePin(currentPin: string, newPin: string): Promise<void>
+  completeSetup(data: SetupData): Promise<void>
+  setClock(isoTime: string, pin: string): Promise<SystemStatus>
+  getLog(limit: number): Promise<LogEntry[]>
+  checkForUpdates(): Promise<UpdateInfo>
+  applyUpdate(pin: string): Promise<UpdateInfo>
+  restart(pin: string): Promise<void>
+  shutdown(pin: string): Promise<void>
+  exportConfig(): Promise<string>
+  importConfig(json: string, pin: string): Promise<void>
+  resetAll(pin: string): Promise<void>
+
+  // Assistant (validated actions only)
+  assistant(request: AssistantRequest): Promise<AssistantReply>
+}
+
+export { CONTRACT_VERSION }

@@ -1,7 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 
 /** Opens the app at a route with first-run setup skipped and a fixed simulator seed. */
-export async function openApp(page: Page, route = '/', opts: { kiosk?: boolean; query?: string } = {}) {
+export async function openApp(
+  page: Page,
+  route = '/',
+  opts: { kiosk?: boolean; query?: string } = {},
+) {
   const params = new URLSearchParams({ setup: 'skip', seed: '7' })
   if (opts.kiosk) params.set('kiosk', '1')
   if (opts.query) for (const [k, v] of new URLSearchParams(opts.query)) params.set(k, v)

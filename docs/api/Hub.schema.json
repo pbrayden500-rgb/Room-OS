@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Hub.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "transport": {
+      "type": "string",
+      "enum": [
+        "ir",
+        "ble",
+        "rf",
+        "wifi",
+        "wired"
+      ]
+    },
+    "online": {
+      "type": "boolean"
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "transport",
+    "online",
+    "simulated",
+    "note"
+  ],
+  "additionalProperties": false,
+  "title": "Hub",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

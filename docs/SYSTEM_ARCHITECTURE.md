@@ -274,6 +274,8 @@ A shared **adapter contract test suite** runs against every adapter, using the s
 
 ## 6. API and synchronization
 
+> **Phase 4 update:** the preliminary contract (object schemas, method-to-endpoint mapping and the event list) is now in [`API_CONTRACT.md`](API_CONTRACT.md), with JSON Schema files in [`api/`](api/). Its event names replace the placeholder names below.
+
 - **REST** (`/api/v1/...`): devices, commands, scenes, routines, settings, users, system and history. The OpenAPI schema is the contract.
 - **WebSocket** (`/api/v1/ws`): on connect the server sends a **snapshot** with a sequence number, then incremental **events** (`device.state`, `command.status`, `scene.changed`, `routine.ran`, `display.state`, `system.health`, `adapter.health`). If a client detects a sequence gap, it requests a new snapshot.
 - **Optimistic UI:** a control shows its new value immediately with a pending indicator, then reconciles with the server result.

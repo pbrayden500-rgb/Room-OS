@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SystemStatus.schema.json",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "simulation",
+        "hardware"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "contractVersion": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "trusted": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ntp",
+            "rtc",
+            "manual",
+            "none"
+          ]
+        },
+        "offsetMs": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "trusted",
+        "source",
+        "offsetMs"
+      ],
+      "additionalProperties": false
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "wall",
+            "simulated_battery"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "wall",
+            "battery"
+          ]
+        },
+        "batteryPercent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "charging": {
+          "type": "boolean"
+        },
+        "minutesRemaining": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "provider",
+        "source",
+        "batteryPercent",
+        "charging",
+        "minutesRemaining"
+      ],
+      "additionalProperties": false
+    },
+    "hubs": {
+      "type": "array",
+      "items": {
+        "$ref": "./Hub.schema.json"
+      }
+    },
+    "setupComplete": {
+      "type": "boolean"
+    },
+    "pinSet": {
+      "type": "boolean"
+    },
+    "routinesHeld": {
+      "type": "boolean"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+  },
+  "required": [
+    "mode",
+    "version",
+    "contractVersion",
+    "clock",
+    "power",
+    "hubs",
+    "setupComplete",
+    "pinSet",
+    "routinesHeld",
+    "startedAt"
+  ],
+  "additionalProperties": false,
+  "title": "SystemStatus",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

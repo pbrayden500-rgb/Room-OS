@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Device.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "location": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "kind": {
+      "type": "string",
+      "const": "light"
+    },
+    "controller": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "transport": {
+      "type": "string",
+      "enum": [
+        "ir",
+        "ble",
+        "rf",
+        "wifi",
+        "wired"
+      ]
+    },
+    "hubId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 40
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "feedback": {
+      "type": "string",
+      "enum": [
+        "none",
+        "readback"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "discrete",
+                "toggle"
+              ]
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "brightness": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "continuous",
+                "stepped"
+              ]
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "mode",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "color": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "rgb",
+                "presets"
+              ]
+            },
+            "presets": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "rgb": {
+                    "type": "object",
+                    "properties": {
+                      "r": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "g": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      },
+                      "b": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    },
+                    "required": [
+                      "r",
+                      "g",
+                      "b"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "rgb"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "colorTemp": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "continuous",
+                "presets"
+              ]
+            },
+            "minK": {
+              "type": "integer",
+              "minimum": 1500,
+              "maximum": 9000
+            },
+            "maxK": {
+              "type": "integer",
+              "minimum": 1500,
+              "maximum": 9000
+            },
+            "presets": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1500,
+                "maximum": 9000
+              }
+            }
+          },
+          "required": [
+            "mode",
+            "minK",
+            "maxK"
+          ],
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "properties": {
+            "list": {
+              "minItems": 1,
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{1,32}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "animated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "animated"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "list"
+          ],
+          "additionalProperties": false
+        },
+        "music": {
+          "type": "string",
+          "enum": [
+            "stream",
+            "effects",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "power",
+        "music"
+      ],
+      "additionalProperties": false
+    },
+    "profileStatus": {
+      "type": "string",
+      "enum": [
+        "provisional",
+        "verified"
+      ]
+    },
+    "aliases": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "groupIds": {
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+      }
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 280
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "location",
+    "kind",
+    "controller",
+    "model",
+    "transport",
+    "hubId",
+    "feedback",
+    "capabilities",
+    "profileStatus",
+    "aliases",
+    "groupIds",
+    "simulated",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "title": "Device",
+  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+}

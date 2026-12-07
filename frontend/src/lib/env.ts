@@ -1,7 +1,8 @@
 /** Build- and runtime environment flags. */
 
 /** `artifact` builds run inside the private Claude preview frame. */
-export const BUILD_TARGET: 'app' | 'artifact' = import.meta.env.MODE === 'artifact' ? 'artifact' : 'app'
+export const BUILD_TARGET: 'app' | 'artifact' =
+  import.meta.env.MODE === 'artifact' ? 'artifact' : 'app'
 
 export const APP_VERSION = '0.4.0-prototype'
 
@@ -46,7 +47,10 @@ export function seedFlag(): number | null {
 }
 
 export function prefersReducedMotion(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
 export function newId(prefix: string): string {

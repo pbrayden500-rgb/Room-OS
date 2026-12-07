@@ -7,15 +7,29 @@ import type { PlaywrightTestConfig } from '@playwright/test'
  */
 export const VIEWPORTS = {
   panel: { viewport: { width: 1024, height: 576 }, deviceScaleFactor: 1.25, hasTouch: true },
-  'panel-fallback': { viewport: { width: 853, height: 480 }, deviceScaleFactor: 1.5, hasTouch: true },
-  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+  'panel-fallback': {
+    viewport: { width: 853, height: 480 },
+    deviceScaleFactor: 1.5,
+    hasTouch: true,
+  },
+  phone: {
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+  },
   'phone-landscape': {
     viewport: { width: 844, height: 390 },
     deviceScaleFactor: 3,
     isMobile: true,
     hasTouch: true,
   },
-  tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  tablet: {
+    viewport: { width: 820, height: 1180 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  },
   'tablet-landscape': {
     viewport: { width: 1180, height: 820 },
     deviceScaleFactor: 2,

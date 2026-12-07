@@ -35,7 +35,8 @@ export function Viewport({ children }: { children: ReactNode }) {
     return detectLayout({ ...v, width: size.w, height: size.h })
   }, [framed, forcedMode, kiosk, size])
 
-  const effectiveMotion = motion === 'system' ? (prefersReducedMotion() ? 'reduced' : 'full') : motion
+  const effectiveMotion =
+    motion === 'system' ? (prefersReducedMotion() ? 'reduced' : 'full') : motion
 
   useLayoutEffect(() => {
     const el = document.documentElement
@@ -56,7 +57,11 @@ export function Viewport({ children }: { children: ReactNode }) {
     <div className="panel-frame-stage">
       <div
         className="panel-frame"
-        style={{ width: PANEL_FRAME.width, height: PANEL_FRAME.height, transform: `scale(${scale})` }}
+        style={{
+          width: PANEL_FRAME.width,
+          height: PANEL_FRAME.height,
+          transform: `scale(${scale})`,
+        }}
       >
         {content}
       </div>
