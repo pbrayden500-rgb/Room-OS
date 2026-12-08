@@ -1,0 +1,1357 @@
+{
+  "schema": 2,
+  "id": "placeholder-room",
+  "name": "Placeholder room",
+  "placeholder": true,
+  "defaultViewpointId": "front",
+  "viewpoints": [
+    {
+      "id": "front",
+      "name": "Front",
+      "artwork": {
+        "kind": "placeholder",
+        "aspect": {
+          "w": 3,
+          "h": 2
+        },
+        "focal": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "safeArea": {
+          "x": 0.15,
+          "y": 0.1,
+          "w": 0.7,
+          "h": 0.8
+        },
+        "background": "opaque",
+        "edgeFade": 0.06,
+        "variants": {
+          "night": {
+            "src": "room/placeholder/front-night.webp",
+            "width": 1536,
+            "height": 1024
+          },
+          "day": {
+            "src": "room/placeholder/front-day.webp",
+            "width": 1536,
+            "height": 1024
+          }
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-front-L-04",
+          "deviceId": "L-04",
+          "elementId": null,
+          "x": 0.4813,
+          "y": 0.1925,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-05",
+          "deviceId": "L-05",
+          "elementId": null,
+          "x": 0.4859,
+          "y": 0.2609,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-06",
+          "deviceId": "L-06",
+          "elementId": null,
+          "x": 0.7495,
+          "y": 0.1851,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-07",
+          "deviceId": "L-07",
+          "elementId": null,
+          "x": 0.2339,
+          "y": 0.203,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-03",
+          "deviceId": "L-03",
+          "elementId": null,
+          "x": 0.4522,
+          "y": 0.5293,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-01",
+          "deviceId": "L-01",
+          "elementId": null,
+          "x": 0.8137,
+          "y": 0.4983,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-front-L-02",
+          "deviceId": "L-02",
+          "elementId": null,
+          "x": 0.4526,
+          "y": 0.3776,
+          "labelSide": "auto"
+        }
+      ],
+      "layers": [
+        {
+          "elementId": "el-ceiling-centre-1",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-ceiling",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-1-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.3047
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-wall",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-1-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1016,
+                "w": 1,
+                "h": 0.8984
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-floor",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-1-floor.webp",
+              "box": {
+                "x": 0,
+                "y": 0.7168,
+                "w": 0.9609,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-furniture",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-1-furniture.webp",
+              "box": {
+                "x": 0.0872,
+                "y": 0.4902,
+                "w": 0.8516,
+                "h": 0.4727
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-centre-2",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-ceiling",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-2-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.3047
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-wall",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-2-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1016,
+                "w": 1,
+                "h": 0.8984
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-floor",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-2-floor.webp",
+              "box": {
+                "x": 0,
+                "y": 0.7168,
+                "w": 0.9609,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-furniture",
+              "src": "room/placeholder/masks/front/el-ceiling-centre-2-furniture.webp",
+              "box": {
+                "x": 0.0898,
+                "y": 0.4902,
+                "w": 0.8477,
+                "h": 0.4648
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-desk",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-ceiling",
+              "src": "room/placeholder/masks/front/el-ceiling-desk-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.3047
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-wall",
+              "src": "room/placeholder/masks/front/el-ceiling-desk-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1016,
+                "w": 1,
+                "h": 0.8984
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-floor",
+              "src": "room/placeholder/masks/front/el-ceiling-desk-floor.webp",
+              "box": {
+                "x": 0,
+                "y": 0.7168,
+                "w": 0.9609,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-furniture",
+              "src": "room/placeholder/masks/front/el-ceiling-desk-furniture.webp",
+              "box": {
+                "x": 0.099,
+                "y": 0.4902,
+                "w": 0.8398,
+                "h": 0.4648
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-tank",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-ceiling",
+              "src": "room/placeholder/masks/front/el-ceiling-tank-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.3047
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-wall",
+              "src": "room/placeholder/masks/front/el-ceiling-tank-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1016,
+                "w": 1,
+                "h": 0.8984
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-floor",
+              "src": "room/placeholder/masks/front/el-ceiling-tank-floor.webp",
+              "box": {
+                "x": 0,
+                "y": 0.7168,
+                "w": 0.9661,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-furniture",
+              "src": "room/placeholder/masks/front/el-ceiling-tank-furniture.webp",
+              "box": {
+                "x": 0.0846,
+                "y": 0.4902,
+                "w": 0.8529,
+                "h": 0.4727
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-bed-strip",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-bed-strip-ceiling",
+              "src": "room/placeholder/masks/front/el-bed-strip-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.3047
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-wall",
+              "src": "room/placeholder/masks/front/el-bed-strip-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1016,
+                "w": 1,
+                "h": 0.8984
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-floor",
+              "src": "room/placeholder/masks/front/el-bed-strip-floor.webp",
+              "box": {
+                "x": 0.0013,
+                "y": 0.7188,
+                "w": 0.9492,
+                "h": 0.2813
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-furniture",
+              "src": "room/placeholder/masks/front/el-bed-strip-furniture.webp",
+              "box": {
+                "x": 0.2865,
+                "y": 0.5273,
+                "w": 0.6354,
+                "h": 0.4121
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-monitor-bar-left",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-ceiling",
+              "src": "room/placeholder/masks/front/el-monitor-bar-left-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.2754
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-wall",
+              "src": "room/placeholder/masks/front/el-monitor-bar-left-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1738,
+                "w": 1,
+                "h": 0.8184
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-floor",
+              "src": "room/placeholder/masks/front/el-monitor-bar-left-floor.webp",
+              "box": {
+                "x": 0.3203,
+                "y": 0.7773,
+                "w": 0.3372,
+                "h": 0.2227
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-furniture",
+              "src": "room/placeholder/masks/front/el-monitor-bar-left-furniture.webp",
+              "box": {
+                "x": 0.2917,
+                "y": 0.4941,
+                "w": 0.6016,
+                "h": 0.2695
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-monitor-bar-right",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-ceiling",
+              "src": "room/placeholder/masks/front/el-monitor-bar-right-ceiling.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 0.2754
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-wall",
+              "src": "room/placeholder/masks/front/el-monitor-bar-right-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0.1777,
+                "w": 1,
+                "h": 0.7949
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-floor",
+              "src": "room/placeholder/masks/front/el-monitor-bar-right-floor.webp",
+              "box": {
+                "x": 0.4232,
+                "y": 0.7422,
+                "w": 0.2786,
+                "h": 0.2578
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-furniture",
+              "src": "room/placeholder/masks/front/el-monitor-bar-right-furniture.webp",
+              "box": {
+                "x": 0.2917,
+                "y": 0.4902,
+                "w": 0.5677,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-1",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-wall",
+              "src": "room/placeholder/masks/front/el-picture-light-1-wall.webp",
+              "box": {
+                "x": 0.224,
+                "y": 0.3672,
+                "w": 0.2383,
+                "h": 0.3672
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-floor",
+              "src": "room/placeholder/masks/front/el-picture-light-1-floor.webp",
+              "box": {
+                "x": 0.2799,
+                "y": 0.7188,
+                "w": 0.0182,
+                "h": 0.0293
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-furniture",
+              "src": "room/placeholder/masks/front/el-picture-light-1-furniture.webp",
+              "box": {
+                "x": 0.3281,
+                "y": 0.5977,
+                "w": 0.2135,
+                "h": 0.0723
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-2",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-2-wall",
+              "src": "room/placeholder/masks/front/el-picture-light-2-wall.webp",
+              "box": {
+                "x": 0.2383,
+                "y": 0.3672,
+                "w": 0.2943,
+                "h": 0.3086
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-2-furniture",
+              "src": "room/placeholder/masks/front/el-picture-light-2-furniture.webp",
+              "box": {
+                "x": 0.332,
+                "y": 0.5977,
+                "w": 0.2227,
+                "h": 0.0723
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-3",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-3-wall",
+              "src": "room/placeholder/masks/front/el-picture-light-3-wall.webp",
+              "box": {
+                "x": 0.444,
+                "y": 0.3672,
+                "w": 0.3047,
+                "h": 0.2715
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-3-furniture",
+              "src": "room/placeholder/masks/front/el-picture-light-3-furniture.webp",
+              "box": {
+                "x": 0.3568,
+                "y": 0.5977,
+                "w": 0.2695,
+                "h": 0.0723
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner",
+      "name": "Corner",
+      "artwork": {
+        "kind": "placeholder",
+        "aspect": {
+          "w": 3,
+          "h": 2
+        },
+        "focal": {
+          "x": 0.55,
+          "y": 0.5
+        },
+        "safeArea": {
+          "x": 0.15,
+          "y": 0.1,
+          "w": 0.7,
+          "h": 0.8
+        },
+        "background": "opaque",
+        "edgeFade": 0.06,
+        "variants": {
+          "night": {
+            "src": "room/placeholder/corner-night.webp",
+            "width": 1536,
+            "height": 1024
+          },
+          "day": {
+            "src": "room/placeholder/corner-day.webp",
+            "width": 1536,
+            "height": 1024
+          }
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-corner-L-04",
+          "deviceId": "L-04",
+          "elementId": null,
+          "x": 0.5436,
+          "y": 0.1858,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-05",
+          "deviceId": "L-05",
+          "elementId": null,
+          "x": 0.4442,
+          "y": 0.2723,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-06",
+          "deviceId": "L-06",
+          "elementId": null,
+          "x": 0.7418,
+          "y": 0.2399,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-07",
+          "deviceId": "L-07",
+          "elementId": null,
+          "x": 0.2526,
+          "y": 0.114,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-03",
+          "deviceId": "L-03",
+          "elementId": null,
+          "x": 0.3646,
+          "y": 0.5508,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-01",
+          "deviceId": "L-01",
+          "elementId": null,
+          "x": 0.7747,
+          "y": 0.5054,
+          "labelSide": "auto"
+        },
+        {
+          "id": "hs-corner-L-02",
+          "deviceId": "L-02",
+          "elementId": null,
+          "x": 0.3625,
+          "y": 0.3928,
+          "labelSide": "auto"
+        }
+      ],
+      "layers": [
+        {
+          "elementId": "el-ceiling-centre-1",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-ceiling",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-1-ceiling.webp",
+              "box": {
+                "x": 0.0638,
+                "y": 0,
+                "w": 0.9362,
+                "h": 0.3555
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-wall",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-1-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-floor",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-1-floor.webp",
+              "box": {
+                "x": 0.224,
+                "y": 0.707,
+                "w": 0.776,
+                "h": 0.293
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-1-furniture",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-1-furniture.webp",
+              "box": {
+                "x": 0.0703,
+                "y": 0.498,
+                "w": 0.8451,
+                "h": 0.4609
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-centre-2",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-ceiling",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-2-ceiling.webp",
+              "box": {
+                "x": 0.0638,
+                "y": 0,
+                "w": 0.9362,
+                "h": 0.3555
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-wall",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-2-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-floor",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-2-floor.webp",
+              "box": {
+                "x": 0.224,
+                "y": 0.707,
+                "w": 0.776,
+                "h": 0.293
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-centre-2-furniture",
+              "src": "room/placeholder/masks/corner/el-ceiling-centre-2-furniture.webp",
+              "box": {
+                "x": 0.0716,
+                "y": 0.498,
+                "w": 0.8438,
+                "h": 0.4414
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-desk",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-ceiling",
+              "src": "room/placeholder/masks/corner/el-ceiling-desk-ceiling.webp",
+              "box": {
+                "x": 0.0638,
+                "y": 0,
+                "w": 0.9362,
+                "h": 0.3555
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-wall",
+              "src": "room/placeholder/masks/corner/el-ceiling-desk-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-floor",
+              "src": "room/placeholder/masks/corner/el-ceiling-desk-floor.webp",
+              "box": {
+                "x": 0.224,
+                "y": 0.707,
+                "w": 0.776,
+                "h": 0.293
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-desk-furniture",
+              "src": "room/placeholder/masks/corner/el-ceiling-desk-furniture.webp",
+              "box": {
+                "x": 0.0898,
+                "y": 0.498,
+                "w": 0.8268,
+                "h": 0.459
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-ceiling-tank",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-ceiling",
+              "src": "room/placeholder/masks/corner/el-ceiling-tank-ceiling.webp",
+              "box": {
+                "x": 0.0638,
+                "y": 0,
+                "w": 0.9362,
+                "h": 0.3555
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-wall",
+              "src": "room/placeholder/masks/corner/el-ceiling-tank-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-floor",
+              "src": "room/placeholder/masks/corner/el-ceiling-tank-floor.webp",
+              "box": {
+                "x": 0.224,
+                "y": 0.709,
+                "w": 0.776,
+                "h": 0.291
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-ceiling-tank-furniture",
+              "src": "room/placeholder/masks/corner/el-ceiling-tank-furniture.webp",
+              "box": {
+                "x": 0.069,
+                "y": 0.5,
+                "w": 0.8464,
+                "h": 0.459
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-bed-strip",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-bed-strip-ceiling",
+              "src": "room/placeholder/masks/corner/el-bed-strip-ceiling.webp",
+              "box": {
+                "x": 0.0638,
+                "y": 0,
+                "w": 0.9362,
+                "h": 0.3555
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-wall",
+              "src": "room/placeholder/masks/corner/el-bed-strip-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-floor",
+              "src": "room/placeholder/masks/corner/el-bed-strip-floor.webp",
+              "box": {
+                "x": 0.2253,
+                "y": 0.709,
+                "w": 0.7747,
+                "h": 0.291
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-bed-strip-furniture",
+              "src": "room/placeholder/masks/corner/el-bed-strip-furniture.webp",
+              "box": {
+                "x": 0.2448,
+                "y": 0.5449,
+                "w": 0.6641,
+                "h": 0.373
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-monitor-bar-left",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-ceiling",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-left-ceiling.webp",
+              "box": {
+                "x": 0.1263,
+                "y": 0,
+                "w": 0.8737,
+                "h": 0.3223
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-wall",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-left-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-floor",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-left-floor.webp",
+              "box": {
+                "x": 0.4622,
+                "y": 0.873,
+                "w": 0.5378,
+                "h": 0.127
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-left-furniture",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-left-furniture.webp",
+              "box": {
+                "x": 0.2591,
+                "y": 0.498,
+                "w": 0.6354,
+                "h": 0.3379
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-monitor-bar-right",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-ceiling",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-right-ceiling.webp",
+              "box": {
+                "x": 0.1263,
+                "y": 0,
+                "w": 0.8737,
+                "h": 0.3223
+              },
+              "weight": 1,
+              "surface": "ceiling",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-wall",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-right-wall.webp",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-floor",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-right-floor.webp",
+              "box": {
+                "x": 0.4727,
+                "y": 0.7305,
+                "w": 0.3828,
+                "h": 0.2695
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-monitor-bar-right-furniture",
+              "src": "room/placeholder/masks/corner/el-monitor-bar-right-furniture.webp",
+              "box": {
+                "x": 0.2591,
+                "y": 0.5,
+                "w": 0.6016,
+                "h": 0.3398
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-1",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-wall",
+              "src": "room/placeholder/masks/corner/el-picture-light-1-wall.webp",
+              "box": {
+                "x": 0.1003,
+                "y": 0.373,
+                "w": 0.2695,
+                "h": 0.2832
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-floor",
+              "src": "room/placeholder/masks/corner/el-picture-light-1-floor.webp",
+              "box": {
+                "x": 0.2266,
+                "y": 0.7754,
+                "w": 0.0234,
+                "h": 0.0508
+              },
+              "weight": 1,
+              "surface": "floor",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-1-furniture",
+              "src": "room/placeholder/masks/corner/el-picture-light-1-furniture.webp",
+              "box": {
+                "x": 0.25,
+                "y": 0.5488,
+                "w": 0.2266,
+                "h": 0.166
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-2",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-2-wall",
+              "src": "room/placeholder/masks/corner/el-picture-light-2-wall.webp",
+              "box": {
+                "x": 0.2695,
+                "y": 0.3809,
+                "w": 0.168,
+                "h": 0.1816
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-2-furniture",
+              "src": "room/placeholder/masks/corner/el-picture-light-2-furniture.webp",
+              "box": {
+                "x": 0.2695,
+                "y": 0.5469,
+                "w": 0.2357,
+                "h": 0.1621
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        },
+        {
+          "elementId": "el-picture-light-3",
+          "overlays": [
+            {
+              "type": "mask",
+              "id": "el-picture-light-3-wall",
+              "src": "room/placeholder/masks/corner/el-picture-light-3-wall.webp",
+              "box": {
+                "x": 0.3477,
+                "y": 0.3887,
+                "w": 0.2865,
+                "h": 0.3203
+              },
+              "weight": 1,
+              "surface": "wall",
+              "placeholder": true
+            },
+            {
+              "type": "mask",
+              "id": "el-picture-light-3-furniture",
+              "src": "room/placeholder/masks/corner/el-picture-light-3-furniture.webp",
+              "box": {
+                "x": 0.2721,
+                "y": 0.5449,
+                "w": 0.2578,
+                "h": 0.1523
+              },
+              "weight": 1,
+              "surface": "furniture",
+              "placeholder": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "id": "el-ceiling-centre-1",
+      "deviceId": "L-04",
+      "name": "Centre ceiling 1",
+      "kind": "ceiling-fixture",
+      "placeholder": true
+    },
+    {
+      "id": "el-ceiling-centre-2",
+      "deviceId": "L-05",
+      "name": "Centre ceiling 2",
+      "kind": "ceiling-fixture",
+      "placeholder": true
+    },
+    {
+      "id": "el-ceiling-desk",
+      "deviceId": "L-06",
+      "name": "Desk ceiling",
+      "kind": "ceiling-fixture",
+      "placeholder": true
+    },
+    {
+      "id": "el-ceiling-tank",
+      "deviceId": "L-07",
+      "name": "Fish tank ceiling",
+      "kind": "ceiling-fixture",
+      "placeholder": true
+    },
+    {
+      "id": "el-bed-strip",
+      "deviceId": "L-03",
+      "name": "Strip behind the headboard",
+      "kind": "strip",
+      "placeholder": true
+    },
+    {
+      "id": "el-monitor-bar-left",
+      "deviceId": "L-01",
+      "name": "Monitor light bar (left)",
+      "kind": "bar",
+      "placeholder": true
+    },
+    {
+      "id": "el-monitor-bar-right",
+      "deviceId": "L-01",
+      "name": "Monitor light bar (right)",
+      "kind": "bar",
+      "placeholder": true
+    },
+    {
+      "id": "el-picture-light-1",
+      "deviceId": "L-02",
+      "name": "Picture light 1",
+      "kind": "picture-light",
+      "placeholder": true
+    },
+    {
+      "id": "el-picture-light-2",
+      "deviceId": "L-02",
+      "name": "Picture light 2",
+      "kind": "picture-light",
+      "placeholder": true
+    },
+    {
+      "id": "el-picture-light-3",
+      "deviceId": "L-02",
+      "name": "Picture light 3",
+      "kind": "picture-light",
+      "placeholder": true
+    }
+  ],
+  "model3d": null,
+  "version": {
+    "n": 1,
+    "savedAt": "2026-12-07T00:00:00.000Z",
+    "by": "placeholder"
+  }
+}
