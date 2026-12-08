@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ClimateReading } from '../contracts/schemas'
 import { resetStorageForTests } from '../lib/storage'
+import { cToF } from '../lib/format'
 import { ClimateScreen } from '../screens/ClimateScreen'
 import { SimApi } from '../sim/SimApi'
 import { setApi } from '../state/api'
@@ -29,8 +30,8 @@ describe('climate model', () => {
     expect(comfortOf('temperature', 18.5)).toBe('low')
     expect(comfortOf('temperature', 21)).toBe('ok')
     expect(comfortOf('humidity', 65)).toBe('high')
-    expect(bandText('temperature', comfortIn('temperature', 'C'), 'C')).toBe('19–24 °C')
-    expect(bandText('temperature', comfortIn('temperature', 'F'), 'F')).toBe('66.2–75.2 °F')
+    expect(bandText('temperature', comfortIn('temperature', 'C'), 'C')).toBe('18.9–23.9 °C')
+    expect(bandText('temperature', comfortIn('temperature', 'F'), 'F')).toBe('66–75 °F')
     expect(bandText('humidity', comfortIn('humidity', 'C'), 'C')).toBe('40–60 %')
   })
 
@@ -82,7 +83,7 @@ describe('climate screen', () => {
     renderScreen()
     await flush()
     const reading = useRoom.getState().climate!
-    expect(screen.getByText(`${reading.temperatureC.toFixed(1)} °C`)).toBeInTheDocument()
+    expect(screen.getByText(`${cToF(reading.temperatureC).toFixed(1)} °F`)).toBeInTheDocument()
     expect(screen.getAllByText('In comfort range').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Simulated').length).toBeGreaterThan(0)
     expect(screen.getByText(/^Over the last 24 hours, temperature ranged/)).toBeInTheDocument()
@@ -95,7 +96,7 @@ describe('climate screen', () => {
     expect(slider).toHaveAttribute('aria-valuetext', expect.stringMatching(/^Latest · /))
     fireEvent.keyDown(slider, { key: 'Home' })
     expect(slider).toHaveAttribute('aria-valuenow', '0')
-    expect(slider.getAttribute('aria-valuetext')).toMatch(/^\d\d:\d\d · /)
+    expect(slider.getAttribute('aria-valuetext')).toMatch(/^\d{1,2}:\d\d [AP]M · /)
     fireEvent.click(screen.getByRole('button', { name: '7 days' }))
     await flush()
     expect(screen.getByText(/^Over the last 7 days/)).toBeInTheDocument()
@@ -112,7 +113,7 @@ describe('climate screen', () => {
     act(() => api.sim.setSensorOnline(false))
     await flush()
     expect(screen.getByText(/Sensor offline\. Showing the last reading/)).toBeInTheDocument()
-    expect(screen.getByText(`${before.temperatureC.toFixed(1)} °C`)).toBeInTheDocument()
+    expect(screen.getByText(`${cToF(before.temperatureC).toFixed(1)} °F`)).toBeInTheDocument()
     expect(screen.getByText('Offline')).toBeInTheDocument()
   })
 

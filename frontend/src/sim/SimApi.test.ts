@@ -269,6 +269,42 @@ describe('master and scenes', () => {
     expect(events.some((e) => e.type === 'log' && /2 skipped/.test(e.entry.message))).toBe(true)
   })
 
+  it('All on restores each light’s previous brightness and colour or white (Q-30)', async () => {
+    const { api, events } = make()
+    await api.sendCommand({
+      deviceId: 'L-03',
+      patch: { brightness: 25, color: { r: 30, g: 50, b: 200 } },
+      source: 'panel',
+    })
+    await api.sendCommand({
+      deviceId: 'L-04',
+      patch: { power: true, brightness: 30, colorTemp: 6000 },
+      source: 'panel',
+    })
+    await settle()
+    await api.setAllLights(false, 'master')
+    await settle()
+    expect(stateOf(api, 'L-03').power).toBe(false)
+    events.length = 0
+    await api.setAllLights(true, 'master')
+    await settle()
+    expect(stateOf(api, 'L-03')).toMatchObject({
+      power: true,
+      brightness: 25,
+      mode: 'color',
+      color: { r: 30, g: 50, b: 200 },
+    })
+    expect(stateOf(api, 'L-04')).toMatchObject({ power: true, brightness: 30, colorTemp: 6000 })
+    expectValid(events)
+  })
+
+  it('a routine whose scene was only partly sent still counts as ran', async () => {
+    const { api } = make()
+    const run = await api.runRoutine('routine-sunset') // Relax includes L-02 (toggle, unknown)
+    expect(run.status).toBe('ran')
+    expect(run.reason).toMatch(/1 light\(s\) in the scene were not sent/)
+  })
+
   it('activates a scene and reports each light honestly', async () => {
     const { api, events } = make()
     api.sim.setFault('L-01', { offline: true })
@@ -375,7 +411,7 @@ describe('owner PIN and protected actions', () => {
     api.sim.completeDemoSetup()
     expect(await api.verifyPin('1234')).toBe(true)
     for (let i = 0; i < 5; i++) expect(await api.verifyPin('0000')).toBe(false)
-    await expect(api.verifyPin('1234')).rejects.toMatchObject({ code: 'forbidden' })
+    await expect(api.verifyPin('1234')).rejects.toMatchObject({ code: 'rate_limited' })
     vi.advanceTimersByTime(61_000)
     expect(await api.verifyPin('1234')).toBe(true)
   })

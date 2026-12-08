@@ -29,6 +29,7 @@ const CLOCK_SOURCE = {
   ntp: 'network time',
   rtc: 'battery clock',
   manual: 'set by hand',
+  host: 'development computer clock',
   none: 'no source',
 } as const
 
@@ -135,7 +136,7 @@ function ActivitySection() {
   const [tick, setTick] = useState(0)
   const link = useRoom((s) => s.link)
   const now = useNow(60_000)
-  const clock = useRoom((s) => s.settings?.units.clock ?? '24h')
+  const clock = useRoom((s) => s.settings?.units.clock ?? '12h')
   useEffect(() => {
     let alive = true
     if (link !== 'online') return

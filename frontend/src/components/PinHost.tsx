@@ -56,7 +56,13 @@ function PinDialog() {
     }
     setBusy(true)
     try {
-      const ok = await getApi().verifyPin(digits)
+      const api = getApi()
+      if (req.mode === 'signin' && api.signIn) {
+        await api.signIn(digits)
+        finish(digits)
+        return
+      }
+      const ok = await api.verifyPin(digits)
       if (ok) finish(digits)
       else {
         setDigits('')

@@ -82,8 +82,8 @@ export function ClimateScreen() {
   const last = useRoom((s) => s.lastClimate)
   const sensor = useRoom((s) => s.sensors[0])
   const settings = useRoom((s) => s.settings)
-  const unit = settings?.units.temperature ?? 'C'
-  const clock = settings?.units.clock ?? '24h'
+  const unit = settings?.units.temperature ?? 'F'
+  const clock = settings?.units.clock ?? '12h'
   const now = useNow(60_000)
   // Reload the history every 5 minutes (and when the range changes).
   const tick = Math.floor(useNow(5 * 60_000).getTime() / (5 * 60_000))

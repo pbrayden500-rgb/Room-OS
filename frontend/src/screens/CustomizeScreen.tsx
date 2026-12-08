@@ -300,7 +300,7 @@ export function CustomizeScreen() {
             <Row label="Temperature">
               <Choice<'C' | 'F'>
                 label="Temperature unit"
-                value={settings?.units.temperature ?? 'C'}
+                value={settings?.units.temperature ?? 'F'}
                 options={[
                   { value: 'C', label: '°C' },
                   { value: 'F', label: '°F' },
@@ -314,7 +314,7 @@ export function CustomizeScreen() {
             <Row label="Clock">
               <Choice<'24h' | '12h'>
                 label="Clock format"
-                value={settings?.units.clock ?? '24h'}
+                value={settings?.units.clock ?? '12h'}
                 options={[
                   { value: '24h', label: '24-hour' },
                   { value: '12h', label: '12-hour' },

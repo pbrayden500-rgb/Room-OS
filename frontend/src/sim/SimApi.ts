@@ -109,12 +109,16 @@ function withoutRemovedFeatures(d: SimData) {
   if (Array.isArray(d.log)) d.log = d.log.filter((e) => (e.category as string) !== 'assistant')
 }
 
+type LightMemory = Pick<DeviceState, 'brightness' | 'mode' | 'color' | 'colorTemp' | 'effect'>
+
 interface SimData {
   v: 1
   devices: Device[]
   sensors: Sensor[]
   hubs: Hub[]
   states: Record<string, DeviceState>
+  /** Each light's last settings while on (All Lights On restores them; owner decision Q-30). */
+  memory?: Record<string, LightMemory>
   truth: Record<string, LightValues>
   faults: Record<string, SimFault>
   groups: Group[]
@@ -357,7 +361,30 @@ export class SimApi implements RoomApi {
   }
 
   private emitState(id: string) {
-    this.emit({ type: 'state', state: this.data.states[id]! })
+    const st = this.data.states[id]!
+    if (st.power === true && st.confidence !== 'unknown') {
+      const { brightness, mode, color, colorTemp, effect } = st
+      this.data.memory = {
+        ...this.data.memory,
+        [id]: { brightness, mode, color, colorTemp, effect },
+      }
+    }
+    this.emit({ type: 'state', state: st })
+  }
+
+  /** `power: on` plus the light's last settings, limited to what it supports (Q-30). */
+  restorePatch(d: Device): StatePatch {
+    const patch: StatePatch = { power: true }
+    const mem = this.data.memory?.[d.id]
+    if (!mem) return patch
+    const caps = d.capabilities
+    if (caps.brightness && mem.brightness !== null) patch.brightness = mem.brightness
+    if (mem.mode === 'effect' && caps.effects?.list.some((e) => e.id === mem.effect))
+      patch.effect = mem.effect
+    else if (mem.mode === 'color' && caps.color && mem.color) patch.color = mem.color
+    else if (mem.mode === 'white' && caps.colorTemp && mem.colorTemp !== null)
+      patch.colorTemp = mem.colorTemp
+    return patch
   }
 
   systemStatus(): SystemStatus {
@@ -660,7 +687,10 @@ export class SimApi implements RoomApi {
         skipped++
         continue
       }
-      acks.push(await this.sendCommand({ deviceId: d.id, patch: { power }, source }))
+      // Turning on restores each light's previous brightness and colour or white where it
+      // supports them (Q-30); a light that is already on only gets `power: on`.
+      const patch = power && st.power !== true ? this.restorePatch(d) : { power }
+      acks.push(await this.sendCommand({ deviceId: d.id, patch, source }))
     }
     this.log(
       'info',
@@ -914,22 +944,26 @@ export class SimApi implements RoomApi {
       }
     }
     const problems: string[] = []
+    let failedActions = 0
     for (const a of r.actions) {
       try {
         if (a.type === 'scene') {
           const act = await this.activateScene(a.sceneId, 'routine')
           const n = act.results.filter((x) => x.outcome !== 'sent').length
           if (n) problems.push(`${n} light(s) in the scene were not sent`)
+          if (n && n === act.results.length) failedActions++
         } else if (a.type === 'device')
           await this.sendCommand({ deviceId: a.deviceId, patch: a.patch, source: 'routine' })
         else await this.setAllLights(a.type === 'allOn', 'routine')
       } catch (e) {
         problems.push(e instanceof Error ? e.message : 'Action failed')
+        failedActions++
       }
     }
+    // 'failed' only when no action did anything; a partly sent scene still ran (with a note).
     const run: RoutineRun = {
       ...base,
-      status: problems.length === r.actions.length && problems.length > 0 ? 'failed' : 'ran',
+      status: r.actions.length > 0 && failedActions === r.actions.length ? 'failed' : 'ran',
       reason: [reason, problems.join('; ') || null].filter(Boolean).join(' ') || null,
     }
     this.recordRun(run)
@@ -1103,7 +1137,7 @@ export class SimApi implements RoomApi {
     const now = Date.now()
     if (now < this.pinLockedUntil)
       throw err(
-        'forbidden',
+        'rate_limited',
         `Too many attempts. Try again in ${Math.ceil((this.pinLockedUntil - now) / 1000)} s.`,
       )
     if (!this.data.pin) return true

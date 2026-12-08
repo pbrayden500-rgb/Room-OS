@@ -64,10 +64,10 @@ const routine = (id: string) => useRoom.getState().routines.find((r) => r.id ===
 describe('routine list', () => {
   it('lists every routine with its trigger and status', () => {
     renderAt('/routines')
-    expect(within(row('routine-wake')).getByText('Weekdays · 07:00')).toBeInTheDocument()
+    expect(within(row('routine-wake')).getByText('Weekdays · 7:00 AM')).toBeInTheDocument()
     expect(within(row('routine-lights-out')).getByText('All lights off')).toBeInTheDocument()
     expect(within(row('routine-sunset')).getByText('Off')).toBeInTheDocument()
-    expect(screen.getByText(/Lights out · Today 23:30/)).toBeInTheDocument()
+    expect(screen.getByText(/Lights out · Today 11:30 PM/)).toBeInTheDocument()
   })
 
   it('turns a routine on and off with its switch', async () => {

@@ -37,8 +37,8 @@ export function RoutinesScreen() {
   const navigate = useNavigate()
   const now = useNow(60_000, system?.clock.offsetMs ?? 0)
   const nowMs = now.getTime()
-  const clock = settings?.units.clock ?? '24h'
-  const unit = settings?.units.temperature ?? 'C'
+  const clock = settings?.units.clock ?? '12h'
+  const unit = settings?.units.temperature ?? 'F'
   const [tab, setTab] = useState<Tab>('routines')
   const trusted = system?.clock.trusted ?? true
   const next = trusted && settings ? nextRoutine(routines, nowMs, settings.sun) : null

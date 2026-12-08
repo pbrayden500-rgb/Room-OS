@@ -7,9 +7,14 @@ export function cToF(c: number): number {
   return (c * 9) / 5 + 32
 }
 
+/** °F to °C, rounded to one decimal. */
+export function fToC(f: number): number {
+  return Math.round((((f - 32) * 5) / 9) * 10) / 10
+}
+
 export function formatTemp(
   c: number | null | undefined,
-  unit: TempUnit = 'C',
+  unit: TempUnit = 'F',
   withUnit = true,
 ): string {
   if (c === null || c === undefined || !Number.isFinite(c)) return '—'
@@ -17,7 +22,7 @@ export function formatTemp(
   return `${v.toFixed(1)}${withUnit ? ` °${unit}` : '°'}`
 }
 
-export function formatClock(d: Date, clock: ClockFormat = '24h'): string {
+export function formatClock(d: Date, clock: ClockFormat = '12h'): string {
   if (clock === '24h') {
     const p = (n: number) => String(n).padStart(2, '0')
     return `${p(d.getHours())}:${p(d.getMinutes())}`
@@ -29,7 +34,7 @@ export function formatClock(d: Date, clock: ClockFormat = '24h'): string {
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 /** "Today 07:00", "Tomorrow 07:00" or "Mon 07:00". */
-export function formatWhen(ms: number, now: number, clock: ClockFormat = '24h'): string {
+export function formatWhen(ms: number, now: number, clock: ClockFormat = '12h'): string {
   const d = new Date(ms)
   const n = new Date(now)
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()

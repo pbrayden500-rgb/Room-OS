@@ -65,8 +65,8 @@ export function SetupScreen() {
   const [draft, setDraft] = useState<Draft>(() => ({
     homeName: settings?.homeName ?? 'Bedroom',
     pin: null,
-    temperatureUnit: settings?.units.temperature ?? 'C',
-    clock: settings?.units.clock ?? '24h',
+    temperatureUnit: settings?.units.temperature ?? 'F',
+    clock: settings?.units.clock ?? '12h',
     sleepAfterWallSec: settings?.display.sleepAfterWallSec ?? 120,
     ambientClock: settings?.display.ambientClock ?? true,
   }))

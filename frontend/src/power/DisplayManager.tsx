@@ -153,8 +153,8 @@ function WakeShield() {
 
 function AmbientClock() {
   const now = useRoomNow(60_000)
-  const clock = useRoom((s) => s.settings?.units.clock ?? '24h')
-  const unit = useRoom((s) => s.settings?.units.temperature ?? 'C')
+  const clock = useRoom((s) => s.settings?.units.clock ?? '12h')
+  const unit = useRoom((s) => s.settings?.units.temperature ?? 'F')
   const climate = useRoom((s) => s.climate)
   const lightsOn = useRoom((s) => Object.values(s.states).filter((x) => x.power === true).length)
   const trusted = useRoom((s) => s.system?.clock.trusted ?? true)

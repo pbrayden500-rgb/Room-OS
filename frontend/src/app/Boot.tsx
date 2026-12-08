@@ -1,6 +1,10 @@
 import { useEffect, type ReactNode } from 'react'
 import { getApi } from '../state/api'
 import { useRoom } from '../state/room'
+import { SignIn } from './SignIn'
+
+/** While the service cannot be reached at start, try again this often by itself. */
+const START_RETRY_MS = 5000
 
 /**
  * Connects the room store to the RoomApi once, and shows loading and error states.
@@ -9,6 +13,14 @@ import { useRoom } from '../state/room'
 export function Boot({ children }: { children: ReactNode }) {
   const status = useRoom((s) => s.status)
   const error = useRoom((s) => s.error)
+  const errorCode = useRoom((s) => s.errorCode)
+
+  // The kiosk browser may start before the service: keep trying instead of waiting for a tap.
+  useEffect(() => {
+    if (status !== 'error' || errorCode !== 'offline') return
+    const t = setInterval(() => void useRoom.getState().resync(getApi()), START_RETRY_MS)
+    return () => clearInterval(t)
+  }, [status, errorCode])
 
   useEffect(() => {
     let unsubscribe: (() => void) | null = null
@@ -32,6 +44,7 @@ export function Boot({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  if (status === 'signin') return <SignIn />
   if (status === 'error')
     return (
       <div className="boot" role="alert">

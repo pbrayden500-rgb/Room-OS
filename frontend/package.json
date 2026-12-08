@@ -1,8 +1,8 @@
 {
   "name": "room-os-frontend",
   "private": true,
-  "version": "0.4.0",
-  "description": "ROOM OS interactive prototype (Phase 4). Simulation only.",
+  "version": "0.5.0",
+  "description": "ROOM OS frontend (Phase 5): simulator for development and the preview, HTTP client for the backend.",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
@@ -26,7 +26,11 @@
     "screenshots": "playwright test --config playwright.screens.config.ts --trace off",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "room:placeholder": "node tools/placeholder-room/generate.ts",
-    "perf": "node tools/measure-performance.mjs"
+    "perf": "node tools/measure-performance.mjs",
+    "api:types": "npm --prefix tools/openapi-types ci --silent && node tools/openapi-types/generate.mjs",
+    "api:types:check": "npm --prefix tools/openapi-types ci --silent && node tools/openapi-types/generate.mjs --check",
+    "dev:backend": "vite --mode backend",
+    "build:pi": "tsc -b && vite build --mode pi"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.1",

@@ -85,6 +85,14 @@ function useSave() {
   }
 }
 
+const CLOCK_WORDS = {
+  ntp: 'network time',
+  rtc: 'battery clock',
+  manual: 'by hand',
+  host: 'development computer clock',
+  none: 'no source',
+} as const
+
 function DisplaySection({ settings }: { settings: Settings }) {
   const save = useSave()
   const d = settings.display
@@ -230,7 +238,7 @@ function SetTime() {
   const now = useNow(60_000)
   const [open, setOpen] = useState(false)
   const [time, setTime] = useState('')
-  const clockFmt = useRoom((s) => s.settings?.units.clock ?? '24h')
+  const clockFmt = useRoom((s) => s.settings?.units.clock ?? '12h')
   if (!open)
     return (
       <button
@@ -287,6 +295,7 @@ function RoomSection({ settings }: { settings: Settings }) {
     else setName(settings.homeName)
   }
   const clock = system?.clock
+  const simulatedApi = getApi().info.kind === 'simulated'
   return (
     <Section title="Room and time">
       <label className="field">
@@ -307,7 +316,7 @@ function RoomSection({ settings }: { settings: Settings }) {
         label="Clock"
         hint={
           clock?.trusted
-            ? `Set (${clock.source === 'manual' ? 'by hand' : clock.source === 'rtc' ? 'battery clock' : 'network time'}, simulated)`
+            ? `Set (${CLOCK_WORDS[clock.source]}${simulatedApi ? ', simulated' : ''})`
             : 'Not set: time-based routines are paused'
         }
       >
@@ -316,7 +325,7 @@ function RoomSection({ settings }: { settings: Settings }) {
       <SetTime />
       <p className="t-xs t-muted">
         Sunrise {settings.sun.sunrise} and sunset {settings.sun.sunset} are simulated times. Times
-        from the room's location come later (Phase 5). Temperature unit and clock format are in{' '}
+        from the room's location come in a later phase. Temperature unit and clock format are in{' '}
         <Link to="/customize">Customize</Link>.
       </p>
     </Section>
@@ -615,7 +624,9 @@ function Locked() {
       >
         Unlock
       </button>
-      {simulation ? <p className="t-xs t-muted">Demo setup PIN: 1234 (simulation).</p> : null}
+      {simulation && getApi().info.kind === 'simulated' ? (
+        <p className="t-xs t-muted">Demo setup PIN: 1234 (simulation).</p>
+      ) : null}
     </div>
   )
 }

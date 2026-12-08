@@ -12,7 +12,7 @@ import { useRoom } from '../state/room'
 export function LinkBanner() {
   const link = useRoom((s) => s.link)
   const lostAt = useRoom((s) => s.linkLostAt)
-  const clock = useRoom((s) => s.settings?.units.clock ?? '24h')
+  const clock = useRoom((s) => s.settings?.units.clock ?? '12h')
   const [retrying, setRetrying] = useState(false)
   const wasDownRef = useRef(false)
 

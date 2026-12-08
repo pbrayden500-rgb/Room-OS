@@ -36,7 +36,7 @@ export function hhmmText(hhmm: string, clock: ClockFormat): string {
   return formatClock(new Date(2000, 0, 1, h, m), clock)
 }
 
-export function triggerText(t: Trigger, clock: ClockFormat = '24h', unit: TempUnit = 'C'): string {
+export function triggerText(t: Trigger, clock: ClockFormat = '12h', unit: TempUnit = 'F'): string {
   switch (t.type) {
     case 'time':
       return `${daysText(t.days)} · ${hhmmText(t.time, clock)}`
@@ -58,7 +58,7 @@ export function triggerText(t: Trigger, clock: ClockFormat = '24h', unit: TempUn
   }
 }
 
-export function conditionText(c: Condition, clock: ClockFormat = '24h', unit: TempUnit = 'C') {
+export function conditionText(c: Condition, clock: ClockFormat = '12h', unit: TempUnit = 'F') {
   switch (c.type) {
     case 'timeWindow':
       return `Between ${hhmmText(c.from, clock)} and ${hhmmText(c.to, clock)}`
@@ -104,7 +104,7 @@ export function routineStatus(
   r: Routine,
   system: SystemStatus | null,
   nowMs: number,
-  clock: ClockFormat = '24h',
+  clock: ClockFormat = '12h',
   sensorOnline = true,
 ): RoutineStatus {
   if (!r.enabled) return { key: 'off', label: 'Off', tone: 'neutral' }

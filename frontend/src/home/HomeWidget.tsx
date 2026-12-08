@@ -64,7 +64,7 @@ function NextRoutineWidget({ className }: { className: string }) {
   const system = useRoom((s) => s.system)
   const settings = useRoom((s) => s.settings)
   const now = useNow(60_000, system?.clock.offsetMs ?? 0)
-  const clock = settings?.units.clock ?? '24h'
+  const clock = settings?.units.clock ?? '12h'
   if (system && !system.clock.trusted)
     return (
       <WidgetCard
@@ -94,7 +94,7 @@ function NextRoutineWidget({ className }: { className: string }) {
 
 function ClimateWidget({ className }: { className: string }) {
   const climate = useRoom((s) => s.climate)
-  const unit = useRoom((s) => s.settings?.units.temperature ?? 'C')
+  const unit = useRoom((s) => s.settings?.units.temperature ?? 'F')
   return (
     <WidgetCard
       className={className}

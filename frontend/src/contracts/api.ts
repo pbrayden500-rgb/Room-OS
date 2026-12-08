@@ -1,8 +1,9 @@
 /**
  * RoomApi — the only way the UI talks to ROOM OS.
  *
- * Phase 4: `SimApi` (in-browser simulator). Phase 5: `HttpApi` (REST + WebSocket to the
- * FastAPI backend) implements the same interface, so screens do not change.
+ * `SimApi` (in-browser simulator: development, tests and the private preview) and `HttpApi`
+ * (REST + WebSocket to the FastAPI backend, src/api/HttpApi.ts) implement the same
+ * interface, so screens do not change.
  * REST/WebSocket mapping: docs/API_CONTRACT.md.
  */
 import { z } from 'zod'
@@ -145,6 +146,14 @@ export interface RoomApi {
   exportConfig(): Promise<string>
   importConfig(json: string, pin: string): Promise<void>
   resetAll(pin: string): Promise<void>
+
+  // Access to the real service (HTTP only; the simulator has no sessions)
+  /** Makes this browser a trusted ROOM OS screen with the owner PIN (a session cookie). */
+  signIn?(pin: string): Promise<void>
+  /** Ends the owner unlock on the service when the screen locks. */
+  lockOwner?(): Promise<void>
+  /** Called when this browser is signed out (or was never signed in). */
+  onAuthRequired?(listener: (message: string) => void): () => void
 }
 
 export { CONTRACT_VERSION }

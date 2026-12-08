@@ -5,7 +5,13 @@
  * the renderer never touches device logic.
  */
 import { create } from 'zustand'
-import type { ApiEvent, LinkState, RoomApi, Snapshot } from '../contracts/api'
+import {
+  ApiError,
+  type ApiEvent,
+  type LinkState,
+  type RoomApi,
+  type Snapshot,
+} from '../contracts/api'
 import type { RoomManifest } from '../contracts/room'
 import type {
   ClimateReading,
@@ -20,7 +26,8 @@ import type {
   SystemStatus,
 } from '../contracts/schemas'
 
-export type ConnStatus = 'idle' | 'connecting' | 'ready' | 'error'
+/** `signin`: this browser is not signed in to the ROOM OS service (HTTP only). */
+export type ConnStatus = 'idle' | 'connecting' | 'ready' | 'error' | 'signin'
 
 export type ActivityEvent = Extract<
   ApiEvent,
@@ -36,6 +43,8 @@ export interface ActivityItem {
 export interface RoomData {
   status: ConnStatus
   error: string | null
+  /** The error code behind `status: 'error'` (`offline` retries by itself). */
+  errorCode: string | null
   /** Link to the ROOM OS service. While it is down, everything shown is the last known state. */
   link: LinkState
   /** When the link last went down (ISO), for "last updated" text. */
@@ -64,6 +73,8 @@ interface RoomStore extends RoomData {
   /** Reloads the snapshot after the link returns. Resolves false if ROOM OS is unreachable. */
   resync: (api: RoomApi) => Promise<boolean>
   applySnapshot: (snapshot: Snapshot) => void
+  /** Shows the start screen for a failed connection (error, or sign-in when signed out). */
+  fail: (error: unknown) => void
   apply: (event: ApiEvent) => void
   reset: () => void
 }
@@ -71,6 +82,7 @@ interface RoomStore extends RoomData {
 const EMPTY: RoomData = {
   status: 'idle',
   error: null,
+  errorCode: null,
   link: 'online',
   linkLostAt: null,
   devices: [],
@@ -110,14 +122,19 @@ export const useRoom = create<RoomStore>((set, get) => ({
       // Events were missed while the link was down: reload everything.
       if (link === 'online') void get().resync(api)
     })
+    // Signed out on the service (session revoked or expired): show the sign-in screen.
+    const unauth = api.onAuthRequired?.((message) =>
+      set({ status: 'signin', error: message, errorCode: 'unauthenticated' }),
+    )
     try {
       get().applySnapshot(await api.connect())
     } catch (e) {
-      set({ status: 'error', error: e instanceof Error ? e.message : 'Could not reach ROOM OS.' })
+      get().fail(e)
     }
     return () => {
       unsubscribe()
       unlink()
+      unauth?.()
     }
   },
 
@@ -125,15 +142,28 @@ export const useRoom = create<RoomStore>((set, get) => ({
     try {
       get().applySnapshot(await api.connect())
       return true
-    } catch {
+    } catch (e) {
+      // Only the start screens change; a running UI keeps its last known state.
+      if (get().status !== 'ready' || (e instanceof ApiError && e.code === 'unauthenticated'))
+        get().fail(e)
       return false
     }
+  },
+
+  fail: (e) => {
+    const code = e instanceof ApiError ? e.code : null
+    set({
+      status: code === 'unauthenticated' ? 'signin' : 'error',
+      error: e instanceof Error ? e.message : 'Could not reach ROOM OS.',
+      errorCode: code,
+    })
   },
 
   applySnapshot: (s) =>
     set({
       status: 'ready',
       error: null,
+      errorCode: null,
       devices: s.devices,
       states: Object.fromEntries(s.states.map((st) => [st.deviceId, st])),
       sensors: s.sensors,

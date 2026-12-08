@@ -4,7 +4,10 @@
 export const BUILD_TARGET: 'app' | 'artifact' =
   import.meta.env.MODE === 'artifact' ? 'artifact' : 'app'
 
-export const APP_VERSION = '0.4.0-prototype'
+export const APP_VERSION = '0.5.0'
+
+/** `backend` (dev against the local service) and `pi` builds talk to the real ROOM OS service. */
+export const USES_BACKEND = import.meta.env.MODE === 'backend' || import.meta.env.MODE === 'pi'
 
 /** True when running inside an iframe (e.g. the private preview). Downloads are refused there. */
 export function isEmbedded(): boolean {

@@ -30,7 +30,7 @@ function Battery() {
 
 function Climate() {
   const climate = useRoom((s) => s.climate)
-  const unit = useRoom((s) => s.settings?.units.temperature ?? 'C')
+  const unit = useRoom((s) => s.settings?.units.temperature ?? 'F')
   if (!climate) return null
   return (
     <span className="strip__item strip__hide-compact" title="Room temperature (simulated sensor)">
@@ -45,7 +45,7 @@ function Clock() {
   const now = useNow()
   const trusted = useRoom((s) => s.system?.clock.trusted ?? true)
   const offset = useRoom((s) => s.system?.clock.offsetMs ?? 0)
-  const clock = useRoom((s) => s.settings?.units.clock ?? '24h')
+  const clock = useRoom((s) => s.settings?.units.clock ?? '12h')
   if (!trusted)
     return (
       <span

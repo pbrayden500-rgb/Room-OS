@@ -100,8 +100,8 @@ export function RoutineEditorScreen() {
   const sensors = useRoom((s) => s.sensors)
   const settings = useRoom((s) => s.settings)
   const system = useRoom((s) => s.system)
-  const unit = settings?.units.temperature ?? 'C'
-  const clock = settings?.units.clock ?? '24h'
+  const unit = settings?.units.temperature ?? 'F'
+  const clock = settings?.units.clock ?? '12h'
   const [start] = useState<Routine | null>(() => {
     if (id && id !== 'new') {
       const r = routines.find((x) => x.id === id)

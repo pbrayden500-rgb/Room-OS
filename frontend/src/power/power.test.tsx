@@ -194,7 +194,7 @@ describe('wake-shield and idle sleep', () => {
 
     await advance(121_000)
     expect(useDisplay.getState().phase).toBe('ambient')
-    expect(document.querySelector('.ambient__time')).toHaveTextContent('14:03')
+    expect(document.querySelector('.ambient__time')).toHaveTextContent('2:03 PM')
     expect(document.querySelector('.ambient__meta')).toHaveTextContent(/lights? (on|off)/)
     await advance(60_000)
     expect(useDisplay.getState().phase).toBe('asleep')

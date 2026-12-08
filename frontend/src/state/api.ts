@@ -1,15 +1,18 @@
 /**
- * Chooses the RoomApi implementation. Phase 4 always uses the in-browser simulator;
- * Phase 5 adds an HttpApi (REST + WebSocket) selected here, and nothing else changes.
+ * Chooses the RoomApi implementation by build mode:
+ * - `backend` (npm run dev:backend) and `pi` (npm run build:pi): HttpApi, the real service.
+ * - everything else (dev, tests, the default build and the private preview): the simulator.
  */
+import { HttpApi } from '../api/HttpApi'
 import type { RoomApi } from '../contracts/api'
-import { seedFlag, skipSetupFlag } from '../lib/env'
+import { seedFlag, skipSetupFlag, USES_BACKEND } from '../lib/env'
 import { SimApi, isSimApi } from '../sim/SimApi'
 import { withSimLink } from '../sim/simLink'
 
 let current: RoomApi | null = null
 
 export function createDefaultApi(): RoomApi {
+  if (USES_BACKEND) return new HttpApi()
   const api = new SimApi({ seed: seedFlag() ?? undefined })
   if (skipSetupFlag()) api.sim.completeDemoSetup()
   return withSimLink(api)

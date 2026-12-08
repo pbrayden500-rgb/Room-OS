@@ -1,15 +1,16 @@
 /**
- * ROOM OS shared data schemas — preliminary API contract (Phase 4).
+ * ROOM OS shared data schemas — the API contract (version 0.3.0, Phase 5).
  *
- * These Zod schemas define every object that crosses the RoomApi boundary. The
- * Phase 4 simulator validates against them; the Phase 5 FastAPI backend mirrors them
- * as Pydantic models, and from then on the backend's OpenAPI schema becomes the
- * source of truth (CLAUDE.md §7). JSON Schema exports live in docs/api/.
+ * These Zod schemas define every object that crosses the RoomApi boundary. The simulator
+ * and the HTTP client validate against them. The FastAPI backend mirrors them as Pydantic
+ * models, and its OpenAPI document (docs/api/openapi.json) is the source of truth
+ * (CLAUDE.md §7): `src/api/openapi.d.ts` is generated from it, and a type-level test keeps
+ * the two in step. JSON Schema exports of these Zod schemas live in docs/api/.
  * Rules: every object is strict (unknown keys rejected) and every number is bounded.
  */
 import { z } from 'zod'
 
-export const CONTRACT_VERSION = '0.2.0'
+export const CONTRACT_VERSION = '0.3.0'
 
 // ---- Primitives -------------------------------------------------------------
 export const DeviceId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)
@@ -58,6 +59,10 @@ export const ErrorCode = z.enum([
   'not_found',
   'forbidden',
   'conflict',
+  /** Not signed in (HTTP 401): this browser needs the owner PIN once. */
+  'unauthenticated',
+  /** Too many requests or PIN attempts (HTTP 429); try again shortly. */
+  'rate_limited',
 ])
 
 export const ApiErrorBody = z.strictObject({
@@ -366,8 +371,9 @@ export const SystemStatus = z.strictObject({
   contractVersion: z.string().max(20),
   clock: z.strictObject({
     trusted: z.boolean(),
-    source: z.enum(['ntp', 'rtc', 'manual', 'none']),
-    /** Simulated clock offset from the browser clock (simulation only). */
+    /** `host`: the development computer's clock (trusted for development only). */
+    source: z.enum(['ntp', 'rtc', 'manual', 'host', 'none']),
+    /** Manual-time offset from the service's own clock, in ms (0 unless set by hand). */
     offsetMs: z.int(),
   }),
   power: z.strictObject({

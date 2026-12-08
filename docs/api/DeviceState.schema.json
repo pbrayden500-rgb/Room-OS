@@ -185,7 +185,9 @@
                 "state_unknown",
                 "not_found",
                 "forbidden",
-                "conflict"
+                "conflict",
+                "unauthenticated",
+                "rate_limited"
               ]
             },
             "message": {
@@ -228,5 +230,5 @@
   ],
   "additionalProperties": false,
   "title": "DeviceState",
-  "$comment": "ROOM OS contract 0.2.0. Generated from frontend/src/contracts; do not edit."
+  "$comment": "ROOM OS contract 0.3.0. Generated from frontend/src/contracts; do not edit."
 }

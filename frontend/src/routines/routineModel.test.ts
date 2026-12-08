@@ -22,10 +22,14 @@ describe('routine model', () => {
     expect(daysText([6, 0])).toBe('Weekends')
     expect(daysText([0, 1, 2, 3, 4, 5, 6])).toBe('Every day')
     expect(daysText([0, 1, 3])).toBe('Mon, Wed, Sun')
-    expect(triggerText(DEFAULT_ROUTINES[0]!.trigger)).toBe('Weekdays · 07:00')
+    expect(triggerText(DEFAULT_ROUTINES[0]!.trigger)).toBe('Weekdays · 7:00 AM')
+    expect(triggerText(DEFAULT_ROUTINES[0]!.trigger, '24h')).toBe('Weekdays · 07:00')
     expect(triggerText(DEFAULT_ROUTINES[2]!.trigger)).toBe('Every day · Sunset − 15 min')
+    expect(
+      triggerText({ type: 'sensor', metric: 'temperature', op: 'below', value: 18 }, '24h', 'C'),
+    ).toBe('When the temperature falls below 18.0 °C')
     expect(triggerText({ type: 'sensor', metric: 'temperature', op: 'below', value: 18 })).toBe(
-      'When the temperature falls below 18.0 °C',
+      'When the temperature falls below 64.4 °F',
     )
     expect(triggerText({ type: 'manual' })).toBe('Only when started by hand')
     expect(conditionText({ type: 'anyLightOn', value: false })).toBe('All lights are off')
@@ -75,7 +79,7 @@ describe('routine model', () => {
     const until = new Date(now + 3600_000).toISOString()
     expect(
       routineStatus({ ...r, options: { ...r.options, pausedUntil: until } }, sys(true), now).label,
-    ).toBe('Paused until 22:00')
+    ).toBe('Paused until 10:00 PM')
   })
 
   it('validates', () => {

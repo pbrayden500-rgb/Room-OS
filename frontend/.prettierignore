@@ -1,8 +1,10 @@
 dist
 dist-artifact
+dist-pi
 node_modules
 playwright-report
 test-results
 package-lock.json
 public/room
 src/styles/tokens.css
+src/api/openapi.d.ts

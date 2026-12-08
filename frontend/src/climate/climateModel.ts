@@ -3,11 +3,14 @@
  * axis ticks, time ticks and the table view's sampling.
  */
 import type { ClimateReading } from '../contracts/schemas'
-import { cToF, formatClock, type ClockFormat, type TempUnit } from '../lib/format'
+import { cToF, fToC, formatClock, type ClockFormat, type TempUnit } from '../lib/format'
 
-/** [PROPOSED] default comfort ranges (OPEN_QUESTIONS Q-31); the owner can change them later. */
+/**
+ * Default comfort ranges, decided by the owner (Q-31, 2026-12-08): 66–75 °F and 40–60 %
+ * humidity. Temperature limits are kept in °F, the unit they were chosen in.
+ */
 export const COMFORT = {
-  temperatureC: [19, 24] as const,
+  temperatureF: [66, 75] as const,
   humidity: [40, 60] as const,
 }
 
@@ -34,15 +37,16 @@ export function seriesOf(readings: ClimateReading[], metric: Metric, unit: TempU
 
 export function comfortIn(metric: Metric, unit: TempUnit): readonly [number, number] {
   if (metric === 'humidity') return COMFORT.humidity
-  const [lo, hi] = COMFORT.temperatureC
-  return unit === 'F' ? [cToF(lo), cToF(hi)] : [lo, hi]
+  const [lo, hi] = COMFORT.temperatureF
+  return unit === 'F' ? [lo, hi] : [fToC(lo), fToC(hi)]
 }
 
 export type ComfortState = 'low' | 'ok' | 'high'
 
 export function comfortOf(metric: Metric, valueC: number): ComfortState {
-  const [lo, hi] = metric === 'humidity' ? COMFORT.humidity : COMFORT.temperatureC
-  return valueC < lo ? 'low' : valueC > hi ? 'high' : 'ok'
+  const [lo, hi] = metric === 'humidity' ? COMFORT.humidity : COMFORT.temperatureF
+  const v = metric === 'humidity' ? valueC : cToF(valueC)
+  return v < lo ? 'low' : v > hi ? 'high' : 'ok'
 }
 
 export function comfortText(metric: Metric, state: ComfortState): string {
