@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Document version | 1.1 (Phase 3B: budgets for the image-based room view; 3D optional) |
-| Status | **Targets only.** Nothing has been measured. No benchmark results exist yet |
-| Last updated | 2026-12-07 |
+| Document version | 1.2 (Phase 5: backend development-machine measurements, §11b) |
+| Status | **Targets only on the Pi.** Development-machine measurements exist (§11a frontend, §11b backend); nothing has been measured on a Raspberry Pi yet |
+| Last updated | 2026-12-08 |
 
 Every number below is a **target or initial budget**. They are verified (or revised with justification) on the physical Raspberry Pi 5 in Phase 6. "Measured" columns stay empty until then.
 
@@ -144,6 +144,26 @@ Build sizes (`npm run build`, gzip level 9 as measured by the script): first-loa
 After the scope refinement (2026-12-08, assistant and music sync removed) Vite reports a first-load script of 605.5 KB (184.8 KB gzip, was 191.5 KB) and CSS of 74.0 KB (13.8 KB gzip). The runtime measurements in the table above were not repeated; they were taken with both features present.
 
 What these show: the prototype does no work while idle (timers only read the clock; nothing redraws), and the first bundle is within budget. What they do not show: real Pi CPU and GPU load, Chromium's memory on the Pi, the touchscreen's input latency, and the room view's cost at the panel's real 1280 × 720 pixels with hardware compositing. Those are Phase 6 tests.
+
+## 11b. Phase 5 backend measurements (development container, not Raspberry Pi results)
+
+Measured on 2026-12-08 with `backend/tools/measure.py` (raw results: `docs/performance/phase-5-backend-dev-machine.json` and `phase-5-backend-soak-15min.json`) on the same kind of 4-core x86-64 cloud container as §11a, Python 3.11, app 0.5.0, simulated inventory (7 lights, 1 sensor). The Pi 5's CPU is slower per core and its storage is a microSD card, so **none of these numbers fills a "Measured" column**; they show the design is light, not what the Pi will do.
+
+| What | Result | Related target (Pi) |
+|---|---|---|
+| Start to healthy (`/api/v1/health`) | 0.55 s | Backend restart to healthy ≤ 5 s (§5) |
+| Idle, one screen connected and pinging, 60 s | 0.2 % of one core | Backend idle ≤ 2 % CPU (§3) |
+| Memory (RSS) idle / after load / peak | 66 MB / 72 MB / 84 MB | ≤ 150 MB RSS (§2) |
+| Soak: 15 min, 1,103 commands, scenes and snapshots | 0.7 % of one core; RSS 66.5 → 66.8 MB, flat from minute 2 | No leaks (§2); the roadmap's 24 h soak is for the Pi |
+| Full snapshot (`GET /snapshot`, 33.7 KB) | p50 3.4 ms, p95 4.4 ms | — |
+| WebSocket ping round trip | p50 0.12 ms, p95 0.15 ms | — |
+| Command accepted (POST → 202), one at a time | p50 3.5 ms, p95 4.3 ms | UI command accepted ≤ 50 ms p95 (§4) |
+| Command result, **including the simulated radio delay** (IR ~180 ms, RF ~140 ms, BLE ~320 ms + read-back ~260 ms) | p50 185 ms, p95 750 ms | Says nothing about real hardware |
+| 60 commands at once | 41 accepted (p95 54 ms), 19 refused with 429 by the rate limit, nothing else | Rate limit works under a burst |
+| Fan-out: 20 screens, 85 events | Every screen got every event in the same order; first-to-last screen p95 0.95 ms, max 2.5 ms | Multi-client sync (roadmap Phase 5) |
+| Graceful stop (SIGTERM) | 0.16 s, core stopped and database closed | — |
+
+What these show: the service does almost nothing while idle (it sleeps until the next routine, reading or ping), its memory does not grow under a sustained mix of commands, it stays well inside its budgets with large margin, and every screen sees the same ordered events. What they do not show: the Pi's CPU and microSD timings, real radio latency, Bluetooth behaviour, or a 24-hour run. Those are Phase 6 and 7 tests.
 
 ## 12. Measurement methods (Phase 6)
 

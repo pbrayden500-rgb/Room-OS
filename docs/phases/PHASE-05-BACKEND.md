@@ -68,7 +68,23 @@ Directive §9 coverage:
 | Offline operation | `test_offline.py` |
 | Frontend regression | Full simulator e2e and unit suites above |
 
-<!--PERF-->
+## 5. Performance (development container, not a Pi)
+
+From `backend/tools/measure.py`; details and raw files in `PERFORMANCE_BUDGET.md` §11b. These are not Raspberry Pi results.
+
+| What | Result | Related target (Pi) |
+|---|---|---|
+| Start to healthy (`/api/v1/health`) | 0.55 s | Backend restart to healthy ≤ 5 s (§5) |
+| Idle, one screen connected and pinging, 60 s | 0.2 % of one core | Backend idle ≤ 2 % CPU (§3) |
+| Memory (RSS) idle / after load / peak | 66 MB / 72 MB / 84 MB | ≤ 150 MB RSS (§2) |
+| Soak: 15 min, 1,103 commands, scenes and snapshots | 0.7 % of one core; RSS 66.5 → 66.8 MB, flat from minute 2 | No leaks (§2); the roadmap's 24 h soak is for the Pi |
+| Full snapshot (`GET /snapshot`, 33.7 KB) | p50 3.4 ms, p95 4.4 ms | — |
+| WebSocket ping round trip | p50 0.12 ms, p95 0.15 ms | — |
+| Command accepted (POST → 202), one at a time | p50 3.5 ms, p95 4.3 ms | UI command accepted ≤ 50 ms p95 (§4) |
+| Command result, **including the simulated radio delay** (IR ~180 ms, RF ~140 ms, BLE ~320 ms + read-back ~260 ms) | p50 185 ms, p95 750 ms | Says nothing about real hardware |
+| 60 commands at once | 41 accepted (p95 54 ms), 19 refused with 429 by the rate limit, nothing else | Rate limit works under a burst |
+| Fan-out: 20 screens, 85 events | Every screen got every event in the same order; first-to-last screen p95 0.95 ms, max 2.5 ms | Multi-client sync (roadmap Phase 5) |
+| Graceful stop (SIGTERM) | 0.16 s, core stopped and database closed | — |
 
 ## 6. Known limitations
 
