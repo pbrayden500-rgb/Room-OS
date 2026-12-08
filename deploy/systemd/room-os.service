@@ -1,0 +1,65 @@
+# ROOM OS backend service: DRAFT for Phase 6. Not installed anywhere; not yet tested on a Pi.
+#
+# Assumes the layout proposed in docs/RASPBERRY_PI_DEPLOYMENT_PLAN.md §2.2:
+#   /opt/room-os/current          symlink to the active release (code, venv, built frontend)
+#   /var/lib/room-os              database and backups (owned by the roomos user)
+#   /etc/room-os/room-os.env      settings (see ../room-os.env.example); no secrets are required
+#
+# Differences from the plan's sketch, decided in Phase 5:
+#   - Type=exec, not Type=notify: the service does not send sd_notify readiness or watchdog
+#     pings yet. Adding them (and WatchdogSec) is Phase 6 work.
+#   - uvicorn stops gracefully on SIGTERM (10 s budget) and then re-raises the signal, so a clean
+#     stop exits by SIGTERM, which systemd treats as success.
+
+[Unit]
+Description=ROOM OS core service
+After=network.target time-sync.target
+Wants=time-sync.target
+# Bluetooth is needed only once real Govee BLE control exists (Phase 7): add
+# After=bluetooth.target and SupplementaryGroups=bluetooth then.
+
+[Service]
+Type=exec
+User=roomos
+Group=roomos
+EnvironmentFile=/etc/room-os/room-os.env
+WorkingDirectory=/opt/room-os/current/backend
+ExecStart=/opt/room-os/current/venv/bin/python -m roomos serve
+Restart=always
+RestartSec=2
+TimeoutStopSec=20
+# The in-app "Restart ROOM OS" restarts the service inside the process; systemd only restarts
+# it after a crash or exit.
+
+# Hardening (each line to be confirmed on the Pi in Phase 6)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/room-os
+StateDirectory=room-os
+StateDirectoryMode=0750
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Loopback only in Phase 5 (ROOMOS_HOST=127.0.0.1). Phone access on the home network is a
+# Phase 6 decision (docs/OPEN_QUESTIONS.md); the firewall plan applies then. The BroadLink hub
+# (Phase 7) is reached over the LAN, so these two lines must change before real IR control.
+IPAddressDeny=any
+IPAddressAllow=localhost
+# Memory guard: the budget is 150 MB RSS (docs/PERFORMANCE_BUDGET.md §2).
+MemoryHigh=200M
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

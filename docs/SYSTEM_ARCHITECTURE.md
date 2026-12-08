@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Document version | 1.2 (Phase 4 scope refinement: assistant and music sync removed) |
-| Status | **Stack APPROVED** by the owner in the Phase 3B directive (§2): Python/FastAPI, React/TypeScript/Vite, SQLite, WebSockets, direct modular adapters, Chromium kiosk, ARM64 Raspberry Pi OS, Home Assistant optional, Tailscale later. Room visualization changed to the **image-based hybrid** approach (AD-10). Details not covered by that approval remain PROPOSED. Nothing here is implemented |
+| Document version | 1.3 (Phase 5: backend implemented in simulation; see §15) |
+| Status | **Stack APPROVED** by the owner in the Phase 3B directive (§2): Python/FastAPI, React/TypeScript/Vite, SQLite, WebSockets, direct modular adapters, Chromium kiosk, ARM64 Raspberry Pi OS, Home Assistant optional, Tailscale later. Room visualization changed to the **image-based hybrid** approach (AD-10). Details not covered by that approval remain PROPOSED. **Phase 5 implemented the backend for simulated devices**; §15 records what was built and where it differs from the plan below. Hardware adapters (Phase 7) and Pi deployment (Phase 6) are not implemented |
 | Last updated | 2026-12-08 |
 
 ---
@@ -142,8 +142,8 @@ There is one application process. The backend keeps working whether or not Chrom
 | Web framework | FastAPI + Uvicorn | Async; native WebSocket support; Pydantic validation; automatic OpenAPI schema for typed frontend clients | Litestar, aiohttp |
 | Validation | Pydantic v2 | Strict, bounded input models | — |
 | Database | SQLite in WAL mode | Zero-ops, robust, ideal for a single device | PostgreSQL (overkill) |
-| DB access | `aiosqlite` with a thin repository layer and **numbered SQL migrations** | Minimal dependencies, explicit SQL | SQLAlchemy 2 + Alembic (heavier; reconsider if the schema grows) |
-| Scheduling | Custom asyncio scheduler + `astral` (local sunrise and sunset) | Small, testable, offline | APScheduler |
+| DB access | *As built:* the standard-library `sqlite3` on **one dedicated worker thread**, with versioned migrations (`PRAGMA user_version`); `aiosqlite` was not needed | Minimal dependencies, explicit SQL, no blocking on the event loop | SQLAlchemy 2 + Alembic (heavier; reconsider if the schema grows) |
+| Scheduling | Custom asyncio scheduler + `astral` (local sunrise and sunset). *As built:* the scheduler exists; sun times are still the simulated settings values, because the location (Q-12) is not set and `astral` is not yet added | Small, testable, offline | APScheduler |
 | IR | `python-broadlink` | De facto library for local BroadLink control `[REPORTED]` | Home Assistant bridge |
 | BLE | `bleak` (BlueZ over D-Bus) | Standard async BLE library for Linux | — |
 | ESP32 bridge link | ESPHome native API through `aioesphomeapi`, **or** a custom USB-serial protocol | Decided in Phase 7 after the RF investigation | MQTT (would add a broker) |
@@ -239,6 +239,8 @@ UI / scene / routine / master power
 
 Command status values are `queued`, `sending`, `sent`, `confirmed`, `failed`, `timed_out` and `superseded`.
 
+> **As built (Phase 5):** a command is acknowledged as `pending` and its `pending.stage` moves through `queued`, `sending` and, for read-back lights, `verifying`. It ends with exactly one result: `confirmed`, `assumed`, `failed` (with a code such as `timeout` or `hub_offline`) or `superseded`. Lanes are `ir:<hub>`, `rf:<hub>` and `ble:<device>` (at most two Bluetooth lights at once), each holding at most 64 waiting commands. Details in §15.
+
 Scene application is ordered. Group commands are expanded into per-device commands and kept within each transport's rate limit.
 
 ### 5.5 Adapter interface (sketch)
@@ -272,6 +274,8 @@ A shared **adapter contract test suite** runs against every adapter, using the s
 
 ## 6. API and synchronization
 
+> **Phase 5 update:** implemented. The protocol as built (snapshot first, `{seq, event}` envelopes, pings, close codes) is in [`API_CONTRACT.md`](API_CONTRACT.md) §5.
+>
 > **Phase 4 update:** the preliminary contract (object schemas, method-to-endpoint mapping and the event list) is now in [`API_CONTRACT.md`](API_CONTRACT.md), with JSON Schema files in [`api/`](api/). Its event names replace the placeholder names below.
 
 - **REST** (`/api/v1/...`): devices, commands, scenes, routines, settings, users, system and history. The OpenAPI schema is the contract.
@@ -282,7 +286,7 @@ A shared **adapter contract test suite** runs against every adapter, using the s
 
 ## 7. Persistence
 
-SQLite in WAL mode at `/var/lib/room-os/room-os.db`. Proposed tables:
+SQLite in WAL mode at `/var/lib/room-os/room-os.db`. *As built (Phase 5):* tables `meta`, `devices`, `device_state`, `groups`, `scenes`, `routines`, `settings`, `room_versions`, `routine_runs`, `sched_keys`, `event_log`, `climate`, `auth` and `sessions` (`backend/src/roomos/core/db.py`). There are no IR codes or users yet: one owner, and IR arrives in Phase 7. The original proposal:
 
 | Table | Contents |
 |---|---|
@@ -367,7 +371,7 @@ The AI assistant was removed from ROOM OS permanently by the owner on 2026-12-08
 | BLE connection lost | Reconnect with backoff; commands queued briefly, then failed |
 | Room artwork fails to load | Placeholder art or list view; error logged; controls unaffected |
 | Chromium crash | systemd/labwc restarts it; backend unaffected; evdev wake fallback |
-| Backend crash | systemd restarts it (watchdog); UI shows "reconnecting"; state restored from snapshot |
+| Backend crash | systemd restarts it (`Restart=always`; the watchdog is Phase 6 work); UI shows "reconnecting" and resyncs from a fresh snapshot; one-way lights show **unknown** until used (AD-16) |
 | Power cut | WAL keeps the DB consistent; services start at boot; missed-routine policy applies |
 | Time not synced | Warning shown; time and sun routines always held; sensor/manual triggers run |
 
@@ -378,7 +382,7 @@ The AI assistant was removed from ROOM OS permanently by the owner on 2026-12-08
 | AD-01 | Single Python service with direct adapters (Option B) | **APPROVED** (Phase 3B directive §2) |
 | AD-02 | Home Assistant not a core dependency; `ha_bridge` slot reserved | **APPROVED** (HA optional) |
 | AD-03 | React + TypeScript + Vite frontend. *Amended in 3B:* React Three Fiber is no longer part of the core; 3D is an optional future feature | **APPROVED** (as amended) |
-| AD-04 | SQLite (WAL) + aiosqlite + numbered SQL migrations | **APPROVED** (SQLite); access layer details PROPOSED |
+| AD-04 | SQLite (WAL) + numbered migrations. *Amended in Phase 5:* standard-library `sqlite3` on one worker thread instead of `aiosqlite` | **APPROVED** (SQLite); access layer as built in Phase 5 |
 | AD-05 | Chromium kiosk on the Raspberry Pi OS Wayland desktop (labwc), ARM64 | **APPROVED**, verify in Phase 6 |
 | AD-06 | Tailscale for remote access; no port forwarding; Funnel disabled | **APPROVED for later** (Phase 9) |
 | AD-07 | Layered display sleep with a UI wake-shield | PROPOSED, verify in Phase 6 |
@@ -386,4 +390,48 @@ The AI assistant was removed from ROOM OS permanently by the owner on 2026-12-08
 | AD-09 | Build the frontend on the Pi vs. CI-built artifacts | OPEN (see `OPEN_QUESTIONS.md`) |
 | AD-10 | **Image-based hybrid room visualization** as the primary room view: unlit background artwork, independent additive light overlays, normalized hotspots, editable placement; list view as the accessible alternative; 3D optional later | **APPROVED direction** (Phase 3B directive §3); implementation details PROPOSED in `ROOM_VISUALIZATION_PLAN.md` |
 | AD-11 | Time-based routines never run while the clock is untrusted (not configurable) | PROPOSED (Phase 3B directive §8) |
+| AD-13 | Owner authentication: one owner PIN (Argon2id); a `panel` session created at first-run setup on the Pi, `personal` sessions for other browsers after one PIN entry; HttpOnly `SameSite=Strict` cookies; a 5-minute owner unlock for settings and system actions; server-side lockouts and rate limits | Implemented in Phase 5; awaiting approval |
+| AD-14 | The backend's OpenAPI document is the contract. The frontend's client types are generated from it, a compile-time test proves them identical to the Zod schemas, and CI fails on drift | Implemented in Phase 5; awaiting approval |
+| AD-15 | Phase 5 listens on `127.0.0.1` only. Opening the service to phones on the home network (listen address, firewall, HTTPS) is a Phase 6 decision (Q-10, Q-33) | Implemented in Phase 5; awaiting approval |
+| AD-16 | After a restart, one-way lights are `unknown` rather than last-assumed (contract §3, approved with Phase 4); read-back lights are read again. Settles Q-14 unless the owner prefers otherwise | Implemented in Phase 5; awaiting approval |
+| AD-17 | The in-app "Restart ROOM OS" restarts the core inside the process (every service rebuilt from the database, clients resync); systemd restarts the process only after a crash. Shutdown is logged only until Phase 6 | Implemented in Phase 5; awaiting approval |
 | AD-12 | **AI assistant and music synchronization removed permanently** to keep ROOM OS simple and focused on reliable lighting control. No assistant gateway, no audio input, no music capability in the device model or API | **APPROVED** (owner, Phase 4 scope refinement, 2026-12-08) |
+
+## 15. Phase 5 implementation (as built)
+
+The backend lives in `backend/` (instructions: `backend/README.md`). It is one Python 3.11 process: FastAPI on Uvicorn, Pydantic v2, SQLite in WAL mode. **Every device is simulated** (`simulated: true` in the API, a badge in the UI, `"simulated": true` in the logs). No hardware command is ever sent.
+
+### 15.1 Components
+
+| Component | Module | What it does |
+|---|---|---|
+| Inventory | `domain/inventory.py` | Reads hubs, capability profiles, devices, sensors and first-run defaults from a JSON file (`config/inventory/`). The device count is not hard-coded; several devices may share a hub, and names, locations and aliases are editable and kept in the database |
+| Adapters | `adapters/` | `simulated` (latency, faults, drift, read-back, climate) and `unavailable`, a stand-in for `broadlink_ir`, `govee_ble`, `rf_bridge` and `broadlink_sensor` until Phase 7: such devices appear offline and every command fails with `hub_offline`. Both pass the shared contract suite (`tests/test_adapter_contract.py`) |
+| Registry | `services/registry.py` | Devices, believed state (confirmed, assumed or unknown), availability, and each light's last "on" settings so **All Lights On** restores them (Q-30) |
+| Commands | `services/commands.py` | Capability checks and snapping, per-transport lanes, supersede and merge, toggle safety, read-back confirmation, timeouts per transport, drift detection |
+| Library | `services/library.py` | Groups, scenes (ordered, partly-sent results reported), routines; removes references to devices that left the inventory |
+| Routines | `services/routines.py` | Runs with no client connected. Time, sun, climate and manual triggers; conditions; runs missed while ROOM OS was down are caught up within each routine's window, older ones recorded as missed; **held while the clock is untrusted** (AD-11), resuming from the moment trust returns without catching up; handled occurrences are stored, so a restart or clock jump never repeats a run |
+| Clock | `core/clock.py` | Trust from NTP (`/run/systemd/timesync/synchronized`), the Pi's RTC, a manual offset, or the host (development). Times before the build date are never trusted |
+| Climate | `services/climate.py` | A live reading every 60 s; one stored point every 10 minutes, kept 31 days; history averaged into 10-minute, 1-hour or 3-hour buckets for the charts |
+| Auth | `services/auth.py`, `api/security.py` | AD-13: PIN, sessions, owner unlock, lockouts, rate limits, Origin checks, security headers |
+| Events | `core/events.py`, `api/ws.py` | One global `seq`; bounded per-client queues (512); WebSocket protocol in `API_CONTRACT.md` §5 |
+| Activity | `services/activity.py` | Activity log (300 in memory, 5000 in the database) and JSON log lines on stdout |
+| Core | `core/room_core.py` | Builds and starts everything, in-process restart (AD-17), erase, graceful stop |
+
+### 15.2 Offline-first behaviour
+
+The service needs no internet and no client. Routines, read-back polling and climate readings run in the background whether or not any screen is connected. All state is in SQLite and survives restarts (`tests/test_persistence.py`). `tests/test_offline.py` runs the service with every non-loopback socket blocked. The service listens on loopback only (AD-15).
+
+### 15.3 Restart and reconnection
+
+- **Process restart:** the core reloads devices, scenes, routines, settings, sessions and schedule keys from the database. One-way lights become `unknown` (AD-16); read-back lights are read again; the owner unlock is cleared.
+- **In-app restart:** while the core rebuilds, requests get `503 offline` with `Retry-After: 2` and sockets close with `4503`; screens reconnect and load a fresh snapshot.
+- **Lost connection:** `HttpApi` reconnects with backoff (0.3 s to 10 s), at once when the browser comes back online or becomes visible, and loads a new snapshot on every reconnect. Events that arrive before the snapshot is applied are held and replayed only if newer than it.
+
+### 15.4 Frontend integration
+
+`frontend/src/api/HttpApi.ts` implements the same `RoomApi` as the simulator, so no screen changed. It validates every snapshot and event with the Zod schemas. The Pi build (`npm run build:pi`) is served by the backend (`ROOMOS_STATIC_DIR`), so the panel uses one address and same-origin cookies. A browser without a session shows **Sign in to ROOM OS**. The in-browser simulator remains for development, tests and the private preview.
+
+### 15.5 Measured (development container, not a Pi)
+
+See `PERFORMANCE_BUDGET.md` §11b. Every Pi figure is still a target.

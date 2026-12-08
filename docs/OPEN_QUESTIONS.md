@@ -2,12 +2,14 @@
 
 | | |
 |---|---|
-| Document version | 1.1 (Phase 3B) |
+| Document version | 1.2 (Phase 5) |
 | Last updated | 2026-12-08 |
 
 **Resolved in Phase 3B** (owner directive): Q-01 (count Christmas items conservatively), Q-02 (architecture approved), Q-03 (stack approved; 3D removed from core), Q-04 partly (identity direction approved; fonts and tokens still to approve). See §E. New design questions Q-23 to Q-28 are in §A.
 
 **Resolved by the Phase 4 directive:** Q-04 (fonts and colours), Q-09 (editable location-based names), Q-17 (private Claude preview), Q-26 (long-press toggles, with protection), Q-28 (first touch while asleep only wakes), Q-29 (rule-based simulated assistant in Phase 4). **New in Phase 4:** Q-30, Q-31.
+
+**Resolved by the Phase 5 authorization (owner, 2026-12-08):** Q-13 (°F and 12-hour clock by default, configurable), Q-30 (All Lights On restores each light's previous settings), Q-31 (66–75 °F and 40–60 % humidity), Q-32 (5-minute settings unlock). **Decided in Phase 5, open to the owner's override:** Q-11 (panel controls lights without a PIN; other browsers sign in once), Q-14 (one-way lights are unknown after a restart, AD-16). **New in Phase 5:** Q-33.
 
 **Blocks** is the earliest phase that needs an answer. **Owner** marks questions only the owner can answer. **Recommendation** is the proposed default if the owner has no preference.
 
@@ -35,24 +37,25 @@
 | Q-27 | May the final room artwork be committed to the private repository, or only live on the Pi and in backups? | Phase 4/5 | Owner | Pi + backups only; local git-ignored folder for development |
 | ~~Q-28~~ | ~~Allow direct taps while the screen is dimmed (skip the wake-shield in Dimmed)?~~ | — | — | **Resolved (Phase 4):** The first touch while asleep only wakes the screen (Phase 4 directive). The prototype keeps the shield in Dimmed too; revisit after review |
 | ~~Q-29~~ | ~~Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9?~~ | — | — | **Resolved (Phase 4):** Included in Phase 4 as a rule-based, simulated assistant. **Superseded 2026-12-08:** the owner removed the assistant (and music sync) permanently |
-| Q-30 | Should **All lights → On** restore the last scene, or simply turn every light on at its own last level? | Phase 4 (M5) | Owner | Turn on at last level (built in M4); scenes stay one tap away on Home |
-| Q-31 | What **comfort ranges** should the Climate screen use? | Phase 4 (M6) | Owner | `[PROPOSED]` 19–24 °C and 40–60 % humidity (built as defaults); make them editable in Settings later |
-| Q-32 | How long should Settings stay **unlocked** after the owner PIN? | Phase 4 (M8) | Owner | `[PROPOSED]` 5 minutes from the last change, on that screen only; Phase 5 replaces it with signed sessions |
+| ~~Q-30~~ | ~~Should **All lights → On** restore the last scene, or simply turn every light on at its own last level?~~ | — | — | **Resolved (Phase 5):** each light turns on with its previous brightness and colour or white, where it supports them (backend and simulator) |
+| ~~Q-31~~ | ~~What **comfort ranges** should the Climate screen use?~~ | — | — | **Resolved (Phase 5):** 66–75 °F (about 18.9–23.9 °C) and 40–60 % humidity. Editing them in Settings is not built yet |
+| ~~Q-32~~ | ~~How long should Settings stay **unlocked** after the owner PIN?~~ | — | — | **Resolved (Phase 5):** 5 minutes, extended by each owner action, enforced by the server per session (AD-13) |
 
 ## B. Needed before Phase 5/6
 
 | ID | Question | Blocks | Owner? | Recommendation |
 |---|---|---|---|---|
 | Q-10 | HTTPS strategy: plain HTTP on the LAN + Tailscale HTTPS, a local CA, or Tailscale for all clients (`SECURITY_PLAN.md` §6.2) | Phase 6 (PWA install) | Owner | Tailscale for phones; localhost HTTP for the kiosk |
-| Q-11 | Who besides the owner uses the room or screen? Should guests control lights without a PIN? | Auth roles (Phase 5) | Owner | Kiosk controls lights; settings need the PIN |
+| Q-11 | Who besides the owner uses the room or screen? Should guests control lights without a PIN? | — | Owner | **Built as recommended (Phase 5):** the panel controls lights without a PIN; settings and system actions need it; any other browser needs the PIN once to sign in. Change if guests should be treated differently |
 | Q-12 | Location for sunrise/sunset and weather: the city or coarse coordinates. **Stored on the Pi only**, never in git | Phase 5 | Owner | Provide at install time |
-| Q-13 | Is the weather widget wanted, and in Fahrenheit or Celsius? 12 h or 24 h clock? | Phase 4/5 | Owner | °F and 12 h (US), configurable |
-| Q-14 | Default behaviour after a power cut for one-way lights: show the last assumed state (flagged stale) or "unknown"? | Phase 5 | Owner | Last assumed, flagged stale |
+| Q-13 | Is the weather widget wanted? ~~Fahrenheit or Celsius? 12 h or 24 h clock?~~ | Later | Owner | Units **resolved (Phase 5):** °F and 12-hour by default, configurable. Weather is still undecided and not built |
+| Q-14 | Default behaviour after a power cut for one-way lights: show the last assumed state (flagged stale) or "unknown"? | — | Owner | **Built as "unknown" (Phase 5, AD-16)**, following the approved contract (§3), because a light may have changed while ROOM OS was off. The earlier recommendation was "last assumed, flagged stale"; say if you prefer it |
 | Q-15 | Build the frontend on the Pi during updates, or use CI-built artifacts (AD-09)? | Phase 6 | Shared | Build on the Pi first (simplest); revisit |
 | Q-16 | Should built-in scenes (Gaming, Movie and the rest) have specific looks in mind? | Phase 4 | Owner | Proposed defaults are shown in `design/previews/viz-02-states.png` and P-04 (Gaming = strip teal + Accent A red + dim ceiling; Movie = strip blue + Accent B low; Study = ceiling 4000 K + desk accent; Sleep = strip ember 20 %) |
 | Q-19 | Kiosk device scale factor (1.25 versus 1.5) | Phase 6 | Shared | Designed at 1.25, checked at 1.5 (P-17); decide on hardware |
 | Q-20 | Desktop edition (labwc) versus Lite + `cage` kiosk | Phase 6 | Shared | Desktop edition first |
 | Q-21 | Unattended security updates (security-only, auto) versus manual OS updates | Phase 6 | Owner | Security-only automatic, with a reboot window at night |
+| Q-33 | Should phones on the home network reach the Pi directly? Phase 5 listens on `127.0.0.1` only (AD-15). Options: listen on the LAN with the firewall limited to the home subnet (plain HTTP, or HTTPS per Q-10), or reach it only through Tailscale | Phase 6 | Owner | Listen on the LAN, firewall to the home subnet, sessions as built; Tailscale later for away-from-home |
 | Q-22 | Git LFS for large binary assets (preview PNGs now; 3D sources only if 3D is ever built)? | Later | Shared | Not needed yet: design previews total about 10 MB; revisit above ~50 MB |
 
 ## C. Hardware and protocol unknowns (answered by investigation)

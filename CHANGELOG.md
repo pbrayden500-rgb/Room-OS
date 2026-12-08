@@ -5,6 +5,26 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added — Phase 5: Production backend (simulation only; branch `phase-5/backend`, awaiting approval)
+
+- **Backend service** (`backend/`, version 0.5.0): Python 3.11, FastAPI, Uvicorn, Pydantic v2 and SQLite (WAL) with versioned migrations; JSON logs; `uv` lockfile; ruff, mypy `--strict` and pytest in CI (`.github/workflows/backend.yml`).
+- **Devices:** inventory file (`config/inventory/simulated-bedroom.json`) with hubs, shared capability profiles, devices, sensors and first-run defaults, so the device count is configuration, not code. The room manifest maps any number of lighting zones to one controller (the placeholder maps 10 zones onto 7 lights), ready for the 11-zone Blender model. Editable names, locations and aliases. `simulated` adapter; `unavailable` stand-in for the Phase 7 hardware adapters (nothing is ever sent).
+- **Commands:** per-transport lanes (`ir:<hub>`, `rf:<hub>`, `ble:<device>`), supersede and merge, toggle safety, read-back confirmation, per-transport timeouts, drift detection; requested, assumed, confirmed and unknown state.
+- **Scenes, groups and routines** stored on the server. The routine engine runs with no screen connected, catches up runs missed while stopped, records missed runs, and holds time-based routines while the clock is untrusted.
+- **All Lights On restores** each light's previous brightness and colour or white (owner decision).
+- **Auth:** owner PIN as an Argon2id hash; `panel` and `personal` sessions in HttpOnly `SameSite=Strict` cookies; 5-minute owner unlock; server-side PIN lockouts and command rate limits; Origin checks and strict security headers.
+- **REST and WebSocket API** (`/api/v1`): snapshot-first WebSocket with ordered `seq`, pings, close codes and automatic resync; OpenAPI document committed as `docs/api/openapi.json` and checked in CI.
+- **Frontend integration:** `HttpApi` (REST + WebSocket client with reconnection and resync), generated OpenAPI types with a compile-time equality test against the Zod schemas, a **Sign in to ROOM OS** screen, `npm run dev:backend` and the Pi build `npm run build:pi` (served by the backend).
+- **Tests:** backend unit, API, WebSocket, persistence, restart, offline (non-loopback sockets blocked), shared adapter contract and randomized state-machine tests; frontend end-to-end tests against the real backend (`npm run e2e:backend`); simulator/inventory parity test.
+- **Measurement tool** `backend/tools/measure.py` and development-container results in `docs/performance/` (not Raspberry Pi measurements).
+- **Pi deployment drafts** in `deploy/` (systemd unit and settings example), not installed.
+
+### Changed — Phase 5
+
+- Defaults are **°F and the 12-hour clock**, and the climate comfort ranges are **66–75 °F and 40–60 % humidity** (owner decisions).
+- Contract **0.3.0**: error codes `unauthenticated` (401) and `rate_limited` (429, now used for PIN lockouts), clock source `host`, auth endpoints. `docs/API_CONTRACT.md` now documents the implemented API.
+- Frontend CI also checks the generated API types and runs the real-backend end-to-end suite.
+
 ### Removed — Phase 4 scope refinement (2026-12-08, owner decision)
 
 - **AI assistant** and **music synchronization**, permanently: their screens (`/assistant`, `/music`), the Home "Ask" button and Music widget, the More entries, the Settings Assistant section, the simulator's rule-based assistant and music engine, their styles, unit and end-to-end tests, and their gallery screenshots. No package dependency was specific to them, so none was removed.

@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Current phase | **Phase 4 — Interactive prototype: complete, awaiting owner approval** (authorized 2026-12-07; record `docs/phases/PHASE-04-PROTOTYPE.md`, log `docs/phases/PHASE-04-DEVLOG.md`) |
-| Next phase | Phase 5 — Software implementation (**not started**; needs explicit approval) |
-| Working branch | `phase-4/prototype` (from the approved 3B commit `d138498`) |
+| Current phase | **Phase 5 — Production backend: complete, awaiting owner approval** (authorized 2026-12-08; record `docs/phases/PHASE-05-BACKEND.md`) |
+| Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
+| Working branch | `phase-5/backend` (from the approved Phase 4 commit `a50b04f`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
-| Application code | Frontend prototype in `frontend/` (simulation only); no backend |
-| Deployed | No public deployment. A **private, owner-only Claude preview** of the prototype (simulation, placeholder art) exists for the iPhone review |
+| Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled |
+| Deployed | Nothing is deployed, on the Pi or publicly. A **private, owner-only Claude preview** (in-browser simulator, placeholder art) exists for the iPhone review |
 
 ---
 
@@ -20,8 +20,8 @@
 | 1 | Product planning | ✅ Complete |
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
-| 4 | Interactive prototype | 🟡 **Complete, awaiting approval** on `phase-4/prototype` (scope refined 2026-12-08: assistant and music sync removed; room editor and artwork import on hold for the Blender model) |
-| 5 | Software implementation | ⬜ Not started |
+| 4 | Interactive prototype | ✅ Approved at `a50b04f` (2026-12-08). Room editor and artwork import on hold for the Blender model |
+| 5 | Software implementation (production backend) | 🟡 **Complete, awaiting approval** on `phase-5/backend` |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
 | 8 | Physical assembly | ⬜ Blocked on hardware arrival + approval |
@@ -35,7 +35,8 @@
 | `main` | `37d8e3b` (approved 3A) | Stable. Merges need explicit owner approval |
 | `claude/room-os-init-2agltn` | `37d8e3b` | Original 3A branch, preserved unchanged (currently GitHub's default) |
 | `phase-3b/design` | `d138498` | Approved Phase 3B work. **Not merged** |
-| `phase-4/prototype` | `d138498` + Phase 4 milestone commits | Phase 4 work. **Not merged** |
+| `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **Not merged** |
+| `phase-5/backend` | `a50b04f` + Phase 5 milestone commits | Phase 5 work. **Not merged** |
 
 ## 3. Approved decisions (Phase 3B directive)
 
@@ -77,8 +78,11 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | RF ceiling light protocols | ❓ Unknown |
 | Touch-to-wake, wake-shield on hardware | ❓ Unknown · 🧪 needs test (Phase 6) |
 | Room view performance on the Pi | ❓ Unknown · 🧪 needs test (Phase 6) |
-| Prototype tests | ✅ After the scope refinement: unit 229/229; end-to-end 463 passed, 6 skipped, 0 failed; axe no violations (development container, 2026-12-08) |
-| Performance | 🖥️ Development-machine figures only (`PERFORMANCE_BUDGET.md` §11a); every Pi number is still a 🎯 target |
+| Backend tests | ✅ 154 passed, 1 skipped (not applicable), 1 hardware test deselected; ruff and mypy `--strict` clean (development container, 2026-12-08) |
+| Frontend tests | ✅ Unit 249/249; end-to-end against the simulator 463 passed, 6 skipped, 0 failed, axe no violations; end-to-end against the real backend 5/5 (development container, 2026-12-08) |
+| CI | ✅ Backend and frontend workflows green on `phase-5/backend` (GitHub Actions) |
+| Performance | 🖥️ Development-container figures only (`PERFORMANCE_BUDGET.md` §11a frontend, §11b backend); every Pi number is still a 🎯 target |
+| Hardware adapters | ❌ Not built (Phase 7). Devices configured for real adapters show offline and nothing is sent |
 
 ## 6. Known issues and owner actions
 
@@ -87,7 +91,8 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 3. **Fonts:** Fraunces and Inter are self-hosted in the Phase 4 app (pinned `@fontsource-variable` packages, bundled by Vite; no font CDN; `frontend/src/styles/fonts.css`). The Phase 3B wireframes still render with system fallback fonts.
 4. **Room geometry, light positions and artwork are placeholders.** Nothing is final until the room survey and the owner's artwork.
 5. **Prices** in `BUDGET.md` are estimates, not verified against live retailers.
-6. Not done from the 3A proposal for 3B, by decision: the OpenAPI outline (→ Phase 5) and device profile drafts (→ Phase 4 simulator). See `docs/phases/PHASE-03B-DESIGN.md`.
+6. The OpenAPI contract deferred from 3A now exists (`docs/api/openapi.json`, Phase 5).
+7. **Phase 5 known limitations** (details in `docs/phases/PHASE-05-BACKEND.md` §6): every device is simulated; the service listens on loopback only, so phones cannot reach it until Q-33 is decided in Phase 6; sun times are fixed simulated values until a location is set (Q-12); **Shut down** is logged but does not power off the Pi, and **Updates** report "not available", until Phase 6; the longest soak run was 15 minutes in a container, not the roadmap's 24 hours on a Pi.
 
 ## 7. Budget snapshot (conservative counting)
 
@@ -98,11 +103,10 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 ## 8. Immediate next steps
 
-1. **Owner:** review the refined Phase 4 prototype (assistant and music sync removed, Home rebalanced) on the iPhone through the private preview (open it with `#demo`, or `#panel` for the panel's size; see `frontend/README.md`) and the screenshot gallery (`design/previews/prototype/`), then approve, or list changes.
-2. **Owner decisions when convenient:** Q-30 (All lights → On), Q-31 (comfort ranges), Q-32 (settings unlock time); Q-23/24/25/27 with the Blender model.
-3. Owner switches GitHub's default branch to `main` (§6.1).
-4. Owner: the Blender room model (in progress). When ready, its renders (unlit background, one mask per light) are integrated as described in `ROOM_ARTWORK_INTEGRATION.md`, and the on-hold room editor and artwork import are finished; the files stay out of Git by default (Q-27).
-5. Phase 5 (backend) starts only after explicit approval of the Phase 4 report. Nothing is merged into `main` without approval.
+1. **Owner:** review the Phase 5 report (`docs/phases/PHASE-05-BACKEND.md`), then approve, or list changes. Phase 6 (Pi deployment) starts only after explicit approval and when the hardware has arrived.
+2. **Owner decisions when convenient:** confirm or change Q-11 (no PIN for lights on the panel) and Q-14 (one-way lights unknown after a restart); Q-33 (phones on the home network) and Q-10 (HTTPS) are needed for Phase 6; Q-12 (location for sun times) before sun routines use real times.
+3. Owner switches GitHub's default branch to `main` (§6.1). Nothing is merged into `main` without approval.
+4. Owner: the Blender room model (in progress). Its renders go into the room package as described in `ROOM_ARTWORK_INTEGRATION.md`; the files stay out of Git by default (Q-27).
 
 ## 9. History
 
@@ -119,3 +123,5 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-08 | M8 part 2 (first-run setup, kiosk on-screen keyboard, Diagnostics and simulator controls) committed. M8 complete |
 | 2026-12-08 | M9 (code splitting, accessibility sweep, link-lost and error states, layout fixes, screenshot gallery, private preview, development-machine measurements) committed. **Phase 4 complete; awaiting approval** |
 | 2026-12-08 | **Phase 4 scope refinement** (owner): AI assistant and music sync removed permanently from the app, contract (0.2.0), requirements, architecture (AD-12) and roadmap; Home rebalanced; private preview updated. Awaiting approval |
+| 2026-12-08 | **Phase 4 approved** at `a50b04f`; Phase 5 authorized with the owner's product decisions (°F and 12-hour defaults, All Lights On restores previous settings, comfort 66–75 °F and 40–60 %, 5-minute unlock). `phase-5/backend` created |
+| 2026-12-08 | Phase 5 milestones committed: service skeleton and SQLite store; device inventory, capabilities and command lanes; routines, clock trust, climate and restart recovery; REST and WebSocket API with auth; frontend HTTP client, sign-in and generated types; real-backend end-to-end tests; adapter contract and state-machine tests; measurements, deployment drafts and docs. **Phase 5 complete; awaiting approval** |

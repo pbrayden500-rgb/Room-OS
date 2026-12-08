@@ -78,4 +78,4 @@ All results below come from this development container (cloud Linux, headless Ch
 
 ## 8. Approval
 
-Pending. Phase 5 starts only after explicit owner approval.
+**Approved** by the owner at `a50b04f` on 2026-12-08, together with the Phase 5 authorization and its product decisions (see `PHASE-05-BACKEND.md`).
