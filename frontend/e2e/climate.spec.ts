@@ -5,7 +5,7 @@ import { MIN_TARGET } from './viewports'
 test.describe('climate', () => {
   test('shows current values, both charts and the simulated label', async ({ page }) => {
     await openApp(page, '/climate')
-    await expect(page.locator('.climate-now--hero .climate-now__value')).toHaveText(/\d+\.\d °C/)
+    await expect(page.locator('.climate-now--hero .climate-now__value')).toHaveText(/\d+\.\d °F/)
     await expect(page.locator('.climate-chart')).toHaveCount(2)
     await expect(page.locator('.climate-chart__line')).toHaveCount(2)
     await expect(page.locator('.climate__note')).toContainText('Generated readings, not measured')

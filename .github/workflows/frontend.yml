@@ -1,13 +1,24 @@
-# ROOM OS frontend checks: lint, types, unit tests, build and end-to-end tests.
+# ROOM OS frontend checks: lint, types, contract types, unit tests, builds and end-to-end tests
+# (against the simulator and against the real backend service).
 # Runs on the private repository's included Actions minutes; no paid services.
 name: frontend
 
 on:
   push:
     branches: ['phase-4/**', 'phase-5/**', 'main']
-    paths: ['frontend/**', 'design/tokens/**', '.github/workflows/frontend.yml']
+    paths:
+      - 'frontend/**'
+      - 'design/tokens/**'
+      - 'backend/**'
+      - 'docs/api/openapi.json'
+      - '.github/workflows/frontend.yml'
   pull_request:
-    paths: ['frontend/**', 'design/tokens/**', '.github/workflows/frontend.yml']
+    paths:
+      - 'frontend/**'
+      - 'design/tokens/**'
+      - 'backend/**'
+      - 'docs/api/openapi.json'
+      - '.github/workflows/frontend.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,10 +46,18 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      # The client types must match the backend's committed OpenAPI schema.
+      - run: npm run api:types:check
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+        env:
+          CI: 'true'
+      # The Pi build against the real Python service.
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --project ../backend
+      - run: npm run e2e:backend
         env:
           CI: 'true'
       - if: failure()

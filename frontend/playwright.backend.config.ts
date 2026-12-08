@@ -28,7 +28,7 @@ export default defineConfig({
     ...VIEWPORTS.panel,
   },
   webServer: {
-    command: `rm -rf "${data}" && uv run --project ../backend room-os`,
+    command: `rm -rf "${data}" && uv run --frozen --project ../backend room-os`,
     url: `http://127.0.0.1:${port}/api/v1/health`,
     reuseExistingServer: false,
     timeout: 60_000,

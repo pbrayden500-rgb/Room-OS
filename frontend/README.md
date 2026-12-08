@@ -1,6 +1,11 @@
-# ROOM OS — frontend prototype (Phase 4)
+# ROOM OS — frontend (Phase 5)
 
-Interactive, **simulation-only** prototype of the ROOM OS interface. No real lights are controlled, there is no backend, and no data leaves the browser. Every light, hub, sensor and battery comes from the in-browser simulator (`src/sim/`) and is labelled as simulated on screen. The room picture is **generated placeholder art**, not the owner's room.
+The ROOM OS interface: one React app for the touchscreen, phones and desktops. It talks to ROOM OS through the `RoomApi` interface (`src/contracts/api.ts`), which has two implementations:
+
+- **`HttpApi`** (`src/api/`): REST and WebSocket to the Python backend (`backend/`). Used by `npm run dev:backend` and by the Pi build (`npm run build:pi`).
+- **The in-browser simulator** (`src/sim/`): used by `npm run dev`, the unit tests, the main end-to-end suite and the private preview. No data leaves the browser.
+
+In Phase 5 the backend itself drives only **simulated** devices, so no real lights are controlled either way. Everything simulated is labelled on screen. The room picture is **generated placeholder art**, not the owner's room.
 
 ## Requirements
 
@@ -30,6 +35,30 @@ The simulator saves its state in this browser's local storage. **Settings → Sy
 
 Fault and hardware situations are simulated from **More → Diagnostics → Simulator controls**: lights offline or unreliable, a light's own remote used, hub and sensor outages, the link to ROOM OS lost, the clock lost, a simulated battery, a restart.
 
+## Start against the backend
+
+```bash
+# terminal 1: the service on http://127.0.0.1:8000 (see backend/README.md)
+cd backend && uv sync && uv run room-os
+# terminal 2: this app on http://localhost:5173, with /api proxied to the service
+cd frontend && npm run dev:backend
+```
+
+The first visit opens first-run setup, which now creates the owner PIN on the service. A browser that has no session shows **Sign in to ROOM OS** and asks for that PIN. The session is an HttpOnly cookie that page scripts cannot read.
+
+To try the production arrangement, build with `npm run build:pi` (output in `dist-pi/`) and start the service with `ROOMOS_STATIC_DIR=../frontend/dist-pi`; the service then serves the app itself on one address.
+
+## API types
+
+The backend's OpenAPI schema (`docs/api/openapi.json`, written by `uv run room-os export-openapi`) is the contract. `src/api/openapi.d.ts` is generated from it:
+
+```bash
+npm run api:types        # regenerate after the backend contract changes
+npm run api:types:check  # fails if the generated file is out of date (CI runs this)
+```
+
+The generator lives in `tools/openapi-types/` with its own lockfile, so its TypeScript version does not affect the app's. `src/api/contractTypes.test.ts` fails to compile if the generated types and the app's Zod schemas ever disagree.
+
 ## Review on an iPhone
 
 **Private Claude preview (no computer needed).** The owner has a private preview link (an artifact visible only to the owner's account; see the Phase 4 report). It runs this same app, built with `npm run build:artifact`, with placeholder art only. Differences from the local app: addresses cannot carry options, so the preview opens with first-run setup (or add `#demo` to the link to skip it, or `#panel` for the panel layout scaled to fit); downloads are blocked there, so **Save configuration file** becomes **Copy configuration**; state is kept per browser.
@@ -48,7 +77,8 @@ Vite prints a `Network:` address such as `http://192.168.1.20:5173`. Open it in 
 
 ```bash
 npm run check            # lint, type check, unit tests, production build
-npm run e2e              # Playwright at 7 viewports (builds and serves the app itself)
+npm run e2e              # Playwright at 7 viewports against the simulator (builds and serves the app itself)
+npm run e2e:backend      # Pi build against the real Python service (needs uv; see backend/README.md)
 npm run screenshots      # regenerates design/previews/prototype/ (placeholder art only)
 npm run perf             # development-machine timings; needs `npx vite preview --port 4173` running
 ```
@@ -57,17 +87,19 @@ npm run perf             # development-machine timings; needs `npx vite preview 
 
 ## Layout of the code
 
-| Folder           | What it holds                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `src/contracts/` | Zod schemas and the `RoomApi` interface (the contract Phase 5's backend implements) |
-| `src/sim/`       | The device simulator behind `RoomApi`, and the simulated link to ROOM OS            |
-| `src/state/`     | Room store (fed only by API snapshots and events), UI, preferences, owner PIN       |
-| `src/room/`      | Room view: CSS and static-canvas compositors, hotspots, artwork manifest            |
-| `src/devices/`   | Device sheet, master power, groups                                                  |
-| `src/screens/`   | One file per screen; all but Home, Devices and Scenes load on first visit           |
-| `src/power/`     | Screen sleep, wake-shield, simulated battery                                        |
-| `e2e/`           | Playwright tests; `e2e/gallery/` makes the screenshot gallery                       |
-| `tools/`         | Placeholder room generator, private-artwork dev plugin, performance measurement     |
-| `room-private/`  | The owner's own room artwork for local previews. **Git-ignored, never bundled**     |
+| Folder           | What it holds                                                                   |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `src/contracts/` | Zod schemas and the `RoomApi` interface (the contract the backend implements)   |
+| `src/api/`       | `HttpApi` (REST + WebSocket client) and the generated OpenAPI types             |
+| `src/sim/`       | The device simulator behind `RoomApi`, and the simulated link to ROOM OS        |
+| `src/state/`     | Room store (fed only by API snapshots and events), UI, preferences, owner PIN   |
+| `src/room/`      | Room view: CSS and static-canvas compositors, hotspots, artwork manifest        |
+| `src/devices/`   | Device sheet, master power, groups                                              |
+| `src/screens/`   | One file per screen; all but Home, Devices and Scenes load on first visit       |
+| `src/power/`     | Screen sleep, wake-shield, simulated battery                                    |
+| `e2e/`           | Playwright tests; `e2e/gallery/` makes the screenshot gallery                   |
+| `e2e-backend/`   | Playwright tests of the Pi build against the real backend                       |
+| `tools/`         | Placeholder room generator, private-artwork dev plugin, performance measurement |
+| `room-private/`  | The owner's own room artwork for local previews. **Git-ignored, never bundled** |
 
 The owner's Blender room renders go in `room-private/` (see `docs/ROOM_ARTWORK_INTEGRATION.md`); they are never committed or included in a build.
