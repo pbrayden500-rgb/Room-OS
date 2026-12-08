@@ -1,0 +1,38 @@
+# ROOM OS backend checks: lint, format, strict types and tests (simulation only; hardware tests
+# are marked and never run in CI). Runs on the private repository's included Actions minutes.
+name: backend
+
+on:
+  push:
+    branches: ['phase-5/**', 'main']
+    paths: ['backend/**', 'config/**', 'docs/api/openapi.json', '.github/workflows/backend.yml']
+  pull_request:
+    paths: ['backend/**', 'config/**', 'docs/api/openapi.json', '.github/workflows/backend.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy
+      - run: uv run pytest -q

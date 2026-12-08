@@ -1,0 +1,73 @@
+[project]
+name = "room-os"
+version = "0.5.0"
+description = "ROOM OS Core: the local backend service for the ROOM OS smart-room controller."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "UNLICENSED" }
+# Kept deliberately small. Every package below ships ARM64 (aarch64) wheels or is pure Python.
+dependencies = [
+  "fastapi==0.165.2",
+  "uvicorn==0.56.0",
+  "websockets==17.4",
+  "pydantic==2.14.4",
+  "argon2-cffi==25.1.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "httpx==0.29.0",
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+]
+
+[project.scripts]
+room-os = "roomos.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/roomos"]
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC", "S", "RUF", "PT", "C4"]
+ignore = [
+  "E501",   # the formatter wraps code; long user-facing strings stay readable on one line
+  "RUF012", # Pydantic model fields are not shared mutable class attributes
+  "S101",   # assert is fine in tests and for type narrowing
+  "RUF001", # typographic quotes and dashes are intentional in user-facing text
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/roomos"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "hardware: needs real ROOM OS hardware; skipped in CI and in this phase",
+  "slow: longer-running tests",
+]
+addopts = "-m 'not hardware'"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`:UserWarning"]

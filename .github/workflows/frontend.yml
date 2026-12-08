@@ -4,7 +4,7 @@ name: frontend
 
 on:
   push:
-    branches: ['phase-4/**', 'main']
+    branches: ['phase-4/**', 'phase-5/**', 'main']
     paths: ['frontend/**', 'design/tokens/**', '.github/workflows/frontend.yml']
   pull_request:
     paths: ['frontend/**', 'design/tokens/**', '.github/workflows/frontend.yml']
