@@ -87,7 +87,7 @@ Sizes are CSS px. "Panel / phone / desktop" values come from the `--touch-*` and
 | Component | Purpose | Rules |
 |---|---|---|
 | **MetricTile** | One value | Label, value (tabular), unit, optional bar |
-| **ClimateChart** | Time series | Lines for temperature (amber) and humidity (info, dashed); range tabs; axis labels muted 11–12 px; text summary for screen readers |
+| **ClimateChart** | Time series | Two stacked single-series line charts on a shared time axis (never one chart with two y-scales): temperature in `--c-viz-temp`, humidity in `--c-viz-humid` (both validated for the dark surface); comfort band; one shared crosshair with a readout line; period tabs (24 h, 7 d, 30 d) and a table view; axis labels muted 12 px; keyboard slider and a text summary for screen readers |
 | **DataTable** (desktop, diagnostics) | Dense lists | Header row muted caps; rows ≥ 40 px; never used on the panel for primary tasks |
 | **KeyValueList** | Facts | Muted keys, right-aligned values |
 | **LevelMeter** | Audio input | Bars, simulated input labelled |

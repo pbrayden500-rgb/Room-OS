@@ -2,9 +2,12 @@ import { createHashRouter, createMemoryRouter, type RouteObject } from 'react-ro
 import { BUILD_TARGET } from '../lib/env'
 import { DevicesScreen } from '../screens/DevicesScreen'
 import { HomeScreen } from '../screens/HomeScreen'
+import { RoutineEditorScreen } from '../screens/RoutineEditorScreen'
+import { RoutinesScreen } from '../screens/RoutinesScreen'
 import { SceneEditorScreen } from '../screens/SceneEditorScreen'
 import { ScenesScreen } from '../screens/ScenesScreen'
 import { AppShell } from './AppShell'
+import { ClimateScreen } from '../screens/ClimateScreen'
 import { Planned } from './Planned'
 
 const p = (title: string, milestone: string) => <Planned title={title} milestone={milestone} />
@@ -19,8 +22,9 @@ export const routes: RouteObject[] = [
       { path: 'scenes', element: <ScenesScreen /> },
       { path: 'scenes/:id', element: <SceneEditorScreen /> },
       { path: 'assistant', element: p('Assistant', 'M6') },
-      { path: 'routines', element: p('Routines', 'M6') },
-      { path: 'climate', element: p('Climate', 'M6') },
+      { path: 'routines', element: <RoutinesScreen /> },
+      { path: 'routines/:id', element: <RoutineEditorScreen /> },
+      { path: 'climate', element: <ClimateScreen /> },
       { path: 'more', element: p('More', 'M8') },
       { path: '*', element: p('Not found', '—') },
     ],

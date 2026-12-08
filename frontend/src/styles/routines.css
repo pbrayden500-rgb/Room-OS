@@ -1,0 +1,337 @@
+/* ROOM OS — routines, climate, assistant and music screens. Tokens only. */
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.banner > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+/* ---- Routines list ------------------------------------------------------------ */
+.next-up {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-accent-line);
+}
+
+.next-up__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+
+.next-up__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.next-up__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.next-up__name {
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+}
+
+.routine-list,
+.run-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+}
+
+.routine-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-right: var(--sp-3);
+}
+
+.routine-row + .routine-row,
+.run-row + .run-row {
+  border-top: 1px solid var(--c-line);
+}
+
+.routine-row__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  min-height: var(--touch-min);
+  text-align: left;
+  color: inherit;
+}
+
+.routine-row__name {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+}
+
+.routine-row__when {
+  font-size: var(--fs-sm);
+}
+
+.routine-row__then {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Phone portrait: the text spans the row, the status tag (and Run) sit under it and
+   the switch stays on the right, centred on both lines. */
+[data-mode='phone'][data-orient='portrait'] .routine-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'main main switch'
+    'tag run switch';
+  column-gap: var(--sp-2);
+  row-gap: 0;
+}
+
+[data-mode='phone'][data-orient='portrait'] .routine-row__main {
+  grid-area: main;
+  padding-bottom: var(--sp-1);
+}
+
+[data-mode='phone'][data-orient='portrait'] .routine-row .tag {
+  grid-area: tag;
+  justify-self: start;
+  margin: 0 0 var(--sp-3) var(--sp-4);
+}
+
+[data-mode='phone'][data-orient='portrait'] .routine-row .btn {
+  grid-area: run;
+  margin-bottom: var(--sp-3);
+}
+
+[data-mode='phone'][data-orient='portrait'] .routine-row .switch {
+  grid-area: switch;
+}
+
+.routines__hint {
+  margin-top: var(--sp-4);
+  max-width: 75ch;
+}
+
+.run-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.run-row__when {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-row__name {
+  font-weight: var(--fw-medium);
+}
+
+.run-row__reason {
+  grid-column: 2 / -1;
+}
+
+[data-mode='phone'][data-orient='portrait'] .run-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+[data-mode='phone'][data-orient='portrait'] .run-row__when,
+[data-mode='phone'][data-orient='portrait'] .run-row__reason {
+  grid-column: 1 / -1;
+}
+
+/* ---- Routine editor ----------------------------------------------------------- */
+.re {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+[data-mode='phone'] .re,
+[data-mode='tablet'][data-orient='portrait'] .re {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.re__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.re-block {
+  container: re-block / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.re-block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.re-block__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 420;
+}
+
+.re-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0 var(--sp-3);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.re-item__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.re-item__text {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-medium);
+}
+
+.re-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.re-locked {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  color: var(--c-text-muted);
+}
+
+.re-locked svg {
+  width: 16px;
+  height: 16px;
+}
+
+.re__error {
+  margin: var(--sp-3) 0 0;
+}
+
+.re__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) 0;
+  background: linear-gradient(180deg, transparent, var(--c-bg) 30%);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--touch-min);
+}
+
+.time-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.time-stepper .stepper {
+  flex: 1;
+}
+
+.time-stepper__colon {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-lg);
+}
+
+.stepper--value .stepper__value {
+  font-size: var(--fs-md);
+}
+
+.day-chips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(var(--touch-min), 1fr));
+  gap: var(--sp-1);
+}
+
+/* Seven chips at full touch size need ~470 px; narrower blocks wrap to 4 + 3. */
+@container re-block (max-width: 500px) {
+  .day-chips {
+    grid-template-columns: repeat(4, minmax(var(--touch-min), 1fr));
+  }
+}
+
+.day-chip {
+  height: var(--touch-min);
+  min-width: var(--touch-min);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-sunken);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-muted);
+}
+
+.day-chip[aria-pressed='true'] {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+/* Phone: the secondary actions keep their accessible names but show icons only, so
+   the sticky bar stays one row. */
+[data-mode='phone'] .re__bar .btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

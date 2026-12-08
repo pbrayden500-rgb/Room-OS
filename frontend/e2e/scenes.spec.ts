@@ -79,7 +79,7 @@ test.describe('home and scenes', () => {
     await page.getByRole('link', { name: 'Home' }).first().click()
     const confirm = page.getByRole('alertdialog')
     await expect(confirm).toContainText('Discard changes to this scene?')
-    await confirm.getByRole('button', { name: 'Cancel' }).click()
+    await confirm.getByRole('button', { name: 'Keep editing' }).click()
     await expect(page).toHaveURL(/#\/scenes\/scene-study$/)
     await expect(page.getByLabel('Name')).toHaveValue('Study late')
   })

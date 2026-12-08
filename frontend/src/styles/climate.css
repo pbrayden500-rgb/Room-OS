@@ -1,0 +1,349 @@
+/* ROOM OS — Climate screen (EN-01) and its history chart. Values from tokens.css. */
+
+.climate__grid {
+  --chart-h: 140px;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-areas:
+    'now history'
+    'source history';
+  grid-template-rows: auto 1fr;
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.climate__now {
+  grid-area: now;
+}
+
+.climate__history {
+  grid-area: history;
+}
+
+.climate-source {
+  grid-area: source;
+}
+
+[data-mode='panel'][data-compact='true'] .climate__grid {
+  --chart-h: 96px;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+[data-mode='tablet'] .climate__grid {
+  --chart-h: 190px;
+}
+
+[data-mode='desktop'] .climate__grid {
+  --chart-h: 220px;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--sp-6);
+}
+
+[data-mode='phone'] .climate__grid {
+  --chart-h: 150px;
+}
+
+[data-mode='phone'][data-orient='portrait'] .climate__grid,
+[data-mode='tablet'][data-orient='portrait'] .climate__grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'now' 'history' 'source';
+  grid-template-rows: none;
+}
+
+.climate__now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+[data-mode='tablet'][data-orient='portrait'] .climate__now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-mode='tablet'][data-orient='portrait'] .climate__now > .banner {
+  grid-column: 1 / -1;
+}
+
+.climate-now,
+.climate-source,
+.climate__history {
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.climate-now__label {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-muted);
+}
+
+.climate-now__value {
+  margin: var(--sp-1) 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.1;
+}
+
+/* The one hero figure on this screen (dataviz: exactly one per view). */
+.climate-now--hero .climate-now__value {
+  font-size: 48px;
+}
+
+[data-mode='panel'][data-compact='true'] .climate-now--hero .climate-now__value {
+  font-size: var(--fs-2xl);
+}
+
+.climate-now__state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.climate-now__state svg {
+  width: 16px;
+  height: 16px;
+}
+
+.climate-source__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-muted);
+}
+
+.climate-source__title svg {
+  width: 16px;
+  height: 16px;
+}
+
+.climate-source dl {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+}
+
+.climate-source__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.climate-source dt {
+  color: var(--c-text-muted);
+}
+
+.climate-source dd {
+  margin: 0;
+}
+
+/* Compact panel: labels sit above their values to fit the narrow column. */
+[data-mode='panel'][data-compact='true'] .climate-source dl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.climate__history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.climate__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.climate__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Refetch keeps the frame: the previous chart stays, dimmed, until new data arrives. */
+.climate__body.is-refreshing {
+  opacity: 0.5;
+}
+
+.climate__loading {
+  min-height: calc(var(--chart-h) * 2 + 80px);
+  margin: 0;
+}
+
+.climate__note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+}
+
+.climate-charts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.climate-charts__readout {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-charts__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  border-radius: var(--r-sm);
+  touch-action: pan-y;
+}
+
+.climate-charts__stack:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 4px;
+}
+
+.climate-chart {
+  margin: 0;
+}
+
+.climate-chart__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin-bottom: var(--sp-1);
+}
+
+.climate-chart__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.climate-chart__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-chart__key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: var(--sp-2);
+  border-radius: 2px;
+  background: var(--c-viz-band);
+  border: 1px solid var(--c-line-strong);
+}
+
+.climate-chart__plot {
+  height: var(--chart-h);
+  min-width: 0;
+}
+
+.climate-chart__plot svg {
+  display: block;
+  cursor: crosshair;
+}
+
+.climate-chart__band {
+  fill: var(--c-viz-band);
+}
+
+.climate-chart__grid {
+  stroke: var(--c-viz-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.climate-chart__axis {
+  stroke: var(--c-viz-axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.climate-chart__tick {
+  fill: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-chart__line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.climate-chart__cross {
+  stroke: var(--c-line-strong);
+  stroke-width: 1;
+}
+
+.climate-chart__dot {
+  stroke: var(--c-surface);
+  stroke-width: 2;
+}
+
+.climate-table-wrap {
+  max-height: calc(var(--chart-h) * 2 + 80px);
+  overflow: auto;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-line);
+}
+
+.climate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-table th,
+.climate-table td {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.climate-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--c-raised);
+  color: var(--c-text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.climate-table tbody th {
+  font-weight: var(--fw-regular);
+}
+
+@media (forced-colors: active) {
+  .climate-chart__line {
+    stroke: CanvasText;
+  }
+}
+
+.climate-now__band {
+  margin: var(--sp-1) 0 0;
+}

@@ -7,7 +7,7 @@
 
 **Resolved in Phase 3B** (owner directive): Q-01 (count Christmas items conservatively), Q-02 (architecture approved), Q-03 (stack approved; 3D removed from core), Q-04 partly (identity direction approved; fonts and tokens still to approve). See §E. New design questions Q-23 to Q-28 are in §A.
 
-**Resolved by the Phase 4 directive:** Q-04 (fonts and colours), Q-09 (editable location-based names), Q-17 (private Claude preview), Q-26 (long-press toggles, with protection), Q-28 (first touch while asleep only wakes), Q-29 (rule-based simulated assistant in Phase 4). **New in Phase 4:** Q-30.
+**Resolved by the Phase 4 directive:** Q-04 (fonts and colours), Q-09 (editable location-based names), Q-17 (private Claude preview), Q-26 (long-press toggles, with protection), Q-28 (first touch while asleep only wakes), Q-29 (rule-based simulated assistant in Phase 4). **New in Phase 4:** Q-30, Q-31.
 
 **Blocks** is the earliest phase that needs an answer. **Owner** marks questions only the owner can answer. **Recommendation** is the proposed default if the owner has no preference.
 
@@ -36,6 +36,7 @@
 | ~~Q-28~~ | ~~Allow direct taps while the screen is dimmed (skip the wake-shield in Dimmed)?~~ | — | — | **Resolved (Phase 4):** The first touch while asleep only wakes the screen (Phase 4 directive). The prototype keeps the shield in Dimmed too; revisit after review |
 | ~~Q-29~~ | ~~Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9?~~ | — | — | **Resolved (Phase 4):** Included in Phase 4 as a rule-based, simulated assistant that only calls validated application actions |
 | Q-30 | Should **All lights → On** restore the last scene, or simply turn every light on at its own last level? | Phase 4 (M5) | Owner | Turn on at last level (built in M4); scenes stay one tap away on Home |
+| Q-31 | What **comfort ranges** should the Climate screen use? | Phase 4 (M6) | Owner | `[PROPOSED]` 19–24 °C and 40–60 % humidity (built as defaults); make them editable in Settings later |
 
 ## B. Needed before Phase 5/6
 

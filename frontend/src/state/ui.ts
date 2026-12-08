@@ -11,6 +11,8 @@ export interface ConfirmRequest {
   title: string
   body: string
   confirmLabel: string
+  /** Label for the safe choice; defaults to "Cancel". */
+  cancelLabel?: string
   danger?: boolean
 }
 

@@ -37,6 +37,14 @@
   --c-info: #9fb8c8;            /* Neutral information (sparingly)          */
   --c-sim: #c9b98f;             /* Simulation badge text (with dashed border) */
 
+  /* ---- Colour: charts (dataviz-validated on --c-surface: lightness band,
+     chroma, CVD separation and 3:1 contrast all pass) -------------------- */
+  --c-viz-temp: #d28a3a;        /* Temperature series                       */
+  --c-viz-humid: #4a95e6;       /* Humidity series                          */
+  --c-viz-band: rgba(241, 239, 234, 0.05); /* Comfort range wash            */
+  --c-viz-grid: #303030;        /* Hairline gridlines                       */
+  --c-viz-axis: #474747;        /* Baseline                                 */
+
   /* ---- Typography ------------------------------------------------------- */
   --font-display: "Fraunces", "Instrument Serif", "Charter", "Bitstream Charter", Georgia, serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

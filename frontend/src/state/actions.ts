@@ -8,6 +8,7 @@ import type {
   DeviceState,
   DeviceUpdate,
   Group,
+  Routine,
   Scene,
   SceneAction,
   StateCorrection,
@@ -334,5 +335,70 @@ export async function deleteScene(scene: Scene): Promise<boolean> {
   } catch (e) {
     report(e)
     return false
+  }
+}
+
+// ---- Routines -------------------------------------------------------------------
+
+export async function saveRoutine(routine: Routine): Promise<string | null> {
+  try {
+    await getApi().saveRoutine(routine)
+    return null
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not save the routine.'
+  }
+}
+
+async function patchRoutine(routine: Routine, change: Partial<Routine>) {
+  const err = await saveRoutine({ ...routine, ...change })
+  if (err) notify('error', err)
+}
+
+export const setRoutineEnabled = (r: Routine, enabled: boolean) => patchRoutine(r, { enabled })
+
+export const setSkipNext = (r: Routine, skipNext: boolean) =>
+  patchRoutine(r, { options: { ...r.options, skipNext } })
+
+/** Pauses every enabled routine until `until` (ISO), or resumes them all (null). */
+export async function pauseAllRoutines(until: string | null): Promise<void> {
+  const routines = useRoom.getState().routines.filter((r) => r.enabled)
+  for (const r of routines) {
+    const err = await saveRoutine({ ...r, options: { ...r.options, pausedUntil: until } })
+    if (err) {
+      notify('error', err)
+      return
+    }
+  }
+  notify('info', until ? 'All routines paused for 1 hour.' : 'Routines resumed.')
+}
+
+export async function deleteRoutine(routine: Routine): Promise<boolean> {
+  const ok = await confirmAction({
+    title: `Delete the routine “${routine.name}”?`,
+    body: 'It will no longer run. Its history is kept. This cannot be undone.',
+    confirmLabel: 'Delete routine',
+    danger: true,
+  })
+  if (!ok) return false
+  try {
+    await getApi().deleteRoutine(routine.id)
+    notify('ok', `Routine “${routine.name}” deleted.`)
+    return true
+  } catch (e) {
+    report(e)
+    return false
+  }
+}
+
+/** Runs a saved routine now (its conditions are not checked for a test run). */
+export async function testRunRoutine(routine: Routine): Promise<void> {
+  try {
+    const run = await getApi().runRoutine(routine.id)
+    notify(
+      run.status === 'failed' ? 'error' : run.reason ? 'warn' : 'info',
+      `Test run of “${routine.name}”: ${run.status}${run.reason ? `. ${run.reason}` : ''}`,
+    )
+  } catch (e) {
+    report(e)
   }
 }

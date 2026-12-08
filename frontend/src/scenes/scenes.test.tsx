@@ -165,7 +165,7 @@ describe('scene editor', () => {
     const dialog = screen.getByRole('alertdialog')
     expect(dialog).toHaveTextContent('Discard changes to this scene?')
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
     })
     expect(router.state.location.pathname).toBe('/scenes/scene-study')
     await act(async () => {

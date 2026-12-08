@@ -1010,8 +1010,9 @@ export class SimApi implements RoomApi {
 
   // ---- Climate --------------------------------------------------------------------
   async getClimateHistory(hours: number): Promise<ClimateReading[]> {
-    const h = Math.max(1, Math.min(24 * 7, hours))
-    const step = h <= 24 ? 10 : 60
+    const h = Math.max(1, Math.min(24 * 30, hours))
+    // About 145–240 points whatever the range: 10 min (24 h), 1 h (7 d), 3 h (30 d).
+    const step = h <= 24 ? 10 : h <= 24 * 7 ? 60 : 180
     const sensorId = this.data.sensors[0]?.id ?? 'S-01'
     return climateSeries(this.now(), h, step, this.data.climateOffset).map((p) => ({
       sensorId,

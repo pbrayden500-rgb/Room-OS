@@ -8,6 +8,8 @@ import './styles/components.css'
 import './styles/room.css'
 import './styles/controls.css'
 import './styles/scenes.css'
+import './styles/routines.css'
+import './styles/climate.css'
 import './styles/screens.css'
 import { App } from './app/App'
 

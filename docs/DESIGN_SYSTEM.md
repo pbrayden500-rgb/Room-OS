@@ -58,8 +58,14 @@
 | `--c-danger` | `#E26A5C` | Error, offline, destructive |
 | `--c-info` | `#9FB8C8` | Neutral information, "future" tags (sparingly) |
 | `--c-sim` | `#C9B98F` | Simulation badges (always with a dashed border) |
+| `--c-viz-temp` | `#D28A3A` | Chart line: temperature |
+| `--c-viz-humid` | `#4A95E6` | Chart line: humidity |
+| `--c-viz-band` | ivory at 5 % | Chart comfort-range wash |
+| `--c-viz-grid` / `--c-viz-axis` | `#303030` / `#474747` | Chart gridlines and baseline (hairlines) |
 
 Amber is the only accent on screen at rest. Status colours appear only where they carry meaning.
+
+Chart series colours are separate from the accent and status colours. They were checked with the dataviz palette validator against `--c-surface` `[VERIFIED by calculation, 2026-12-08]`: inside the dark lightness band (OKLCH L 0.48–0.70), chroma ≥ 0.1, colour-blind separation ΔE 26.3 (protan), normal-vision ΔE 30.1, and ≥ 3 : 1 contrast. Chart text (ticks, labels, values) always uses the text colours, never a series colour.
 
 ### 2.3 Contrast (WCAG 2.x relative luminance) `[VERIFIED by calculation, 2026-12-07]`
 

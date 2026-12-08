@@ -46,6 +46,8 @@ export interface RoomData {
   settings: Settings | null
   system: SystemStatus | null
   climate: ClimateReading | null
+  /** The last non-null reading, kept while the sensor is offline. */
+  lastClimate: ClimateReading | null
   /** Latest command result per device. */
   results: Record<string, CommandResult>
   /** Recent commands, scene activations and routine runs (newest first, max 40). */
@@ -73,6 +75,7 @@ const EMPTY: RoomData = {
   settings: null,
   system: null,
   climate: null,
+  lastClimate: null,
   results: {},
   activity: [],
 }
@@ -113,6 +116,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
       settings: s.settings,
       system: s.system,
       climate: s.climate,
+      lastClimate: s.climate ?? get().lastClimate,
     }),
 
   apply: (e) => {
@@ -160,7 +164,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
         set({ system: e.system })
         return
       case 'climate':
-        set({ climate: e.reading })
+        set((st) => ({ climate: e.reading, lastClimate: e.reading ?? st.lastClimate }))
         return
       case 'log':
         return

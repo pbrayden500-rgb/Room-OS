@@ -41,7 +41,7 @@ function ConfirmDialog() {
             data-autofocus
             onClick={() => finish(false)}
           >
-            Cancel
+            {req.cancelLabel ?? 'Cancel'}
           </button>
           <button
             type="button"

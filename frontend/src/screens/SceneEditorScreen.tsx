@@ -4,13 +4,14 @@
  * without sending anything; "Try on lights" sends it without saving, with Undo.
  */
 import { ArrowLeft, Copy, Play, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useMemo, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Screen } from '../app/Screen'
 import type { Device, DeviceState, Scene, StatePatch } from '../contracts/schemas'
 import { DeviceControls } from '../devices/DeviceSheet'
 import { rgbCss } from '../lib/color'
 import { newId } from '../lib/env'
+import { useUnsavedPrompt } from '../lib/useUnsavedPrompt'
 import { DeviceIcon, NamedIcon, SCENE_ICON_NAMES } from '../lib/icons'
 import { RoomView } from '../room/RoomView'
 import {
@@ -25,7 +26,6 @@ import {
 import { deleteScene, saveScene, tryActions, useCommandSource } from '../state/actions'
 import { notify } from '../state/notices'
 import { useRoom } from '../state/room'
-import { confirmAction } from '../state/ui'
 
 const EPOCH = new Date(0).toISOString()
 
@@ -96,23 +96,10 @@ export function SceneEditorScreen() {
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const done = useRef(false)
   const isNew = !id || id === 'new' || !scenes.some((s) => s.id === id)
   const dirty = JSON.stringify(draft) !== JSON.stringify(start)
 
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty && !done.current && currentLocation.pathname !== nextLocation.pathname,
-  )
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return
-    void confirmAction({
-      title: 'Discard changes to this scene?',
-      body: 'Your changes have not been saved.',
-      confirmLabel: 'Discard',
-      danger: true,
-    }).then((ok) => (ok ? blocker.proceed() : blocker.reset()))
-  }, [blocker])
+  const doneRef = useUnsavedPrompt(dirty, 'scene')
 
   // Lights in the scene show the scene; the others stay as they are.
   const previewStates = useMemo(() => {
@@ -176,7 +163,7 @@ export function SceneEditorScreen() {
       setError(err)
       return
     }
-    done.current = true
+    doneRef.current = true
     notify('ok', `Scene “${named.name}” saved.`)
     navigate('/scenes')
   }
@@ -185,7 +172,7 @@ export function SceneEditorScreen() {
     const existing = scenes.find((s) => s.id === draft.id)
     if (!existing) return
     if (await deleteScene(existing)) {
-      done.current = true
+      doneRef.current = true
       navigate('/scenes')
     }
   }

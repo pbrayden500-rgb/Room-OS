@@ -113,6 +113,7 @@ export interface RoomApi {
   listRoutineRuns(limit: number): Promise<RoutineRun[]>
 
   // Climate
+  /** `hours` is clamped to 1–720 (30 days). Oldest first. */
   getClimateHistory(hours: number): Promise<ClimateReading[]>
 
   // Room

@@ -79,7 +79,7 @@ All paths are under `/api/v1`. Bodies and responses use the schemas above. Owner
 | `saveRoutine(r)` / `deleteRoutine(id)` | `PUT /routines/{id}` / `DELETE /routines/{id}` | `Routine` | `Routine` / `204` |
 | `runRoutine(id)` | `POST /routines/{id}/run` | — | `RoutineRun` |
 | `listRoutineRuns(limit)` | `GET /routines/runs?limit=` | — | `RoutineRun[]` (newest first) |
-| `getClimateHistory(hours)` | `GET /climate/history?hours=` | — | `ClimateReading[]` |
+| `getClimateHistory(hours)` | `GET /climate/history?hours=` (1–720, clamped) | — | `ClimateReading[]`, oldest first, about 150–240 points (10 min, 1 h or 3 h apart) |
 | `saveRoom(m)` | `PUT /room` | `RoomManifest` | `RoomManifest` (server sets `version`) |
 | `listRoomVersions()` | `GET /room/versions` | — | `{ n, savedAt, by }[]` |
 | `restoreRoomVersion(n)` | `POST /room/versions/{n}/restore` | — | `RoomManifest` |
