@@ -69,15 +69,21 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  /* Status strip (panel and tablet only), link-lost banner (only while it shows), content.
+     Empty rows take no space. */
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
 
-[data-mode='phone'][data-orient='portrait'] .main {
-  grid-template-rows: minmax(0, 1fr);
+.main > .strip {
+  grid-row: 1;
 }
 
-[data-mode='desktop'] .main {
-  grid-template-rows: minmax(0, 1fr);
+.main > .link-banner {
+  grid-row: 2;
+}
+
+.main > .content {
+  grid-row: 3;
 }
 
 .content {
@@ -94,6 +100,11 @@
 
 .content--fixed {
   overflow: hidden;
+}
+
+/* The link-lost banner takes height from a screen built to fit exactly: let it scroll. */
+.main:has(> .link-banner) > .content--fixed {
+  overflow: auto;
 }
 
 /* Thin bar while a screen downloads on first visit. It appears only after a short delay,
@@ -465,21 +476,20 @@
 }
 
 /* ---- Link lost (ROOM OS unreachable) -------------------------------------- */
+/* In the layout, not floating: it pushes the content down rather than hiding any of it. */
 .link-banner {
-  position: fixed;
-  top: max(var(--sp-3), env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--z-toast);
-  width: min(560px, calc(100% - 2 * var(--sp-4)));
   display: flex;
   align-items: center;
   gap: var(--sp-3);
+  margin: var(--sp-2) var(--pad-x) 0;
   padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
   border-radius: var(--r-md);
   background: var(--c-raised);
   border: 1px solid var(--c-warn);
-  box-shadow: var(--shadow-float);
+}
+
+[data-mode='phone'][data-orient='portrait'] .link-banner {
+  margin-top: max(var(--sp-2), env(safe-area-inset-top));
 }
 
 .link-banner__icon {

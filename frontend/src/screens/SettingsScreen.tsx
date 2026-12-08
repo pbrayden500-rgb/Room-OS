@@ -25,6 +25,7 @@ import { ownerPin, requestPin, useOwner } from '../state/owner'
 import { usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
 import { confirmAction } from '../state/ui'
+import { BUILD_TARGET } from '../lib/env'
 
 const WALL_SLEEP = [
   { value: '30', label: '30 s' },
@@ -453,6 +454,27 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** The private Claude preview cannot download files, so it copies the configuration instead. */
+async function saveConfig() {
+  try {
+    const json = await getApi().exportConfig()
+    if (BUILD_TARGET === 'artifact') {
+      await navigator.clipboard.writeText(json)
+      notify('ok', 'Configuration copied. Paste it into a .json file to keep it.')
+    } else {
+      download(`room-os-config-${new Date().toISOString().slice(0, 10)}.json`, json)
+      notify('ok', 'Configuration file saved.')
+    }
+  } catch (e) {
+    notify(
+      'error',
+      e instanceof Error && e.name !== 'NotAllowedError'
+        ? e.message
+        : 'This browser did not allow copying. Nothing was saved.',
+    )
+  }
+}
+
 function BackupSection() {
   const fileRef = useRef<HTMLInputElement>(null)
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -482,18 +504,13 @@ function BackupSection() {
       <p className="t-sm t-muted">
         A configuration file holds groups, scenes, routines and the room layout. It contains no PIN,
         passwords or network details.
+        {BUILD_TARGET === 'artifact'
+          ? ' This preview cannot download files, so it copies instead.'
+          : ''}
       </p>
       <div className="settings__actions">
-        <button
-          type="button"
-          className="btn btn--outline"
-          onClick={async () => {
-            const json = await getApi().exportConfig()
-            download(`room-os-config-${new Date().toISOString().slice(0, 10)}.json`, json)
-            notify('ok', 'Configuration file saved.')
-          }}
-        >
-          Save configuration file
+        <button type="button" className="btn btn--outline" onClick={() => void saveConfig()}>
+          {BUILD_TARGET === 'artifact' ? 'Copy configuration' : 'Save configuration file'}
         </button>
         <button type="button" className="btn btn--outline" onClick={() => fileRef.current?.click()}>
           Restore from file

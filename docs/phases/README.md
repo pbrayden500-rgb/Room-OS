@@ -5,4 +5,5 @@ One file per phase or sub-phase, written at the end of that phase. Each record c
 | Record | Phase | Status |
 |---|---|---|
 | [PHASE-03A-INITIALIZATION.md](PHASE-03A-INITIALIZATION.md) | 3A — Initialization | **Approved** |
-| [PHASE-03B-DESIGN.md](PHASE-03B-DESIGN.md) | 3B — Design | Awaiting approval |
+| [PHASE-03B-DESIGN.md](PHASE-03B-DESIGN.md) | 3B — Design | **Approved** (with Phase 4 refinements) |
+| [PHASE-04-PROTOTYPE.md](PHASE-04-PROTOTYPE.md) | 4 — Interactive prototype (log: [PHASE-04-DEVLOG.md](PHASE-04-DEVLOG.md)) | Awaiting approval |

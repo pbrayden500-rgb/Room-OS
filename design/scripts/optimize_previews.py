@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Losslessly recompress the rendered previews (design/previews/*.png).
+"""Losslessly recompress the rendered previews (design/previews/**/*.png).
 
 Playwright writes unoptimised PNGs. This re-encodes them with zlib level 9
 and adaptive filtering via Pillow. Pixels are unchanged (verified below).
@@ -18,7 +18,7 @@ PREVIEWS = Path(__file__).resolve().parent.parent / "previews"
 
 def main() -> None:
     before = after = 0
-    for png in sorted(PREVIEWS.glob("*.png")):
+    for png in sorted(PREVIEWS.rglob("*.png")):
         size = png.stat().st_size
         with Image.open(png) as im:
             im.load()

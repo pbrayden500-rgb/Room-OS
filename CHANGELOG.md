@@ -5,7 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
-### Added — Phase 4: Interactive prototype (in progress, branch `phase-4/prototype`)
+### Added — Phase 4: Interactive prototype (complete, awaiting approval; branch `phase-4/prototype`)
 
 - M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.
 - M2: data contract (strict Zod schemas, `RoomApi`, events; JSON Schema in `docs/api/`; `docs/API_CONTRACT.md`) and the in-browser device simulator: seven provisional simulated lights, assumed/confirmed/unknown state, per-transport queues, faults, drift, toggle remotes, restart and clock trust, routine scheduler, climate, simulated battery, PIN and config import/export. Room store and boot states.
@@ -18,6 +18,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - M8 (part 1): screen sleep and wake (idle timers, simulated backlight, ambient clock, wake-shield that never passes the waking touch on), simulated battery toasts and critical countdown, owner PIN pad, Settings (display and sleep, room and time with Set time, owner PIN, assistant, simulated updates, configuration backup and restore, simulated restart, shutdown and erase, about) and the More screen.
 - M8 (part 2): first-run setup (simulation start, restore from file, demo shortcut, room name and owner PIN, units and sleep, simulated lights, placeholder room, summary), kiosk on-screen keyboard, Diagnostics (system, hubs, lights, recent activity, hardware tests) with labelled simulator controls.
 - M9 (part 1): screens other than Home, Devices and Scenes load on first visit; axe-core accessibility and overflow sweep over every screen at all seven viewports (WCAG 2.5.3 and ARIA fixes); link-lost state (banner, last known state, requests refused with a clear message, full reload on reconnect) with a simulator control; error screen for a screen that fails to load and a page-not-found screen.
+- M9 (part 2): link-lost banner placed in the layout; compact scene tiles fixed; Copy configuration in the private preview; preview-only `#demo` and `#panel` shortcuts; 35-image screenshot gallery (`design/previews/prototype/`); development-machine performance script (`npm run perf`); private owner-only Claude preview; phase record `docs/phases/PHASE-04-PROTOTYPE.md`. Phase 4 complete, awaiting approval.
 
 ### Changed — Phase 4
 
@@ -29,7 +30,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - `ROOM_ARTWORK_INTEGRATION.md` §5.1: suggested export from the owner's Blender model. Room-model work paused at the owner's request; the M7 room editor and artwork import wait for the Blender output.
 - Tokens: `[data-contrast="high"]` overrides (`--c-line`, `--c-line-strong`, `--c-text-muted`, contrast verified by calculation) and an explicit `[data-accent="amber"]` scope; `DESIGN_SYSTEM.md` §2.4 and `ACCESSIBILITY_SPECIFICATION.md` §1.1 updated; `SCREEN_INVENTORY.md` CU-01 as built.
 - M8: `POWER_MANAGEMENT_UI.md` §10 (as built), tokens `--c-black` and `--c-ambient-ink`, `SCREEN_INVENTORY.md` MO-01, ST-01 and PW-02/03/05 as built, `OPEN_QUESTIONS.md` Q-32 (settings unlock time). `SCREEN_INVENTORY.md` SU-01/02/04/05/06 and DG-01 as built.
-- M9: `RoomApi.link` / `onLinkChange` and the client-side `offline` error (`API_CONTRACT.md` §5.1).
+- M9: `RoomApi.link` / `onLinkChange` and the client-side `offline` error (`API_CONTRACT.md` §5.1). `ACCESSIBILITY_SPECIFICATION.md` §9 and `PERFORMANCE_BUDGET.md` §11a (Phase 4 results, development machine only); `frontend/README.md` rewritten.
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 

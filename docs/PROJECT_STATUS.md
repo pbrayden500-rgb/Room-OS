@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Current phase | **Phase 4 — Interactive prototype: in progress** (authorized 2026-12-07; milestones in `docs/phases/PHASE-04-DEVLOG.md`) |
+| Current phase | **Phase 4 — Interactive prototype: complete, awaiting owner approval** (authorized 2026-12-07; record `docs/phases/PHASE-04-PROTOTYPE.md`, log `docs/phases/PHASE-04-DEVLOG.md`) |
 | Next phase | Phase 5 — Software implementation (**not started**; needs explicit approval) |
 | Working branch | `phase-4/prototype` (from the approved 3B commit `d138498`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
 | Application code | Frontend prototype in `frontend/` (simulation only); no backend |
-| Deployed | No. Nothing published anywhere |
+| Deployed | No public deployment. A **private, owner-only Claude preview** of the prototype (simulation, placeholder art) exists for the iPhone review |
 
 ---
 
@@ -20,7 +20,7 @@
 | 1 | Product planning | ✅ Complete |
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
-| 4 | Interactive prototype | 🟡 **In progress** on `phase-4/prototype` |
+| 4 | Interactive prototype | 🟡 **Complete, awaiting approval** on `phase-4/prototype` (room editor and artwork import on hold for the Blender model) |
 | 5 | Software implementation | ⬜ Not started |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
@@ -77,7 +77,8 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | RF ceiling light protocols | ❓ Unknown |
 | Touch-to-wake, wake-shield on hardware | ❓ Unknown · 🧪 needs test (Phase 6) |
 | Room view performance on the Pi | ❓ Unknown · 🧪 needs test (Phase 6) |
-| Any performance number | 🎯 Target only, none measured |
+| Prototype tests | ✅ Unit 252/252; end-to-end 519 passed, 6 skipped, 0 failed; axe no violations (development container, 2026-12-08) |
+| Performance | 🖥️ Development-machine figures only (`PERFORMANCE_BUDGET.md` §11a); every Pi number is still a 🎯 target |
 
 ## 6. Known issues and owner actions
 
@@ -97,11 +98,11 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 ## 8. Immediate next steps
 
-1. Phase 4: M9 (polish, accessibility, responsive checks, code splitting, private review preview and the Phase 4 report; the M7 room editor and artwork import wait for the owner's Blender model) (`docs/PHASE_4_IMPLEMENTATION_PLAN.md`, progress in `docs/phases/PHASE-04-DEVLOG.md`), ending with the Phase 4 report and a stop for owner review.
-2. Owner switches GitHub's default branch to `main` (§6.1).
-3. Owner decision when convenient: Q-30 (should All lights → On restore the last scene?).
-4. Owner: the Blender room model (in progress). When ready, its renders (unlit background, one mask per light) or a GLB are integrated as described in `ROOM_ARTWORK_INTEGRATION.md`; they stay out of Git by default (Q-27).
-5. Phase 5 starts only after explicit approval of the Phase 4 report.
+1. **Owner:** review the Phase 4 prototype on the iPhone through the private preview (open it with `#demo`, or `#panel` for the panel's size; see `frontend/README.md`) and the screenshot gallery (`design/previews/prototype/`), then approve, or list changes.
+2. **Owner decisions when convenient:** Q-30 (All lights → On), Q-31 (comfort ranges), Q-32 (settings unlock time); Q-23/24/25/27 with the Blender model.
+3. Owner switches GitHub's default branch to `main` (§6.1).
+4. Owner: the Blender room model (in progress). When ready, its renders (unlit background, one mask per light) are integrated as described in `ROOM_ARTWORK_INTEGRATION.md`, and the on-hold room editor and artwork import are finished; the files stay out of Git by default (Q-27).
+5. Phase 5 (backend) starts only after explicit approval of the Phase 4 report. Nothing is merged into `main` without approval.
 
 ## 9. History
 
@@ -116,3 +117,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-08 | M7 (Customize: theme, accessibility, Home and room-view preferences, units) committed. Room editor and artwork import still on hold for the Blender model |
 | 2026-12-08 | M8 part 1 (screen sleep and wake-shield, simulated battery, owner PIN, Settings, More) committed |
 | 2026-12-08 | M8 part 2 (first-run setup, kiosk on-screen keyboard, Diagnostics and simulator controls) committed. M8 complete |
+| 2026-12-08 | M9 (code splitting, accessibility sweep, link-lost and error states, layout fixes, screenshot gallery, private preview, development-machine measurements) committed. **Phase 4 complete; awaiting approval** |

@@ -58,6 +58,7 @@ export function AppShell() {
       ) : null}
       <div className="main">
         {mode !== 'desktop' && !phonePortrait ? <StatusStrip /> : null}
+        <LinkBanner />
         <main
           id="main"
           className={`content${fixedHome ? ' content--fixed' : ''}`}
@@ -75,7 +76,6 @@ export function AppShell() {
           ))}
         </nav>
       ) : null}
-      <LinkBanner />
       <SheetHost />
       <ConfirmHost />
       <Toaster />

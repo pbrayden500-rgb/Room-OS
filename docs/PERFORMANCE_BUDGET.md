@@ -124,6 +124,25 @@ Every number below is a **target or initial budget**. They are verified (or revi
 
 The 3A tiers for a 3D room (DPR scaling, bloom, quality tiers) apply only if the optional 3D view is built later.
 
+## 11a. Phase 4 development-machine measurements (not Raspberry Pi results)
+
+Measured on 2026-12-08 with `npm run perf` (`frontend/tools/measure-performance.mjs`) against the production build of app version 0.4.0-prototype, in headless Chromium 158 with software rendering on a 4-core Intel Xeon (2.3 GHz) cloud container with 16.9 GB of RAM, at the panel's 1024 × 576 layout. The "4× CPU" runs slow the page's processor with Chromium's throttling: a rough stress hint, **not** a Pi simulation (the Pi 5's real speed, GPU and display path differ). **None of these numbers fills a "Measured" column above**; those wait for the Pi in Phase 6.
+
+| What | 1× CPU | 4× CPU | Related target |
+|---|---|---|---|
+| First contentful paint | 68 ms | 208 ms | Phone page load ≤ 2 s (§5) |
+| Navigation to Home with room hotspots shown (wall clock) | 155 ms | 625 ms | — |
+| Long tasks while loading | 0 | 2 (341 ms in total) | — |
+| Idle on Home, 10 s: main-thread busy | 0 % | 0 % | Idle CPU ≤ 10 % (§3) |
+| Idle on Home, 10 s: layouts / style recalculations | 0 / 0 | 0 / 0 | No continuous rendering (directive §13) |
+| Tap on a light's switch → changed card drawn (20 taps) | median 2.1 ms, p95 3.6 ms, max 6.9 ms | median 9.6 ms, p95 17.9 ms, max 27.1 ms | Touch to visual acknowledgement ≤ 100 ms (§4) |
+| Frame intervals during three scene changes on Home (≈ 270 frames) | median 16.7 ms, max 16.8 ms, none > 50 ms | median 16.7 ms, max 66.7 ms, 1 > 50 ms | ≥ 30 FPS, no frame > 50 ms (§3) |
+| JS heap after load → after visiting every screen three times (after garbage collection) | 5.9 MB → 6.8 MB | 6.0 MB → 6.9 MB | No leaks (§2) |
+
+Build sizes (`npm run build`, gzip level 9 as measured by the script): first-load JS 609.3 KB (184.9 KB gzip; budget 250 KB), first-load CSS 77 KB (14.2 KB gzip), 20 lazily loaded chunks totalling 35.9 KB gzip (largest 4.4 KB), fonts 82.9 KB (budget 200 KB), placeholder room art 639.6 KB in 74 WebP files. Vite's own report gives 191.5 KB gzip for the same first-load script (it compresses at a different level).
+
+What these show: the prototype does no work while idle (timers only read the clock; nothing redraws), and the first bundle is within budget. What they do not show: real Pi CPU and GPU load, Chromium's memory on the Pi, the touchscreen's input latency, and the room view's cost at the panel's real 1280 × 720 pixels with hardware compositing. Those are Phase 6 tests.
+
 ## 12. Measurement methods (Phase 6)
 
 | Metric | Method |

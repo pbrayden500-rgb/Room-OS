@@ -25,7 +25,8 @@
     "schemas": "UPDATE_SCHEMAS=1 vitest run src/contracts",
     "screenshots": "playwright test --config playwright.screens.config.ts --trace off",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
-    "room:placeholder": "node tools/placeholder-room/generate.ts"
+    "room:placeholder": "node tools/placeholder-room/generate.ts",
+    "perf": "node tools/measure-performance.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.1",

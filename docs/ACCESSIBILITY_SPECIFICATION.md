@@ -121,3 +121,19 @@ The wireframes were checked by eye for these distinctions; a colour-vision-defic
 | Colour-vision simulation | Screenshot filters in visual tests | 4 |
 | Target sizes | Playwright measures interactive element boxes ≥ token minimums | 4 |
 | Readability at distance and at night | Owner, on the panel | 6 |
+
+## 9. Phase 4 results (prototype, 2026-12-08)
+
+| Check | Result |
+|---|---|
+| axe-core 4.14.1 (`@axe-core/playwright`), WCAG 2.0/2.1/2.2 A and AA rule tags | `e2e/a11y.spec.ts`: 16 routes (every screen, both editors as new and existing items, page-not-found), kiosk Home, the device sheet, the PIN dialog, first-run setup, the link-lost banner, and high contrast with larger text, each at all 7 viewports: **no violations** in the final run. The first run found 2 rules failing and both were fixed: `label-content-name-mismatch` (WCAG 2.5.3) on scene, group, light and routine buttons, whose accessible names did not contain their visible words; `aria-prohibited-attr` on the setup progress dots (now a labelled `progressbar`) |
+| Horizontal overflow | Checked on every route at every viewport (same file) and in each feature test: none |
+| Target sizes | Playwright measures navigation, hotspots, sheet controls, PIN keys, setup and settings controls against the mode's minimum (panel 60 px, tablet 48, phone 44, desktop 40): passing |
+| Keyboard | Automated: sheets keep Tab focus inside and return focus to the opener on Escape, sliders take arrow/Home/End keys, the PIN pad takes digits, Backspace and Enter, the climate chart can be read with the keyboard, skip link. A full manual keyboard walkthrough has **not** been done |
+| Reduced motion | The sweep runs with `reducedMotion: reduce`; strobe is disabled and the Motion setting is tested |
+| High contrast | `[data-contrast="high"]` contrast ratios calculated (`DESIGN_SYSTEM.md` §2.4) and swept with axe |
+| VoiceOver on iPhone | **Not done** (needs the owner's iPhone; listed for the owner's review) |
+| Colour-vision simulation screenshots | **Not done**; state never relies on colour alone (text labels and icons on every state, §5) |
+| Readability at distance and at night on the panel | Phase 6 (needs the hardware) |
+
+Automated checks find only part of the problems a person meets; a manual pass with VoiceOver remains necessary.
