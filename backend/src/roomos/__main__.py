@@ -36,7 +36,7 @@ def serve() -> None:
         port=config.port,
         log_config=None,  # our JSON logging
         access_log=False,
-        ws="websockets",
+        ws="websockets-sansio",
         ws_ping_interval=20,
         ws_ping_timeout=20,
         timeout_graceful_shutdown=10,

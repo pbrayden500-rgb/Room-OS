@@ -44,6 +44,18 @@ uv run room-os export-openapi        # refresh docs/api/openapi.json after an AP
 
 `tests/test_api.py::test_committed_openapi_is_current` fails when `docs/api/openapi.json` is stale.
 
+## Measure
+
+```bash
+uv run python tools/measure.py --idle-seconds 60 --soak-minutes 15 --out /tmp/measure.json
+```
+
+Starts its own copy of the service (throw-away data, simulated inventory), then records start-up
+time, idle CPU and memory, REST and WebSocket latency, command handling, a burst against the rate
+limit, 20 screens receiving the same events, an optional soak run and the graceful stop. Linux only. Results describe the machine it runs
+on; the committed results in `docs/performance/` are from a development container, **not** a
+Raspberry Pi.
+
 ## Configuration (environment variables)
 
 All variables are optional. On the Pi they will live in `/etc/room-os/room-os.env` (Phase 6). No
@@ -73,7 +85,7 @@ Argon2id hash.
 ```
 src/roomos/
   config.py, logs.py, timeutil.py     settings, JSON logging, time helpers
-  models/   contracts.py              the API contract (Pydantic, mirrors frontend/src/api/contracts.ts)
+  models/   contracts.py              the API contract (Pydantic; mirrors frontend/src/contracts/schemas.ts)
             room.py, events.py        room manifest; snapshot, events and WebSocket messages
   core/     db.py                     SQLite (WAL) on one worker thread, versioned migrations
             events.py                 event bus: one global seq, bounded per-client queues

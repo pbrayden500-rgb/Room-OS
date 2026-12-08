@@ -8,8 +8,8 @@ WebSocket `/api/v1/ws`: live events for one client.
 3. Every later message is `{seq, event}`, `seq` rising by one. A client that sees a gap, or whose
    connection drops, reconnects and receives a fresh snapshot (automatic resynchronisation).
 4. Clients send `{"type":"ping"}` about every 15 s and get `{"type":"pong"}`; the server closes a
-   connection that stays silent for 60 s. A client too slow to keep up is disconnected (code 4408)
-   rather than allowed to hold memory.
+   connection that stays silent for 60 s, and a client too slow to keep up, with code 4408, rather
+   than let it hold memory.
 """
 
 from __future__ import annotations
@@ -75,6 +75,10 @@ async def events(ws: WebSocket) -> None:
                 done, _ = await asyncio.wait({getter, reader}, return_when=asyncio.FIRST_COMPLETED)
                 if reader in done:
                     getter.cancel()
+                    # A client that stopped pinging is told why; one that already left, or was
+                    # signed out (4401, sent by the reader), makes this a no-op.
+                    with contextlib.suppress(Exception):
+                        await ws.close(CLOSE_TOO_SLOW, "No ping for 60 s")
                     break
                 item = getter.result()
                 if item is None:

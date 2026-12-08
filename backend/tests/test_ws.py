@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from roomos.api import ws as ws_mod
 from roomos.core import events as events_mod
 
 from .conftest import phone_for, ws_headers
@@ -142,6 +143,17 @@ def test_signed_out_socket_is_closed(ready_panel: TestClient) -> None:
         with pytest.raises(WebSocketDisconnect) as exc:
             drain(ws)
         assert exc.value.code == 4401
+
+
+def test_silent_socket_is_closed_4408(
+    ready_panel: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ws_mod, "IDLE_TIMEOUT_S", 0.2)
+    with ready_panel.websocket_connect(WS, headers=ws_headers(ready_panel)) as ws:
+        recv(ws)
+        with pytest.raises(WebSocketDisconnect) as exc:
+            drain(ws)  # no ping is sent
+        assert exc.value.code == 4408
 
 
 async def test_slow_subscriber_is_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
