@@ -1,0 +1,1134 @@
+{
+  "format": "room-os-inventory",
+  "formatVersion": 1,
+  "name": "Bedroom (simulated, provisional)",
+  "notes": "EVERYTHING HERE IS SIMULATED AND PROVISIONAL. Seven logical lights stand in for the owner's controllers until each is tested on real hardware (Phase 7). RF protocol unknown; IR remote buttons unknown; Govee read-back unverified. The bedroom model has 11 visual lighting zones; they are the room manifest's elements and may share controllers.",
+  "hubs": [
+    {
+      "id": "broadlink-rm4",
+      "name": "BroadLink RM4 Mini (IR + HTS2)",
+      "transport": "ir",
+      "adapter": "simulated",
+      "note": "Simulated IR blaster and sensor hub."
+    },
+    {
+      "id": "rf-bridge",
+      "name": "RF bridge (provisional)",
+      "transport": "rf",
+      "adapter": "simulated",
+      "note": "Hardware not chosen and protocol unknown. Purely simulated."
+    },
+    {
+      "id": "ble",
+      "name": "Bluetooth (Raspberry Pi 5)",
+      "transport": "ble",
+      "adapter": "simulated",
+      "note": "Simulated Bluetooth Low Energy link."
+    }
+  ],
+  "profiles": {
+    "rf-ceiling-provisional": {
+      "power": {
+        "mode": "discrete"
+      },
+      "brightness": {
+        "mode": "stepped",
+        "min": 10,
+        "max": 100,
+        "steps": 10
+      },
+      "colorTemp": {
+        "mode": "presets",
+        "minK": 3000,
+        "maxK": 6000,
+        "presets": [
+          3000,
+          4000,
+          6000
+        ]
+      }
+    },
+    "ir-accent-discrete-provisional": {
+      "power": {
+        "mode": "discrete"
+      },
+      "brightness": {
+        "mode": "stepped",
+        "min": 20,
+        "max": 100,
+        "steps": 5
+      },
+      "color": {
+        "mode": "presets",
+        "presets": [
+          {
+            "name": "Red",
+            "rgb": {
+              "r": 255,
+              "g": 0,
+              "b": 0
+            }
+          },
+          {
+            "name": "Orange",
+            "rgb": {
+              "r": 255,
+              "g": 96,
+              "b": 0
+            }
+          },
+          {
+            "name": "Amber",
+            "rgb": {
+              "r": 255,
+              "g": 150,
+              "b": 20
+            }
+          },
+          {
+            "name": "Yellow",
+            "rgb": {
+              "r": 255,
+              "g": 220,
+              "b": 0
+            }
+          },
+          {
+            "name": "Green",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 0
+            }
+          },
+          {
+            "name": "Mint",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 140
+            }
+          },
+          {
+            "name": "Cyan",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 255
+            }
+          },
+          {
+            "name": "Sky",
+            "rgb": {
+              "r": 0,
+              "g": 140,
+              "b": 255
+            }
+          },
+          {
+            "name": "Blue",
+            "rgb": {
+              "r": 0,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Violet",
+            "rgb": {
+              "r": 130,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Purple",
+            "rgb": {
+              "r": 200,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Pink",
+            "rgb": {
+              "r": 255,
+              "g": 0,
+              "b": 140
+            }
+          },
+          {
+            "name": "Warm white",
+            "rgb": {
+              "r": 255,
+              "g": 180,
+              "b": 110
+            }
+          },
+          {
+            "name": "White",
+            "rgb": {
+              "r": 255,
+              "g": 255,
+              "b": 255
+            }
+          }
+        ]
+      },
+      "effects": {
+        "list": [
+          {
+            "id": "flash",
+            "name": "Flash",
+            "animated": true
+          },
+          {
+            "id": "strobe",
+            "name": "Strobe",
+            "animated": true
+          },
+          {
+            "id": "fade",
+            "name": "Fade",
+            "animated": true
+          },
+          {
+            "id": "smooth",
+            "name": "Smooth",
+            "animated": true
+          }
+        ]
+      }
+    },
+    "govee-h617a-provisional": {
+      "power": {
+        "mode": "discrete"
+      },
+      "brightness": {
+        "mode": "continuous",
+        "min": 1,
+        "max": 100
+      },
+      "color": {
+        "mode": "rgb"
+      },
+      "colorTemp": {
+        "mode": "continuous",
+        "minK": 2700,
+        "maxK": 6500
+      },
+      "effects": {
+        "list": [
+          {
+            "id": "rainbow",
+            "name": "Rainbow",
+            "animated": true
+          },
+          {
+            "id": "breathe",
+            "name": "Breathe",
+            "animated": true
+          },
+          {
+            "id": "gradient",
+            "name": "Gradient",
+            "animated": false
+          },
+          {
+            "id": "candle",
+            "name": "Candlelight",
+            "animated": true
+          },
+          {
+            "id": "aurora",
+            "name": "Aurora",
+            "animated": true
+          }
+        ]
+      }
+    },
+    "ir-accent-toggle-provisional": {
+      "power": {
+        "mode": "toggle"
+      },
+      "brightness": {
+        "mode": "stepped",
+        "min": 20,
+        "max": 100,
+        "steps": 5
+      },
+      "color": {
+        "mode": "presets",
+        "presets": [
+          {
+            "name": "Red",
+            "rgb": {
+              "r": 255,
+              "g": 0,
+              "b": 0
+            }
+          },
+          {
+            "name": "Orange",
+            "rgb": {
+              "r": 255,
+              "g": 96,
+              "b": 0
+            }
+          },
+          {
+            "name": "Amber",
+            "rgb": {
+              "r": 255,
+              "g": 150,
+              "b": 20
+            }
+          },
+          {
+            "name": "Yellow",
+            "rgb": {
+              "r": 255,
+              "g": 220,
+              "b": 0
+            }
+          },
+          {
+            "name": "Green",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 0
+            }
+          },
+          {
+            "name": "Mint",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 140
+            }
+          },
+          {
+            "name": "Cyan",
+            "rgb": {
+              "r": 0,
+              "g": 255,
+              "b": 255
+            }
+          },
+          {
+            "name": "Sky",
+            "rgb": {
+              "r": 0,
+              "g": 140,
+              "b": 255
+            }
+          },
+          {
+            "name": "Blue",
+            "rgb": {
+              "r": 0,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Violet",
+            "rgb": {
+              "r": 130,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Purple",
+            "rgb": {
+              "r": 200,
+              "g": 0,
+              "b": 255
+            }
+          },
+          {
+            "name": "Pink",
+            "rgb": {
+              "r": 255,
+              "g": 0,
+              "b": 140
+            }
+          },
+          {
+            "name": "Warm white",
+            "rgb": {
+              "r": 255,
+              "g": 180,
+              "b": 110
+            }
+          },
+          {
+            "name": "White",
+            "rgb": {
+              "r": 255,
+              "g": 255,
+              "b": 255
+            }
+          }
+        ]
+      },
+      "effects": {
+        "list": [
+          {
+            "id": "flash",
+            "name": "Flash",
+            "animated": true
+          },
+          {
+            "id": "strobe",
+            "name": "Strobe",
+            "animated": true
+          },
+          {
+            "id": "fade",
+            "name": "Fade",
+            "animated": true
+          },
+          {
+            "id": "smooth",
+            "name": "Smooth",
+            "animated": true
+          }
+        ]
+      }
+    }
+  },
+  "devices": [
+    {
+      "id": "L-04",
+      "name": "Central ceiling 1",
+      "location": "Ceiling, centre",
+      "controller": "RF ceiling light (L-04)",
+      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
+      "transport": "rf",
+      "hubId": "rf-bridge",
+      "feedback": "none",
+      "profile": "rf-ceiling-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "centre ceiling",
+        "ceiling one",
+        "main light"
+      ],
+      "adapter": "simulated",
+      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "simulation": {
+        "initial": {
+          "power": false,
+          "brightness": 80,
+          "mode": "white",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 4000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-05",
+      "name": "Central ceiling 2",
+      "location": "Ceiling, centre",
+      "controller": "RF ceiling light (L-05)",
+      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
+      "transport": "rf",
+      "hubId": "rf-bridge",
+      "feedback": "none",
+      "profile": "rf-ceiling-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "ceiling two",
+        "main lights"
+      ],
+      "adapter": "simulated",
+      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "simulation": {
+        "initial": {
+          "power": false,
+          "brightness": 80,
+          "mode": "white",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 4000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-06",
+      "name": "Desk ceiling",
+      "location": "Ceiling above the desk",
+      "controller": "RF ceiling light (L-06)",
+      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
+      "transport": "rf",
+      "hubId": "rf-bridge",
+      "feedback": "none",
+      "profile": "rf-ceiling-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "desk light",
+        "desk"
+      ],
+      "adapter": "simulated",
+      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 40,
+          "mode": "white",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-07",
+      "name": "Fish tank ceiling",
+      "location": "Ceiling above the fish tank",
+      "controller": "RF ceiling light (L-07)",
+      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
+      "transport": "rf",
+      "hubId": "rf-bridge",
+      "feedback": "none",
+      "profile": "rf-ceiling-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "fish tank",
+        "tank light"
+      ],
+      "adapter": "simulated",
+      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "simulation": {
+        "initial": {
+          "power": false,
+          "brightness": 60,
+          "mode": "white",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 4000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-03",
+      "name": "Bed strip",
+      "location": "Behind the bed (provisional)",
+      "controller": "Govee H617A",
+      "model": "Govee H617A RGBIC LED strip",
+      "transport": "ble",
+      "hubId": "ble",
+      "feedback": "readback",
+      "profile": "govee-h617a-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "bed lights",
+        "bed light",
+        "bed",
+        "strip",
+        "led strip",
+        "govee"
+      ],
+      "adapter": "simulated",
+      "notes": "Read-back over Bluetooth is unverified. A successful Bluetooth write alone is not treated as confirmation.",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 55,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 140,
+            "b": 40
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-01",
+      "name": "Accent A",
+      "location": "Desk (provisional)",
+      "controller": "Infrared device A",
+      "model": "IR LED controller — model unknown",
+      "transport": "ir",
+      "hubId": "broadlink-rm4",
+      "feedback": "none",
+      "profile": "ir-accent-discrete-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "monitor lights",
+        "monitor bars",
+        "accent a",
+        "ir a"
+      ],
+      "adapter": "simulated",
+      "notes": "Example mapping: drives two monitor light bars (placeholder). One-way infrared.",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 60,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 150,
+            "b": 20
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L-02",
+      "name": "Accent B",
+      "location": "Wall art (provisional)",
+      "controller": "Infrared device B",
+      "model": "IR LED controller — model unknown",
+      "transport": "ir",
+      "hubId": "broadlink-rm4",
+      "feedback": "none",
+      "profile": "ir-accent-toggle-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "picture lights",
+        "frames",
+        "accent b",
+        "ir b"
+      ],
+      "adapter": "simulated",
+      "notes": "Example mapping: drives three picture lights (placeholder). Modelled with a single power toggle button (unconfirmed).",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 40,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 3000,
+          "effect": null
+        },
+        "unknownAtStart": true
+      }
+    }
+  ],
+  "sensors": [
+    {
+      "id": "S-01",
+      "name": "Room climate",
+      "model": "BroadLink HTS2 (via RM4 Mini)",
+      "hubId": "broadlink-rm4",
+      "metrics": [
+        "temperature",
+        "humidity"
+      ],
+      "adapter": "simulated"
+    }
+  ],
+  "defaults": {
+    "groups": [
+      {
+        "id": "ceiling",
+        "name": "Ceiling",
+        "icon": "lamp-ceiling",
+        "deviceIds": [
+          "L-04",
+          "L-05",
+          "L-06",
+          "L-07"
+        ]
+      },
+      {
+        "id": "accents",
+        "name": "Accents",
+        "icon": "sparkles",
+        "deviceIds": [
+          "L-03",
+          "L-01",
+          "L-02"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene-gaming",
+        "name": "Gaming",
+        "icon": "gamepad-2",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": true,
+              "brightness": 70,
+              "color": {
+                "r": 0,
+                "g": 200,
+                "b": 180
+              }
+            }
+          },
+          {
+            "deviceId": "L-01",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "color": {
+                "r": 255,
+                "g": 0,
+                "b": 0
+              }
+            }
+          },
+          {
+            "deviceId": "L-02",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 130,
+                "g": 0,
+                "b": 255
+              }
+            }
+          },
+          {
+            "deviceId": "L-06",
+            "patch": {
+              "power": true,
+              "brightness": 20,
+              "colorTemp": 3000
+            }
+          },
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-07",
+            "patch": {
+              "power": false
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-movie",
+        "name": "Movie",
+        "icon": "film",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": true,
+              "brightness": 25,
+              "color": {
+                "r": 30,
+                "g": 50,
+                "b": 200
+              }
+            }
+          },
+          {
+            "deviceId": "L-02",
+            "patch": {
+              "power": true,
+              "brightness": 20,
+              "color": {
+                "r": 255,
+                "g": 180,
+                "b": 110
+              }
+            }
+          },
+          {
+            "deviceId": "L-01",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-06",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-07",
+            "patch": {
+              "power": false
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-study",
+        "name": "Study",
+        "icon": "book-open",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "colorTemp": 4000
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "colorTemp": 4000
+            }
+          },
+          {
+            "deviceId": "L-06",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "colorTemp": 4000
+            }
+          },
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-01",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-02",
+            "patch": {
+              "power": false
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-relax",
+        "name": "Relax",
+        "icon": "coffee",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 255,
+                "g": 140,
+                "b": 40
+              }
+            }
+          },
+          {
+            "deviceId": "L-02",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 255,
+                "g": 180,
+                "b": 110
+              }
+            }
+          },
+          {
+            "deviceId": "L-06",
+            "patch": {
+              "power": true,
+              "brightness": 30,
+              "colorTemp": 3000
+            }
+          },
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-01",
+            "patch": {
+              "power": false
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-sleep",
+        "name": "Sleep",
+        "icon": "moon",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": true,
+              "brightness": 8,
+              "color": {
+                "r": 255,
+                "g": 80,
+                "b": 20
+              }
+            }
+          },
+          {
+            "deviceId": "L-01",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-02",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-06",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L-07",
+            "patch": {
+              "power": false
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-morning",
+        "name": "Morning",
+        "icon": "sunrise",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L-04",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "colorTemp": 6000
+            }
+          },
+          {
+            "deviceId": "L-05",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "colorTemp": 6000
+            }
+          },
+          {
+            "deviceId": "L-07",
+            "patch": {
+              "power": true,
+              "brightness": 60,
+              "colorTemp": 4000
+            }
+          },
+          {
+            "deviceId": "L-03",
+            "patch": {
+              "power": true,
+              "brightness": 60,
+              "colorTemp": 5000
+            }
+          }
+        ],
+        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      }
+    ],
+    "routines": [
+      {
+        "id": "routine-wake",
+        "name": "Weekday wake-up",
+        "enabled": true,
+        "trigger": {
+          "type": "time",
+          "time": "07:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "type": "scene",
+            "sceneId": "scene-morning"
+          }
+        ],
+        "options": {
+          "catchUpMin": 10,
+          "skipNext": false,
+          "pausedUntil": null
+        },
+        "createdAt": "2026-12-07T00:00:00.000Z",
+        "updatedAt": "2026-12-07T00:00:00.000Z"
+      },
+      {
+        "id": "routine-lights-out",
+        "name": "Lights out",
+        "enabled": true,
+        "trigger": {
+          "type": "time",
+          "time": "23:30",
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "conditions": [],
+        "actions": [
+          {
+            "type": "allOff"
+          }
+        ],
+        "options": {
+          "catchUpMin": 10,
+          "skipNext": false,
+          "pausedUntil": null
+        },
+        "createdAt": "2026-12-07T00:00:00.000Z",
+        "updatedAt": "2026-12-07T00:00:00.000Z"
+      },
+      {
+        "id": "routine-sunset",
+        "name": "Sunset glow",
+        "enabled": false,
+        "trigger": {
+          "type": "sun",
+          "event": "sunset",
+          "offsetMin": -15,
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "conditions": [
+          {
+            "type": "anyLightOn",
+            "value": false
+          }
+        ],
+        "actions": [
+          {
+            "type": "scene",
+            "sceneId": "scene-relax"
+          }
+        ],
+        "options": {
+          "catchUpMin": 10,
+          "skipNext": false,
+          "pausedUntil": null
+        },
+        "createdAt": "2026-12-07T00:00:00.000Z",
+        "updatedAt": "2026-12-07T00:00:00.000Z"
+      }
+    ]
+  }
+}
