@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - M5: balanced Home dashboard (greeting with assistant shortcut, four scenes, widget slot, master power, room view; no scrolling on the panel); Scenes library with run-at-once and Undo, favourites and capture; scene editor with capability-driven controls, a no-send room preview, "Try on lights" and unsaved-changes protection.
 - M6 (part 1): Routines list and editor (time, sun, climate and manual triggers; conditions; actions; skip next, pause all 1 h, catch-up; held while the clock is not set; test run; history); Climate screen with current values, comfort ranges, a source card and a 24 h / 7 d / 30 d history (two single-axis SVG charts with a shared crosshair, keyboard reading and a table view).
 - M6 (part 2): simulated rule-based Assistant (the six example requests, refusals outside the whitelist, Run for multi-light changes, routine drafts opened in the editor and never saved, results that say what was sent) and simulated Music sync (honest per-light support, Pulse/Colour cycle/Ambient/Strobe, sensitivity, level meter, Start/Stop restoring previous states, strobe ≤ 3 flashes per second and disabled with reduced motion, no flashing preview); Home music widget.
+- M7: Customize screen (accent, motion, larger text, new high-contrast outlines, light markers, Home greeting, widget and chosen/ordered scenes, room-view preferences, room-wide units and clock, reset with confirmation). The room editor and artwork import remain on hold for the owner's Blender model.
 
 ### Changed — Phase 4
 
@@ -23,6 +24,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - `COMPONENT_SPECIFICATION.md`: ClimateChart is two stacked single-axis charts (no dual axis) with chart colour tokens; `DESIGN_SYSTEM.md`: chart tokens; `API_CONTRACT.md`: climate history up to 720 h; `OPEN_QUESTIONS.md`: Q-31 (comfort ranges) added. Confirmation dialogs can name their safe button ("Keep editing").
 - Assistant contract: `AssistantRequest.run` and result status `proposed`; `INTERACTION_SPECIFICATION.md` §13–14 and `SCREEN_INVENTORY.md` (AI-01, MU-01 built simulated in Phase 4).
 - `ROOM_ARTWORK_INTEGRATION.md` §5.1: suggested export from the owner's Blender model. Room-model work paused at the owner's request; the M7 room editor and artwork import wait for the Blender output.
+- Tokens: `[data-contrast="high"]` overrides (`--c-line`, `--c-line-strong`, `--c-text-muted`, contrast verified by calculation) and an explicit `[data-accent="amber"]` scope; `DESIGN_SYSTEM.md` §2.4 and `ACCESSIBILITY_SPECIFICATION.md` §1.1 updated; `SCREEN_INVENTORY.md` CU-01 as built.
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 

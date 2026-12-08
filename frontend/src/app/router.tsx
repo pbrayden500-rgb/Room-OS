@@ -10,6 +10,7 @@ import { AppShell } from './AppShell'
 import { AssistantScreen } from '../screens/AssistantScreen'
 import { ClimateScreen } from '../screens/ClimateScreen'
 import { MusicScreen } from '../screens/MusicScreen'
+import { CustomizeScreen } from '../screens/CustomizeScreen'
 import { Planned } from './Planned'
 
 const p = (title: string, milestone: string) => <Planned title={title} milestone={milestone} />
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: 'routines/:id', element: <RoutineEditorScreen /> },
       { path: 'climate', element: <ClimateScreen /> },
       { path: 'music', element: <MusicScreen /> },
+      { path: 'customize', element: <CustomizeScreen /> },
       {
         path: 'more',
         element: (
@@ -38,6 +40,9 @@ export const routes: RouteObject[] = [
               </Link>
               <Link className="chip" to="/music">
                 Music sync
+              </Link>
+              <Link className="chip" to="/customize">
+                Customize
               </Link>
             </nav>
           </Planned>

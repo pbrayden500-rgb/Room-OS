@@ -18,6 +18,7 @@ ROOM OS is a single-owner product, but accessibility also means: readable from b
 
 - Text meets 4.5 : 1 (3 : 1 for ≥ 24 px or ≥ 18.66 px bold). All text tokens pass on all surfaces except `--c-text-faint`, which is restricted to decoration and disabled states (`DESIGN_SYSTEM.md` §2.3).
 - Non-text UI (control borders, focus rings, state rings, slider thumbs) meets 3 : 1 against adjacent colours.
+- **High-contrast outlines** setting (Customize): card and control outlines rise to ≥ 3 : 1 and secondary text to ≥ 8.7 : 1 on every surface (`DESIGN_SYSTEM.md` §2.4).
 - Text over the room image always sits on a scrim or pill (`rgba(16,16,15,.7)` or darker) so contrast does not depend on the artwork.
 - Night dimming lowers backlight, not contrast tokens.
 

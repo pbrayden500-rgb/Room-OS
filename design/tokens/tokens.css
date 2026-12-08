@@ -133,6 +133,13 @@
 }
 
 /* ---- Accent options (DESIGN_SYSTEM §2.4); amber is the default ---------- */
+[data-accent="amber"] {
+  --c-accent: #e89a42;
+  --c-accent-tint: rgba(232, 154, 66, 0.14);
+  --c-accent-line: rgba(232, 154, 66, 0.45);
+  --c-accent-glow: rgba(232, 154, 66, 0.30);
+}
+
 [data-accent="ivory"] {
   --c-accent: #f3d4a3;
   --c-accent-tint: rgba(243, 212, 163, 0.14);
@@ -162,6 +169,13 @@
   --c-accent-tint: rgba(216, 180, 106, 0.14);
   --c-accent-line: rgba(216, 180, 106, 0.45);
   --c-accent-glow: rgba(216, 180, 106, 0.30);
+}
+
+/* ---- High-contrast outlines (Customize → Accessibility) ------------------ */
+[data-contrast="high"] {
+  --c-line: rgba(241, 239, 234, 0.38);   /* ≥ 3.1 : 1 on every surface */
+  --c-line-strong: rgba(241, 239, 234, 0.55); /* ≥ 5 : 1 */
+  --c-text-muted: #c9c4b9;               /* ≥ 8.7 : 1 */
 }
 
 /* ---- Larger text (+20 %, ACCESSIBILITY_SPECIFICATION §1.2) ------------- */

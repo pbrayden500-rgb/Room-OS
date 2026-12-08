@@ -63,9 +63,9 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 
 | ID | Screen | Purpose and key content | Special states | Wireframes | Build |
 |---|---|---|---|---|---|
-| R-01 | Room editor | Tool column (Move, Glow, Art, Hit, Day); canvas with safe area, hit areas and overlay handles; inspector (name, coordinates, nudge pad, overlay type, strength); Replace artwork; Save/Discard; placeholder warning | Unsaved changes indicator; validation errors block save | P-11 | 4 |
-| R-02 | Replace artwork wizard | Choose files → validate → server re-encode (metadata stripped) → preview with current hotspots → confirm | Aspect or framing change → positions flagged for review | — | 4 (local) / 5 (upload) |
-| CU-01 | Customize | Accent (curated set), theme, motion (Full/Reduced/Off), Home widgets (toggle and reorder), accessibility (larger text, hotspot labels, high-contrast outlines), units and clock format | — | P-12 | 4 |
+| R-01 | Room editor | Tool column (Move, Glow, Art, Hit, Day); canvas with safe area, hit areas and overlay handles; inspector (name, coordinates, nudge pad, overlay type, strength); Replace artwork; Save/Discard; placeholder warning | Unsaved changes indicator; validation errors block save | P-11 | 4 (on hold: waits for the owner's Blender room model) |
+| R-02 | Replace artwork wizard | Choose files → validate → server re-encode (metadata stripped) → preview with current hotspots → confirm | Aspect or framing change → positions flagged for review | — | 4 (local; on hold: waits for the Blender model) / 5 (upload) |
+| CU-01 | Customize | Accent (curated set), theme, motion (Full/Reduced/Off), Home widgets (toggle and reorder), accessibility (larger text, hotspot labels, high-contrast outlines), units and clock format. **Phase 4 (as built):** accent, motion (with System), larger text, high-contrast outlines, light markers, greeting, one Home widget slot, chosen and ordered Home scenes (up to 4), room-view preferences, units and clock (whole room), reset with confirmation; no theme switch until a light theme exists (CUS-02) | — | P-12 | 4 |
 
 ## 7. Settings (owner PIN)
 

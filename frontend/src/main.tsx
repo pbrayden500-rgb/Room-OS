@@ -12,6 +12,7 @@ import './styles/routines.css'
 import './styles/climate.css'
 import './styles/assistant.css'
 import './styles/music.css'
+import './styles/customize.css'
 import './styles/screens.css'
 import { App } from './app/App'
 

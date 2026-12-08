@@ -19,6 +19,8 @@ export interface Prefs {
   accent: Accent
   motion: MotionPref
   largeText: boolean
+  /** Stronger outlines and secondary text (Customize → Accessibility). */
+  highContrast: boolean
   forcedMode: ForcedMode
   framePanel: boolean
   hotspotMode: HotspotMode
@@ -39,6 +41,7 @@ export const DEFAULT_PREFS: Prefs = {
   accent: 'amber',
   motion: 'system',
   largeText: false,
+  highContrast: false,
   forcedMode: 'auto',
   framePanel: false,
   hotspotMode: 'always',

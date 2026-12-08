@@ -15,6 +15,7 @@ export function Viewport({ children }: { children: ReactNode }) {
   const accent = usePrefs((s) => s.accent)
   const motion = usePrefs((s) => s.motion)
   const largeText = usePrefs((s) => s.largeText)
+  const highContrast = usePrefs((s) => s.highContrast)
   const framed = framePref || framePanelFlag()
   const kiosk = useMemo(() => kioskFlag(), [])
 
@@ -46,8 +47,9 @@ export function Viewport({ children }: { children: ReactNode }) {
     el.dataset.accent = accent
     el.dataset.motion = effectiveMotion
     el.dataset.text = largeText ? 'large' : 'normal'
+    el.dataset.contrast = highContrast ? 'high' : 'normal'
     el.dataset.kiosk = String(kiosk)
-  }, [layout, accent, effectiveMotion, largeText, kiosk])
+  }, [layout, accent, effectiveMotion, largeText, highContrast, kiosk])
 
   const content = <LayoutContext.Provider value={layout}>{children}</LayoutContext.Provider>
   if (!framed) return content

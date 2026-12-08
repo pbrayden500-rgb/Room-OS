@@ -102,6 +102,18 @@ Users choose from a curated set. Each value passes 4.5 : 1 as text on every surf
 
 Changing the accent swaps `--c-accent`, `--c-accent-tint`, `--c-accent-line` and `--c-accent-glow` together. `--c-accent-soft` stays warm gold unless the chosen accent is Ivory gold.
 
+Every accent, amber included, has its own `[data-accent="…"]` block, so any element can show another accent's colour by setting the attribute on itself (the Customize swatches do this; no colour values in components).
+
+#### High-contrast outlines
+
+Customize → Accessibility → **High-contrast outlines** sets `data-contrast="high"` on `<html>`, which overrides three tokens `[VERIFIED by calculation, 2026-12-08]` against Obsidian, Charcoal, raised and sunken surfaces:
+
+| Token | Normal | High contrast | Contrast (high) |
+|---|---|---|---|
+| `--c-line` | ivory 8 % | ivory 38 % | ≥ 3.1 : 1 (non-text) |
+| `--c-line-strong` | ivory 16 % | ivory 55 % | ≥ 5.0 : 1 |
+| `--c-text-muted` | `#A8A398` | `#C9C4B9` | ≥ 8.7 : 1 |
+
 ### 2.5 Light colours are data
 
 Swatches, hotspots and room overlays show each light's real colour, including purples and saturated greens. These colours are exempt from the palette rules. Every swatch has an ivory hairline ring so dark or saturated colours stay visible on Obsidian.
