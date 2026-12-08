@@ -21,7 +21,9 @@
     "vite.config.ts",
     "playwright.config.ts",
     "playwright.screens.config.ts",
+    "playwright.backend.config.ts",
     "e2e",
+    "e2e-backend",
     "tools"
   ]
 }

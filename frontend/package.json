@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
+    "e2e:backend": "npm run build:pi && playwright test -c playwright.backend.config.ts --trace off",
     "schemas": "UPDATE_SCHEMAS=1 vitest run src/contracts",
     "screenshots": "playwright test --config playwright.screens.config.ts --trace off",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
