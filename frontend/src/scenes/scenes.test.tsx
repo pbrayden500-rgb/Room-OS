@@ -56,7 +56,6 @@ function renderAt(path: string) {
       { path: '/', element: <HomeScreen /> },
       { path: '/scenes', element: <ScenesScreen /> },
       { path: '/scenes/:id', element: <SceneEditorScreen /> },
-      { path: '/assistant', element: <p>Assistant screen</p> },
       { path: '/devices', element: <p>Devices screen</p> },
     ],
     { initialEntries: [path] },
@@ -205,13 +204,6 @@ describe('home', () => {
     expect(screen.getByRole('button', { name: /Next routine.*Lights out/ })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'All lights' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Room view' })).toBeInTheDocument()
-  })
-
-  it('the assistant shortcut opens the assistant', async () => {
-    const router = renderAt('/')
-    fireEvent.click(screen.getByRole('button', { name: 'Ask ROOM OS (assistant)' }))
-    await flush()
-    expect(router.state.location.pathname).toBe('/assistant')
   })
 
   it('says when timed routines are paused because the clock is not set', () => {

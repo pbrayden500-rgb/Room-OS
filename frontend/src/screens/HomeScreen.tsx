@@ -1,6 +1,7 @@
 /**
- * Home (H-01): a balanced dashboard with no scrolling on the panel. Greeting with the
- * assistant shortcut, favourite scenes, a widget, master power, and the room view.
+ * Home (H-01): a balanced dashboard with no scrolling on the panel, built around lighting
+ * control: greeting, the Home scenes, one widget, master power, and the room view.
+ * On the panel the scene tiles grow to fill the left column, so it has no empty gap.
  * Desktop and phone portrait add the light list. Tapping a light opens its sheet.
  */
 import { Link } from 'react-router'

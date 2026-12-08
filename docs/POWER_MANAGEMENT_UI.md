@@ -56,7 +56,7 @@ The settings screen (ST-01) exposes "Sleep after" for each power source, night d
 
 - Any touch on the panel (including touches that only wake it).
 - On-screen keyboard input.
-- **Not** commands from phones, routines or the assistant; a phone turning on a light should not wake the panel. `[PROPOSED]`
+- **Not** commands from phones or routines; a phone turning on a light should not wake the panel. `[PROPOSED]`
 - Optional later: a motion sensor may wake the panel to Dimmed (never straight to Active) (Phase 9).
 
 ## 4. Wake-shield specification

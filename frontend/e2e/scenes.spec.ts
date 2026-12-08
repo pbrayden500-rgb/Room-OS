@@ -23,15 +23,15 @@ test.describe('home and scenes', () => {
     expect(fit.page).toBeLessThanOrEqual(fit.vh)
   })
 
-  test('Home offers scenes, a widget, master power and the assistant', async ({ page }) => {
+  test('Home offers scenes, a widget and master power', async ({ page }) => {
     await openApp(page, '/')
     await expect(
       page.getByRole('region', { name: 'Scenes' }).getByRole('button', { name: /^Run / }),
     ).toHaveCount(4)
     await expect(page.getByRole('button', { name: /Next routine/ })).toBeVisible()
     await expect(page.getByRole('group', { name: 'All lights' })).toBeVisible()
-    await page.getByRole('button', { name: 'Ask ROOM OS (assistant)' }).click()
-    await expect(page).toHaveURL(/#\/assistant$/)
+    // The assistant and music sync were removed (2026-12-08).
+    await expect(page.getByRole('button', { name: /assistant|Ask/i })).toHaveCount(0)
   })
 
   test('a scene runs at once, shows as active, and can be undone', async ({ page }) => {

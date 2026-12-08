@@ -44,7 +44,7 @@ export function typeInto(el: Field, text: string, mode: 'insert' | 'backspace' =
 
 function enterLabel(el: Field): string {
   const hint = el.getAttribute('enterkeyhint')
-  return hint === 'send' ? 'Send' : hint === 'search' ? 'Search' : 'Done'
+  return hint === 'search' ? 'Search' : 'Done'
 }
 
 export function OnScreenKeyboard({ enabled = kioskFlag() }: { enabled?: boolean }) {

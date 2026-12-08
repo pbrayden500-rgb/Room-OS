@@ -47,7 +47,7 @@ Development proceeds in **approved phases** (see `docs/DEVELOPMENT_ROADMAP.md`).
 **Security and privacy**
 - Never commit passwords, Wi-Fi credentials, API keys, tokens, Tailscale keys, deploy keys, latitude/longitude or other personal data. Use `.env` (git-ignored) or `/etc/room-os/` on the Pi. `.env.example` holds placeholders only.
 - `docs/references/` holds **private bedroom photographs**. Never upload them, or images derived from them, to public or third-party services without explicit owner approval.
-- No unrestricted command execution anywhere: no shell endpoints, no `eval`, and no AI-assistant shell access. The assistant may only call **validated, whitelisted application actions**.
+- No unrestricted command execution anywhere: no shell endpoints and no `eval`. Every change goes through **validated, whitelisted application actions**. The AI assistant and music sync were **removed permanently** by the owner (2026-12-08); do not reintroduce them, or anything like them, without explicit approval.
 - Never expose the Pi to the public internet with port forwarding. Remote access goes through a private VPN (Tailscale proposed), and Tailscale Funnel must stay disabled.
 
 **Physical safety**
@@ -57,7 +57,7 @@ Development proceeds in **approved phases** (see `docs/DEVELOPMENT_ROADMAP.md`).
 - Keep IR transmitters out of opaque enclosures.
 
 **Product quality**
-- Core room controls must keep working without internet, AI services or the room artwork. The list view (no image) must always be usable.
+- Core room controls must keep working without internet or the room artwork. The list view (no image) must always be usable.
 - The room view is an **image-based hybrid**: an unlit background, separate lighting overlays/masks and normalized hotspots, each independently replaceable (`docs/ROOM_VISUALIZATION_PLAN.md`). Never bake lights into the background. Room geometry, coordinates and artwork stay **labelled placeholders** until the owner provides measurements; the owner creates the final artwork, not the assistant.
 - Each device exposes **capabilities**. Never assume every light supports every feature.
 - Distinguish **requested**, **assumed**, **confirmed** and **unknown** device state. IR and RF lights are one-way, so their state is *assumed* at best.

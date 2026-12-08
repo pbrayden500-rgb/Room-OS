@@ -41,10 +41,6 @@ export const routes: RouteObject[] = [
             lazy: screen(() => import('../screens/SceneEditorScreen'), 'SceneEditorScreen'),
           },
           {
-            path: 'assistant',
-            lazy: screen(() => import('../screens/AssistantScreen'), 'AssistantScreen'),
-          },
-          {
             path: 'routines',
             lazy: screen(() => import('../screens/RoutinesScreen'), 'RoutinesScreen'),
           },
@@ -56,7 +52,6 @@ export const routes: RouteObject[] = [
             path: 'climate',
             lazy: screen(() => import('../screens/ClimateScreen'), 'ClimateScreen'),
           },
-          { path: 'music', lazy: screen(() => import('../screens/MusicScreen'), 'MusicScreen') },
           {
             path: 'customize',
             lazy: screen(() => import('../screens/CustomizeScreen'), 'CustomizeScreen'),

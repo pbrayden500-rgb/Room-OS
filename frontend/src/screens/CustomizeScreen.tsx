@@ -287,7 +287,6 @@ export function CustomizeScreen() {
                 options={[
                   { value: 'next-routine', label: 'Next routine' },
                   { value: 'climate', label: 'Climate' },
-                  { value: 'music', label: 'Music' },
                   { value: 'activity', label: 'Activity' },
                   { value: 'none', label: 'None' },
                 ]}

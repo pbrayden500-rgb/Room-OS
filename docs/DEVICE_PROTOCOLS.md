@@ -4,7 +4,7 @@
 |---|---|
 | Document version | 1.0 (initialization) |
 | Status | Research and investigation plan. **No device has been tested by ROOM OS yet** |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 Labels follow `CLAUDE.md` §4. Hardware facts come from `HARDWARE_INVENTORY.md`.
 
@@ -88,7 +88,6 @@ Test from candidate blaster positions: the response rate for each light over 20 
 | 4. Status query and notifications | 7 | Determine whether state can be **confirmed** (feedback `partial`) |
 | 5. Keep-alive / connection behaviour | 7 | Some implementations send periodic keep-alive packets `[REPORTED]`; measure disconnect behaviour |
 | 6. Segments and effects | 7 (stretch) | Needs capture of the official Govee app's BLE traffic, e.g. an **iPhone Bluetooth log via Apple's developer logging profile** or an Android HCI snoop log. Analyse locally only |
-| 7. Music mode | 9 | Prefer the strip's own music mode if it can be triggered; streaming colour updates over BLE has limited throughput `[ASSUMPTION]` |
 
 ### 3.3 Known constraints
 

@@ -2,14 +2,12 @@
  * The widget slot below the scenes on Home (chosen in customization, M7). Each widget
  * opens the screen it summarizes. No decorative content: every value is live.
  */
-import { Activity, CalendarClock, ChevronRight, Music, Thermometer } from 'lucide-react'
+import { Activity, CalendarClock, ChevronRight, Thermometer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import type { Routine } from '../contracts/schemas'
 import { formatAgo, formatTemp, formatWhen } from '../lib/format'
 import { useNow } from '../lib/useNow'
-import { MUSIC_EFFECTS } from '../music/musicModel'
-import { useMusic } from '../music/useMusic'
 import { nextOccurrence, type SunTimes } from '../sim/scheduler'
 import { usePrefs } from '../state/prefs'
 import { useRoom, type ActivityItem } from '../state/room'
@@ -142,22 +140,6 @@ function ActivityWidget({ className }: { className: string }) {
   )
 }
 
-function MusicWidget({ className }: { className: string }) {
-  const running = useMusic((s) => s.running)
-  const effect = useMusic((s) => s.effect)
-  const n = useMusic((s) => Object.keys(s.session).length)
-  const name = MUSIC_EFFECTS.find((e) => e.id === effect)?.name ?? effect
-  return (
-    <WidgetCard
-      className={className}
-      icon={<Music />}
-      label="Music sync (simulated)"
-      value={running ? `Running · ${name} · ${n} ${n === 1 ? 'light' : 'lights'}` : 'Off'}
-      to="/music"
-    />
-  )
-}
-
 export function HomeWidget({ className = '' }: { className?: string }) {
   const kind = usePrefs((s) => s.homeWidget)
   switch (kind) {
@@ -167,8 +149,6 @@ export function HomeWidget({ className = '' }: { className?: string }) {
       return <ClimateWidget className={className} />
     case 'activity':
       return <ActivityWidget className={className} />
-    case 'music':
-      return <MusicWidget className={className} />
     case 'next-routine':
     default:
       return <NextRoutineWidget className={className} />

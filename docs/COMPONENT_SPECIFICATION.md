@@ -6,7 +6,7 @@
 | Status | **PROPOSED, pending owner approval** |
 | Related | `DESIGN_SYSTEM.md` (tokens), `INTERACTION_SPECIFICATION.md` (behaviour), `ACCESSIBILITY_SPECIFICATION.md` |
 | Reference implementation | `design/wireframes/wireframes.css` class names match the component names below (lower-case, BEM-style). Phase 4 rebuilds them as React components |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 (assistant components removed) |
 
 Sizes are CSS px. "Panel / phone / desktop" values come from the `--touch-*` and `--control-h` tokens. Every interactive component has these states unless noted: default, pressed (`--dur-instant` darken or scale 0.98), focus-visible (2 px amber outline, 2 px offset), disabled (40 % opacity, not focusable) and, where it sends commands, **pending**.
 
@@ -64,7 +64,7 @@ Sizes are CSS px. "Panel / phone / desktop" values come from the `--touch-*` and
 | **SceneDeviceRow** | Scene editor line | Device, settings summary, include switch or chevron | Opens per-device mini-sheet |
 | **RoutineRow** | List item | Icon, name, trigger summary, status chip, switch | Status chips: Active, Paused · clock, Needs sensor, Overridden |
 | **RoutineBlock** | Editor section | Eyebrow (1 · When …), body | Four blocks: When, Only if, Then, Options |
-| **ActionCard** | A step or proposal | Coloured dot, action text, optional confidence note | Used by routine editor and assistant |
+| **ActionCard** | A step or proposal | Coloured dot, action text, optional confidence note | Used by the routine editor |
 | **WeekdayPicker** | Recurrence | 7 toggle chips | Each chip ≥ 44 hit area on phone |
 | **TimeField** | Time of day | Large numerals, opens a wheel or number pad | Respects 12/24 h |
 
@@ -92,14 +92,9 @@ Sizes are CSS px. "Panel / phone / desktop" values come from the `--touch-*` and
 | **KeyValueList** | Facts | Muted keys, right-aligned values |
 | **LevelMeter** | Audio input | Bars, simulated input labelled |
 
-## 7. Assistant
+## 7. (Removed) Assistant
 
-| Component | Purpose | Rules |
-|---|---|---|
-| **ChatBubble** | Message | User (amber tint, right), assistant (surface, left) |
-| **ProposedActions** | Whitelisted actions before running | Lists every device change and the expected confidence; buttons Run / Save as scene / Cancel; nothing runs without the button for multi-device or routine-changing actions (AI-04) |
-| **CapabilityCard** | Explains limits | "Only whitelisted ROOM OS actions. No shell, files or network." |
-| **FeedbackButtons** | Thumbs up/down | Optional |
+The assistant components (ChatBubble, ProposedActions, CapabilityCard, FeedbackButtons) were removed with the AI assistant on 2026-12-08. The section number is kept so later references stay valid.
 
 ## 8. Room editor
 

@@ -379,21 +379,6 @@ function AccessSection({ settings }: { settings: Settings }) {
   )
 }
 
-function AssistantSection({ settings }: { settings: Settings }) {
-  const save = useSave()
-  return (
-    <Section title="Assistant">
-      <Row label="Assistant" hint="Rule-based and simulated; runs only ROOM OS actions">
-        <Toggle
-          label="Assistant"
-          on={settings.assistant.enabled}
-          onChange={(enabled) => save((s) => ({ ...s, assistant: { enabled } }))}
-        />
-      </Row>
-    </Section>
-  )
-}
-
 function UpdatesSection() {
   const [info, setInfo] = useState<UpdateInfo | null>(null)
   const [busy, setBusy] = useState<'check' | 'install' | null>(null)
@@ -668,7 +653,6 @@ export function SettingsScreen() {
           </div>
           <div className="form-col">
             <AccessSection settings={settings} />
-            <AssistantSection settings={settings} />
             <UpdatesSection />
             <BackupSection />
             <SystemSection />

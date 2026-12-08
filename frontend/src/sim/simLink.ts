@@ -43,7 +43,6 @@ const REQUESTS = new Set<string>([
   'exportConfig',
   'importConfig',
   'resetAll',
-  'assistant',
 ] satisfies (keyof RoomApi)[])
 
 /** How long a failed request takes before it reports `offline` (a short connect timeout). */

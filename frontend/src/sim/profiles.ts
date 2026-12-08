@@ -62,7 +62,6 @@ const RF_CEILING: Capabilities = {
   power: { mode: 'discrete' },
   brightness: { mode: 'stepped', min: 10, max: 100, steps: 10 },
   colorTemp: { mode: 'presets', minK: 3000, maxK: 6000, presets: [3000, 4000, 6000] },
-  music: 'none',
 }
 
 const IR_ACCENT = (power: 'discrete' | 'toggle'): Capabilities => ({
@@ -77,7 +76,6 @@ const IR_ACCENT = (power: 'discrete' | 'toggle'): Capabilities => ({
       { id: 'smooth', name: 'Smooth', animated: true },
     ],
   },
-  music: 'effects',
 })
 
 const GOVEE: Capabilities = {
@@ -94,7 +92,6 @@ const GOVEE: Capabilities = {
       { id: 'aurora', name: 'Aurora', animated: true },
     ],
   },
-  music: 'stream',
 }
 
 function rf(id: string, name: string, location: string, aliases: string[]): Device {

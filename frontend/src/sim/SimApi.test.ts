@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiEvent, Snapshot, type ApiEvent as Ev } from '../contracts/api'
-import type { CommandResult, DeviceState } from '../contracts/schemas'
-import { readJson, resetStorageForTests } from '../lib/storage'
+import { Settings, type CommandResult, type DeviceState } from '../contracts/schemas'
+import { readJson, resetStorageForTests, writeJson } from '../lib/storage'
 import { SimApi, type SimApiOptions } from './SimApi'
 
 const MON_NOON = new Date(2026, 11, 7, 12, 0) // Monday 7 Dec 2026, local time
@@ -449,6 +449,39 @@ describe('configuration, room versions and persistence', () => {
     expect(readJson<{ v: number } | null>('sim.test', null)?.v).toBe(1)
     const b = new SimApi({ persist: true, timers: false, storageKey: 'sim.test', seed: 1 })
     expect(b.snapshot().devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+  })
+
+  it('keeps data saved before the assistant and music sync were removed', async () => {
+    const a = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
+    await a.updateDevice('L-04', { name: 'Big light' })
+    a.flush()
+    type Old = {
+      settings: Record<string, unknown>
+      devices: Array<{ capabilities: Record<string, unknown> }>
+      states: Record<string, { source: string }>
+      log: Array<{ category: string }>
+    }
+    const old = readJson<Old | null>('sim.old', null)!
+    old.settings.assistant = { enabled: true }
+    for (const d of old.devices) d.capabilities.music = 'none'
+    old.states['L-03']!.source = 'music'
+    old.log.push({ ...old.log[0]!, category: 'assistant' })
+    writeJson('sim.old', old)
+    const b = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
+    const snap = b.snapshot()
+    expect(Snapshot.safeParse(snap).success).toBe(true)
+    expect(snap.devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+    expect('assistant' in snap.settings).toBe(false)
+    expect(snap.devices.every((d) => !('music' in d.capabilities))).toBe(true)
+  })
+
+  it('imports a configuration file exported before the assistant was removed', async () => {
+    const { api } = make()
+    api.sim.completeDemoSetup()
+    const cfg = JSON.parse(await api.exportConfig()) as { settings: Record<string, unknown> }
+    cfg.settings.assistant = { enabled: false }
+    await api.importConfig(JSON.stringify(cfg), '1234')
+    expect(Settings.safeParse(api.snapshot().settings).success).toBe(true)
   })
 })
 

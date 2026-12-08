@@ -5,7 +5,7 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval** |
 | Related | `SCREEN_INVENTORY.md` (every screen), `RESPONSIVE_LAYOUTS.md` (navigation per device), `INTERACTION_SPECIFICATION.md` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 (assistant and music sync removed) |
 
 ---
 
@@ -30,7 +30,7 @@
 
 The iPhone has five tabs (Apple HIG guidance is up to five `[REPORTED]`), so Climate moves into More on phones. `[PROPOSED]`
 
-**More** contains: Assistant (optional), Music sync, Room editor, Customize, Settings, Diagnostics, Help and About.
+**More** contains: Room editor, Customize, Settings, Diagnostics, Help and About (and Climate on phones). The AI assistant and music sync were removed permanently on 2026-12-08, so the menu is shorter and every entry is about the room, the screen or the system.
 
 The panel uses "Devices" rather than the 3A draft's "Lights" so future accessories (sensors, a TV) fit without renaming. `[PROPOSED]`
 
@@ -58,8 +58,6 @@ ROOM OS
 │   └── Overrides (skip, pause)                 RT-04
 ├── Climate  /climate                         EN-01
 ├── More  /more                               MO-01
-│   ├── Assistant  /assistant                 AI-01   (off by default)
-│   ├── Music sync  /music                    MU-01
 │   ├── Room editor  /room/edit               R-01    (PIN)
 │   │   └── Replace artwork wizard            R-02
 │   ├── Customize  /customize                 CU-01
@@ -97,11 +95,11 @@ Screen IDs match `SCREEN_INVENTORY.md`. Routes are the proposed Phase 4 router p
 |---|---|---|---|
 | Device (light) | id (L-01…), name, type, transport, capabilities, state (per attribute: requested, value, confidence, source), adapter mode (simulated or physical), health | Device registry | Home (hotspot, list), Devices, sheets, Diagnostics |
 | Group | name, members, icon | Groups | Devices, scene editor, Home list |
-| Scene | name, icon/gradient, favourite, actions per device, fade | Scenes | Home tiles, Scenes, routines, assistant |
+| Scene | name, icon/gradient, favourite, actions per device, fade | Scenes | Home tiles, Scenes, routines |
 | Routine | name, enabled, trigger, conditions, actions, options, next run | Routines | Routines, Home "next up" widget |
 | Room layout | artwork variants, focal point, per-light hotspot and overlays, version | Room editor | Home, editor |
 | Sensor reading | temperature, humidity, time, source, confidence | Climate | Status strip, Home, Climate, routine conditions |
-| Command record | time, origin (panel, phone, routine, assistant), target, action, result, confidence | History | Diagnostics, device info, routine history |
+| Command record | time, origin (panel, phone, scene, routine, master power), target, action, result, confidence | History | Diagnostics, device info, routine history |
 | User and session | name, role, PIN hash, devices | Access | Settings |
 | System status | adapters, health, clock validity, network, power source | System | Status strip, Diagnostics |
 
@@ -120,7 +118,7 @@ Screen IDs match `SCREEN_INVENTORY.md`. Routes are the proposed Phase 4 router p
 | Level | Can do | Needs |
 |---|---|---|
 | Room (anyone at the panel) | Control lights, activate scenes, skip or pause routines, view climate | Nothing |
-| Owner | Everything: edit scenes and routines, devices, room editor, settings, remote access, assistant | Owner PIN on the panel; session login on phone/desktop |
+| Owner | Everything: edit scenes and routines, devices, room editor, settings, remote access | Owner PIN on the panel; session login on phone/desktop |
 | Remote (phone over VPN) | Same as owner after login | Tailscale + login (Phase 6/9) |
 
 Scene and routine **editing** asks for the PIN on the panel the first time in a session, then stays unlocked for 5 minutes of activity. `[PROPOSED]`
@@ -140,8 +138,6 @@ Scene and routine **editing** asks for the PIN on the panel the first time in a 
 | Devices (all 7, controls, groups, discovery, connection and confidence) | D-01 … D-07 |
 | Scenes (library, create, edit, favourites, device config) | SC-01, SC-02 |
 | Routines (schedule, recurrence, conditions, motion and temperature triggers, history, overrides) | RT-01 … RT-04 |
-| AI assistant | AI-01 |
-| Music sync | MU-01 |
 | Environment | EN-01 |
 | Room editor | R-01, R-02 |
 | Customization | CU-01 |

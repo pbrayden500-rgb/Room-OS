@@ -107,18 +107,6 @@
       ],
       "additionalProperties": false
     },
-    "assistant": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "enabled"
-      ],
-      "additionalProperties": false
-    },
     "pinOnPanel": {
       "type": "boolean"
     },
@@ -153,11 +141,10 @@
     "homeName",
     "display",
     "units",
-    "assistant",
     "pinOnPanel",
     "sun"
   ],
   "additionalProperties": false,
   "title": "Settings",
-  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+  "$comment": "ROOM OS contract 0.2.0. Generated from frontend/src/contracts; do not edit."
 }

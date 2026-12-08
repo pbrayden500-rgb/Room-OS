@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Document version | 1.1 (Phase 3B) |
+| Document version | 1.2 (Phase 4 scope refinement) |
 | Source | Owner's *Master Project Directive v1.0*, the *Phase 3B Authorization and Design Directive*, plus earlier Phase 1–2 discussions |
 | Status | **Draft, pending owner approval.** 3B change: the room model requirements (MDL) now describe the image-based hybrid visualization; 3D is optional future |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 Labels follow `CLAUDE.md` §4. **Priority**: `P0` is needed for first daily use, `P1` is needed for a complete v1, and `P2` is a later or advanced feature. **Phase** is the roadmap phase where the requirement is first delivered (see `DEVELOPMENT_ROADMAP.md`).
 
@@ -17,7 +17,7 @@ ROOM OS is a dedicated, premium control centre for one bedroom. It should feel l
 
 ### 1.1 Product principles
 
-1. **Reliability before spectacle.** Lights must respond even if the room artwork, the internet or the AI service fails.
+1. **Reliability before spectacle.** Lights must respond even if the room artwork or the internet fails.
 2. **Honest state.** The UI never claims to know a light's state when it can't. One-way devices show *assumed* state.
 3. **Capability-driven UI.** Controls appear only for features the device actually supports.
 4. **Local-first and private.** No cloud dependency for core control, and no personal data leaves the device without approval.
@@ -103,28 +103,20 @@ ROOM OS is a dedicated, premium control centre for one bedroom. It should feel l
 | INF-05 | Network status: LAN, internet and remote-access state | P1 | 6 |
 | INF-06 | Battery status (future): percentage, charging, runtime estimate | P2 | 9 |
 
-### 2.6 Entertainment (ENT)
+### 2.6 Other device integration (ENT)
 
 | ID | Requirement | Priority | Phase |
 |---|---|---|---|
-| ENT-01 | Music sync for supported lights. Start with the device's own music mode where available `[UNVERIFIED]` | P2 | 9 |
-| ENT-02 | Audio-reactive effects driven by ROOM OS, limited by BLE/IR/RF throughput | P2 | 9 |
-| ENT-03 | Adjustable sync sensitivity | P2 | 9 |
-| ENT-04 | Future entertainment device integration (TV, speakers) through the adapter model | P2 | 9+ |
+| ENT-04 | Future integration of other room devices (for example a TV or speakers) through the adapter model, for power and scenes only | P2 | 9+ |
 
-IR and RF lights cannot follow audio in real time. Their command rates are too low and they give no feedback. Music sync is therefore expected only on lights where it is technically viable.
+### 2.7 Removed requirements
 
-### 2.7 AI assistant (AI)
+The owner removed two feature areas permanently on 2026-12-08 to keep ROOM OS simple and focused on reliable lighting control. Their IDs are retired and are not reused.
 
-| ID | Requirement | Priority | Phase |
-|---|---|---|---|
-| AI-01 | Optional natural-language room control, disabled by default | P2 | 9 |
-| AI-02 | Can activate approved scenes, explain device status, help draft routines, suggest lighting and assist troubleshooting | P2 | 9 |
-| AI-03 | Acts **only** through validated, whitelisted application actions, with no shell, file or network tools | P0 (when built) | 9 |
-| AI-04 | Asks for confirmation before multi-device, destructive or routine-changing actions | P0 (when built) | 9 |
-| AI-05 | Modular provider interface: cloud provider or local model, swappable | P2 | 9 |
-| AI-06 | Core controls never depend on the assistant or its subscription | P0 | all |
-| AI-07 | Records every assistant action in history with "assistant" as the origin | P1 | 9 |
+| Removed | Former IDs |
+|---|---|
+| Music synchronization (lights following audio, sensitivity) | ENT-01, ENT-02, ENT-03 |
+| AI assistant (natural-language control) | AI-01 … AI-07 |
 
 ### 2.8 Interactive room visualization (MDL)
 
@@ -241,6 +233,7 @@ Changed in Phase 3B: the primary room view is an **image-based hybrid visualizat
 - Multi-room or whole-house control. The architecture won't prevent it, but it isn't a v1 goal.
 - Cloud accounts or a ROOM OS cloud service.
 - Voice control (microphone and speaker are future hardware candidates; not yet approved).
+- An AI assistant and music synchronization: **removed permanently** by the owner (2026-12-08), not deferred (§2.7).
 
 ## 5. Acceptance at product level (v1)
 

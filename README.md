@@ -17,8 +17,8 @@ ROOM OS brings seven existing lights (infrared, Bluetooth and proprietary 2.4 GH
 - **Environment:** room temperature and humidity, system temperature and device connectivity.
 - **Interactive room view:** an illustrated, unlit image of the actual room with tappable light hotspots and separate lighting overlays that show each light's real colour and brightness. The artwork, hotspots and overlays are independently replaceable, and a list view is always available. A 3D view is an optional future idea.
 - **Touchscreen product experience:** kiosk mode, screen sleep with touch-to-wake, and night dimming.
-- **Works without the internet:** core room control never depends on cloud services or an AI subscription.
-- **Optional later:** AI assistant, music sync, motion sensing, secure remote access and battery portability.
+- **Works without the internet:** core room control never depends on cloud services.
+- **Optional later:** motion sensing, secure remote access and battery portability. (An AI assistant and music sync were considered and removed permanently on 2026-12-08, to keep ROOM OS simple and focused on reliable lighting.)
 
 ## Hardware at a glance
 

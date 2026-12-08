@@ -42,53 +42,45 @@ These are still pictures. The interactive prototype is reviewed through the priv
 
 ![Climate: simulated temperature and humidity, comfort ranges and 24 h history](panel-09-climate.png)
 
-### Assistant (simulated, rule-based): validated actions only, with a result list
-
-![Assistant (simulated, rule-based): validated actions only, with a result list](panel-10-assistant.png)
-
-### Music sync (simulated): per-light support and modes
-
-![Music sync (simulated): per-light support and modes](panel-11-music.png)
-
 ### Customize: accent, motion, text size, contrast, Home layout and units
 
-![Customize: accent, motion, text size, contrast, Home layout and units](panel-12-customize.png)
+![Customize: accent, motion, text size, contrast, Home layout and units](panel-10-customize.png)
 
 ### More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model
 
-![More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model](panel-13-more.png)
+![More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model](panel-11-more.png)
 
 ### Settings locked behind the owner PIN
 
-![Settings locked behind the owner PIN](panel-14-settings-locked.png)
+![Settings locked behind the owner PIN](panel-12-settings-locked.png)
 
 ### Owner PIN pad (demo PIN 1234 in the simulation)
 
-![Owner PIN pad (demo PIN 1234 in the simulation)](panel-15-pin.png)
+![Owner PIN pad (demo PIN 1234 in the simulation)](panel-13-pin.png)
 
 ### Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system
 
-![Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system](panel-16-settings.png)
+![Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system](panel-14-settings.png)
 
 ### Diagnostics with labelled simulator controls
 
-![Diagnostics with labelled simulator controls](panel-17-diagnostics.png)
+![Diagnostics with labelled simulator controls](panel-15-diagnostics.png)
 
 ### First-run setup: welcome
 
-![First-run setup: welcome](panel-18-setup.png)
+![First-run setup: welcome](panel-16-setup.png)
 
 ### Link to ROOM OS lost: last known state, requests refused, Try again
 
-![Link to ROOM OS lost: last known state, requests refused, Try again](panel-19-link-lost.png)
+![Link to ROOM OS lost: last known state, requests refused, Try again](panel-17-link-lost.png)
 
 ### Simulated RF bridge outage: four ceiling lights offline, partial master power
 
-![Simulated RF bridge outage: four ceiling lights offline, partial master power](panel-20-fault.png)
+![Simulated RF bridge outage: four ceiling lights offline, partial master power](panel-18-fault.png)
 
 ### Screen sleep: ambient clock after two minutes idle (the next touch only wakes)
 
-![Screen sleep: ambient clock after two minutes idle (the next touch only wakes)](panel-21-ambient.png)
+![Screen sleep: ambient clock after two minutes idle (the next touch only wakes)](panel-19-ambient.png)
 
 ## Touchscreen fallback 1280 × 720 at scale 1.5 (853 × 480)
 

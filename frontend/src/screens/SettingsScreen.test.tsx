@@ -184,15 +184,10 @@ describe('More', () => {
   it('lists the sections, the connection and the room editor as not available yet', () => {
     renderAt(<MoreScreen />, PHONE)
     expect(screen.getByText('Connected to the simulator')).toBeInTheDocument()
-    for (const name of [
-      'Climate',
-      'Assistant',
-      'Music sync',
-      'Customize',
-      'Settings',
-      'Diagnostics',
-    ])
+    for (const name of ['Climate', 'Customize', 'Settings', 'Diagnostics'])
       expect(screen.getByRole('link', { name: new RegExp(`^${name}`) })).toBeInTheDocument()
+    // Removed features (2026-12-08) leave no entries behind.
+    expect(screen.queryByText(/Assistant|Music/)).toBeNull()
     expect(screen.queryByRole('link', { name: /Room editor/ })).toBeNull()
     expect(screen.getByText('Room editor')).toBeInTheDocument()
   })

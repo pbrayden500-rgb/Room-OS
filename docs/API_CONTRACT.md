@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Document version | 0.1 (Phase 4, milestone M2) |
-| Contract version | `0.1.0` (`CONTRACT_VERSION` in `frontend/src/contracts/schemas.ts`) |
+| Document version | 0.2 (Phase 4 scope refinement) |
+| Contract version | `0.2.0` (`CONTRACT_VERSION` in `frontend/src/contracts/schemas.ts`) |
 | Status | **PRELIMINARY.** Implemented by the in-browser simulator only. Phase 5 implements it in FastAPI and, from then on, the backend's OpenAPI schema becomes the source of truth (CLAUDE.md §7) |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ---
 
@@ -39,7 +39,6 @@ All schemas are written in Zod in `frontend/src/contracts/` and exported as JSON
 | Routines | `Routine`, `RoutineRun` |
 | System | `Settings`, `SystemStatus`, `ClimateReading`, `LogEntry`, `UpdateInfo`, `SetupData`, `ApiErrorBody` |
 | Room | `RoomManifest` (schema 2; see `ROOM_VISUALIZATION_PLAN.md` and `ROOM_ARTWORK_INTEGRATION.md`) |
-| Assistant | `AssistantRequest`, `AssistantAction`, `AssistantReply` |
 | Sync | `Snapshot`, `ApiEvent` |
 
 ## 3. Device state and confidence (rules for every implementation)
@@ -94,7 +93,6 @@ All paths are under `/api/v1`. Bodies and responses use the schemas above. Owner
 | `restart(pin)` / `shutdown(pin)` | `POST /system/restart` / `POST /system/shutdown` | — | `202` |
 | `exportConfig()` / `importConfig(json, pin)` | `GET /config` / `PUT /config` | config JSON | JSON / `204` |
 | `resetAll(pin)` | `POST /system/reset` | — | `202` |
-| `assistant(req)` | `POST /assistant` | `AssistantRequest` (`text`, optional `run`: previously proposed actions to execute; never a routine draft) | `AssistantReply` (results `done`, `partial`, `failed`, `draft`, `answered` or `proposed`; `simulated`) |
 
 Errors use `ApiErrorBody` (`{ code, message }`). The suggested HTTP status for each code is:
 
@@ -136,7 +134,7 @@ The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status
 
 ## 6. Security rules that carry into Phase 5
 
-- **No command execution surface.** There is no endpoint that runs shell commands or arbitrary code. The assistant can only produce the closed `AssistantAction` list (contract test: *assistant actions are a closed list*), and each action is executed through the same validated methods as the UI.
+- **No command execution surface.** There is no endpoint that runs shell commands or arbitrary code, and no natural-language or assistant endpoint. Every change is one of the typed, validated methods in §4.
 - **Owner-only actions** (`setClock`, `applyUpdate`, `restart`, `shutdown`, `importConfig`, `resetAll`, `changePin`) need the owner PIN in Phase 4. In Phase 5 they need an owner session as well (`SECURITY_PLAN.md`).
 - **PIN storage.** The prototype stores a salted SHA-256 hash in browser storage. That is a prototype only: Phase 5 stores an Argon2id hash on the Pi and enforces the lockout on the server. The prototype locks PIN entry for 60 s after five wrong attempts.
 - **Room artwork** is referenced only by relative paths inside the room package or `local:<id>` for images imported into one browser. Remote URLs and `data:` URIs are rejected by the schema, so a manifest can never make the UI fetch artwork from the internet.
@@ -159,4 +157,5 @@ The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status
 
 - `CONTRACT_VERSION` follows semantic versioning. Phase 4 changes bump the patch or minor version and regenerate `docs/api/`.
 - `Snapshot.contractVersion` lets a client refuse a backend it doesn't understand.
+- **0.2.0 (2026-12-08):** the AI assistant and music sync were removed from ROOM OS. Removed: `RoomApi.assistant()` and `POST /assistant`; the `AssistantRequest`, `AssistantAction` and `AssistantReply` schemas (and their files in `docs/api/`); `Settings.assistant`; `Capabilities.music`; the `assistant` and `music` values of `CommandSource` (and so of `StateSource`); the `assistant` log category. The simulator drops these fields from data saved by an earlier prototype and from older configuration files, so they still load.
 - The room manifest has its own `schema` number (currently 2) because room packages are files that live outside the database.

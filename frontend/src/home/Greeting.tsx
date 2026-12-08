@@ -1,5 +1,3 @@
-import { MessageSquareText } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { SimBadge } from '../components/Badges'
 import { useNow } from '../lib/useNow'
 import { usePrefs } from '../state/prefs'
@@ -12,12 +10,11 @@ export function greetingFor(hour: number): string {
   return 'Good night.'
 }
 
-/** Greeting, date and the assistant shortcut. The page's main heading on Home. */
+/** Greeting and date (or the room's name and a clock warning). The page's main heading on Home. */
 export function Greeting({ className = '' }: { className?: string }) {
   const system = useRoom((s) => s.system)
   const homeName = useRoom((s) => s.settings?.homeName ?? 'Room')
   const show = usePrefs((s) => s.showGreeting)
-  const navigate = useNavigate()
   const now = useNow(60_000, system?.clock.offsetMs ?? 0)
   const trusted = system?.clock.trusted ?? true
   const title = show && trusted ? greetingFor(now.getHours()) : homeName
@@ -33,15 +30,6 @@ export function Greeting({ className = '' }: { className?: string }) {
       <span className="greet__sim">
         <SimBadge compact />
       </span>
-      <button
-        type="button"
-        className="btn btn--glass greet__ask"
-        aria-label="Ask ROOM OS (assistant)"
-        onClick={() => navigate('/assistant')}
-      >
-        <MessageSquareText aria-hidden="true" />
-        <span className="greet__ask-label">Ask</span>
-      </button>
     </div>
   )
 }

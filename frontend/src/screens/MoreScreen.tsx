@@ -7,9 +7,7 @@ import {
   Activity,
   ChevronRight,
   Lock,
-  MessageSquare,
   Moon,
-  Music,
   Paintbrush,
   PenTool,
   Settings as SettingsIcon,
@@ -21,7 +19,6 @@ import { Link } from 'react-router'
 import { useLayout } from '../app/LayoutContext'
 import { Screen } from '../app/Screen'
 import { Tag } from '../components/Badges'
-import { useMusic } from '../music/useMusic'
 import { useDisplay } from '../power/useDisplay'
 import { useOwner } from '../state/owner'
 import { useRoom } from '../state/room'
@@ -31,7 +28,6 @@ interface Item {
   label: string
   hint: string
   icon: LucideIcon
-  tag?: string
 }
 
 function MenuLink({ item }: { item: Item }) {
@@ -45,7 +41,6 @@ function MenuLink({ item }: { item: Item }) {
           <span className="more__label">{item.label}</span>
           <span className="t-xs t-muted">{item.hint}</span>
         </span>
-        {item.tag ? <Tag tone="accent">{item.tag}</Tag> : null}
         <ChevronRight className="more__chevron" aria-hidden="true" />
       </Link>
     </li>
@@ -76,9 +71,7 @@ function ConnectionCard() {
 
 export function MoreScreen() {
   const { mode, orientation } = useLayout()
-  const musicOn = useMusic((s) => s.running)
   const locked = useOwner((s) => s.pin === null)
-  const assistantOn = useRoom((s) => s.settings?.assistant.enabled ?? true)
   const phonePortrait = mode === 'phone' && orientation === 'portrait'
   const items: Item[] = [
     ...(phonePortrait
@@ -91,19 +84,6 @@ export function MoreScreen() {
           },
         ]
       : []),
-    {
-      to: '/assistant',
-      label: 'Assistant',
-      hint: assistantOn ? 'Ask in plain words (simulated)' : 'Turned off',
-      icon: MessageSquare,
-    },
-    {
-      to: '/music',
-      label: 'Music sync',
-      hint: 'Lights that follow music (simulated signal)',
-      icon: Music,
-      tag: musicOn ? 'Running' : undefined,
-    },
     {
       to: '/customize',
       label: 'Customize',

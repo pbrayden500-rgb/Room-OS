@@ -105,7 +105,7 @@ export function colorDistance(a: Rgb, b: Rgb): number {
   return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db)
 }
 
-/** Fixed name table used for spoken/assistant colour names (ACCESSIBILITY_SPECIFICATION §1.3). */
+/** Fixed name table for spoken colour names (screen readers, summaries; ACCESSIBILITY_SPECIFICATION §1.3). */
 export const COLOR_NAMES: Array<{ name: string; rgb: Rgb }> = [
   { name: 'red', rgb: { r: 255, g: 30, b: 30 } },
   { name: 'orange', rgb: { r: 255, g: 120, b: 20 } },
@@ -138,9 +138,4 @@ export function nearestColorName(rgb: Rgb): string {
     }
   }
   return best.name
-}
-
-export function colorByName(name: string): Rgb | null {
-  const n = name.trim().toLowerCase()
-  return COLOR_NAMES.find((c) => c.name === n)?.rgb ?? null
 }

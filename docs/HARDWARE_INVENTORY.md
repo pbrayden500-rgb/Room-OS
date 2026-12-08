@@ -4,7 +4,7 @@
 |---|---|
 | Document version | 1.0 (initialization) |
 | Status | Draft. **No hardware has been physically inspected by ROOM OS development yet** |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 Labels follow `CLAUDE.md` §4. `[USER-OBSERVED]` means the owner reported it from their own testing. `[REPORTED]` means it comes from retailer listings, community posts or secondary sources found during initialization research. It is not independently verified. Sources are listed at the end.
 
@@ -112,7 +112,7 @@ Physical locations of every light are **unknown** and must be confirmed (see `OP
 | Protocol | Community reports describe 20-byte command packets starting with `0x33`, a command-type byte (power, brightness, colour) and a trailing checksum, written to a Govee GATT characteristic. H617A-specific segment and effect formats are **not published** | `[REPORTED]`, `[NEEDS-TEST]` |
 | Power, brightness, RGB | Likely achievable | `[REPORTED]`, `[NEEDS-TEST]` |
 | Segments | Unknown for this model | `[UNVERIFIED]` |
-| Effects / music mode | The strip's own modes might be triggerable. Format unknown | `[UNVERIFIED]` |
+| Effects | The strip's own effect modes might be triggerable. Format unknown. (Its music mode is not used: music sync was removed from ROOM OS on 2026-12-08) | `[UNVERIFIED]` |
 | State reporting | Unknown. Some Govee BLE devices answer status queries | `[UNVERIFIED]` |
 | Connection limits | Govee BLE devices typically accept **one** BLE connection, so the phone app may block ROOM OS while connected | `[ASSUMPTION]`, `[NEEDS-TEST]` |
 

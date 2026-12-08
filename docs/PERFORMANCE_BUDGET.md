@@ -141,6 +141,8 @@ Measured on 2026-12-08 with `npm run perf` (`frontend/tools/measure-performance.
 
 Build sizes (`npm run build`, gzip level 9 as measured by the script): first-load JS 609.3 KB (184.9 KB gzip; budget 250 KB), first-load CSS 77 KB (14.2 KB gzip), 20 lazily loaded chunks totalling 35.9 KB gzip (largest 4.4 KB), fonts 82.9 KB (budget 200 KB), placeholder room art 639.6 KB in 74 WebP files. Vite's own report gives 191.5 KB gzip for the same first-load script (it compresses at a different level).
 
+After the scope refinement (2026-12-08, assistant and music sync removed) Vite reports a first-load script of 605.5 KB (184.8 KB gzip, was 191.5 KB) and CSS of 74.0 KB (13.8 KB gzip). The runtime measurements in the table above were not repeated; they were taken with both features present.
+
 What these show: the prototype does no work while idle (timers only read the clock; nothing redraws), and the first bundle is within budget. What they do not show: real Pi CPU and GPU load, Chromium's memory on the Pi, the touchscreen's input latency, and the room view's cost at the panel's real 1280 × 720 pixels with hardware compositing. Those are Phase 6 tests.
 
 ## 12. Measurement methods (Phase 6)

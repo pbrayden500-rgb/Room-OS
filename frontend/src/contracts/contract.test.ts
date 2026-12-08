@@ -11,7 +11,6 @@ import { DEFAULT_ROUTINES, DEFAULT_SCENES, DEFAULT_SETTINGS } from '../sim/defau
 import { DEVICES, GROUPS, HUBS, SENSORS } from '../sim/profiles'
 import { placeholderManifest } from '../room/placeholderManifest'
 import { ApiEvent, Snapshot } from './api'
-import { AssistantAction, AssistantReply, AssistantRequest } from './assistant'
 import { RoomManifest } from './room'
 import * as S from './schemas'
 
@@ -41,9 +40,6 @@ const EXPORTED = {
   UpdateInfo: S.UpdateInfo,
   SetupData: S.SetupData,
   RoomManifest,
-  AssistantRequest,
-  AssistantAction,
-  AssistantReply,
 } as const
 
 const OUT_DIR = path.resolve(process.cwd(), '../docs/api')
@@ -126,22 +122,6 @@ describe('contract', () => {
       '/etc/passwd',
     ])
       expect(RoomManifest.safeParse(withSrc(bad)).success).toBe(false)
-  })
-
-  it('assistant actions are a closed list (no shell, no free-form commands)', () => {
-    const types = AssistantAction.options.map((o) => o.shape.type.value).sort()
-    expect(types).toEqual(
-      [
-        'activateScene',
-        'allLights',
-        'draftRoutine',
-        'queryClimate',
-        'queryLights',
-        'setDevice',
-        'setRoomBrightness',
-      ].sort(),
-    )
-    expect(AssistantAction.safeParse({ type: 'shell', command: 'ls' }).success).toBe(false)
   })
 
   it('event union covers every event type', () => {

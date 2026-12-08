@@ -5,7 +5,7 @@
  */
 import { ArrowLeft, Lock, Play, Plus, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Screen } from '../app/Screen'
 import { Tag } from '../components/Badges'
 import { DayChips, TimeStepper, ValueStepper } from '../components/controls/ValueStepper'
@@ -93,7 +93,6 @@ const offsetText = (m: number, ev: string) =>
 
 export function RoutineEditorScreen() {
   const { id } = useParams()
-  const location = useLocation()
   const navigate = useNavigate()
   const routines = useRoom((s) => s.routines)
   const scenes = useRoom((s) => s.scenes)
@@ -108,10 +107,7 @@ export function RoutineEditorScreen() {
       const r = routines.find((x) => x.id === id)
       return r ? structuredClone(r) : null
     }
-    const offered = (location.state as { draft?: Routine } | null)?.draft
-    return offered
-      ? structuredClone(offered)
-      : blankRoutine(newId('routine'), new Date().toISOString())
+    return blankRoutine(newId('routine'), new Date().toISOString())
   })
   const [draft, setDraft] = useState<Routine | null>(start)
   const [error, setError] = useState<string | null>(null)

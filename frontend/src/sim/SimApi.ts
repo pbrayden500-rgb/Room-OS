@@ -18,12 +18,6 @@ import {
   type RoomVersionInfo,
   type Snapshot,
 } from '../contracts/api'
-import {
-  AssistantRequest,
-  type AssistantAction,
-  type AssistantActionResult,
-  type AssistantReply,
-} from '../contracts/assistant'
 import { RoomManifest } from '../contracts/room'
 import {
   CONTRACT_VERSION,
@@ -57,7 +51,6 @@ import { APP_VERSION, newId } from '../lib/env'
 import { sha256Sync } from '../lib/sha256'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { placeholderManifest } from '../room/placeholderManifest'
-import { parseIntent, proposalText } from './assistant'
 import { climateAt, climateSeries, type ClimateOffset } from './climate'
 import {
   DEFAULT_ROUTINES,
@@ -96,6 +89,24 @@ export const NO_FAULT: SimFault = {
   missRate: 0,
   readbackFailRate: 0,
   latencyFactor: 1,
+}
+
+type Loose = Record<string, unknown>
+
+/**
+ * The assistant and music sync were removed from ROOM OS (2026-12-08). Data saved by an
+ * earlier prototype can still hold their fields; drop them so it stays usable instead of
+ * being replaced by a fresh simulation. Mutates `d`.
+ */
+function withoutRemovedFeatures(d: SimData) {
+  const gone = (src: unknown) => src === 'assistant' || src === 'music'
+  delete (d.settings as unknown as Loose | undefined)?.assistant
+  for (const dev of d.devices ?? [])
+    delete (dev.capabilities as unknown as Loose | undefined)?.music
+  for (const st of Object.values(d.states ?? {})) {
+    if (gone(st.source)) st.source = 'system'
+  }
+  if (Array.isArray(d.log)) d.log = d.log.filter((e) => (e.category as string) !== 'assistant')
 }
 
 interface SimData {
@@ -250,6 +261,7 @@ export class SimApi implements RoomApi {
     this.useTimers = opts.timers ?? true
     this.rng = createRng(opts.seed ?? randomSeed())
     const saved = this.persist ? readJson<SimData | null>(this.storageKey, null) : null
+    if (saved) withoutRemovedFeatures(saved)
     this.data = saved && saved.v === 1 && this.isUsable(saved) ? saved : freshData(Date.now())
     this.sim = new SimControls(this)
   }
@@ -1275,6 +1287,7 @@ export class SimApi implements RoomApi {
     const scenes = Scene.array().safeParse(o.scenes)
     const routines = Routine.array().safeParse(o.routines)
     const room = RoomManifest.safeParse(o.room)
+    if (o.settings && typeof o.settings === 'object') delete (o.settings as Loose).assistant
     const settings = Settings.safeParse(o.settings)
     const bad = [groups, scenes, routines, room, settings].find((r) => !r.success)
     if (bad && !bad.success)
@@ -1309,138 +1322,6 @@ export class SimApi implements RoomApi {
     this.disconnect()
     removeKey(this.storageKey)
     this.data = freshData(Date.now())
-  }
-
-  // ---- Assistant ----------------------------------------------------------------------
-  async assistant(request: AssistantRequest): Promise<AssistantReply> {
-    const parsed = AssistantRequest.safeParse(request)
-    if (!parsed.success) throw err('invalid', 'Say something for the assistant to do.')
-    const reply = (text: string, results: AssistantActionResult[], suggestions: string[]) => ({
-      id: newId('reply'),
-      at: this.iso(),
-      text: text.slice(0, 1000),
-      results,
-      suggestions,
-      simulated: true,
-    })
-    if (parsed.data.run) {
-      // Previously proposed actions, confirmed by the owner. Routine drafts are never
-      // accepted here: the assistant cannot save a routine.
-      if (parsed.data.run.some((a) => a.type === 'draftRoutine'))
-        throw err('invalid', 'The assistant cannot save routines.')
-      const results: AssistantActionResult[] = []
-      for (const a of parsed.data.run) results.push(await this.runAssistantAction(a))
-      this.log('info', 'assistant', `Assistant ran ${results.length} confirmed action(s).`)
-      return reply('Sent.', results, [])
-    }
-    const s0 = this.data.sensors[0]
-    const intent = parseIntent(parsed.data.text, {
-      devices: this.data.devices,
-      groups: this.data.groups,
-      scenes: this.data.scenes,
-      states: this.data.states,
-      climate: this.climateNow(),
-      sensorOnline: !!s0?.online,
-      unit: this.data.settings.units.temperature,
-      clock: this.data.settings.units.clock,
-      nowMs: this.now(),
-      newId,
-    })
-    const results: AssistantActionResult[] = []
-    for (const a of intent.actions) {
-      if (intent.needsRun)
-        results.push({
-          action: a,
-          status: 'proposed',
-          summary: proposalText(a, this.data.devices),
-          commandIds: [],
-        })
-      else results.push(await this.runAssistantAction(a, intent.text))
-    }
-    if (intent.actions.length)
-      this.log(
-        'info',
-        'assistant',
-        `Assistant: ${intent.actions.map((a) => a.type).join(', ')}${intent.needsRun ? ' (proposed)' : ''}.`,
-      )
-    return reply(intent.text, results, intent.suggestions)
-  }
-
-  /** Executes one whitelisted action through the same methods the UI uses. */
-  private async runAssistantAction(
-    a: AssistantAction,
-    answer = '',
-  ): Promise<AssistantActionResult> {
-    const devName = (id: string) => this.data.devices.find((d) => d.id === id)?.name ?? id
-    const result = (
-      status: AssistantActionResult['status'],
-      summary: string,
-      commandIds: string[] = [],
-    ): AssistantActionResult => ({ action: a, status, summary: summary.slice(0, 240), commandIds })
-    try {
-      switch (a.type) {
-        case 'allLights': {
-          const acks = await this.setAllLights(a.power, 'assistant')
-          const skipped = this.data.devices.length - acks.length
-          return result(
-            acks.length === 0 ? 'failed' : skipped ? 'partial' : 'done',
-            `All lights ${a.power ? 'on' : 'off'}: sent to ${acks.length}${skipped ? ` · ${skipped} skipped (offline or state unknown)` : ''}.`,
-            acks.map((k) => k.commandId),
-          )
-        }
-        case 'activateScene': {
-          const act = await this.activateScene(a.sceneId, 'assistant')
-          const sent = act.results.filter((r) => r.outcome === 'sent')
-          const not = act.results.length - sent.length
-          const name = this.data.scenes.find((x) => x.id === a.sceneId)?.name ?? 'Scene'
-          return result(
-            sent.length === 0 ? 'failed' : not ? 'partial' : 'done',
-            `${name}: sent to ${sent.length}${not ? ` · ${not} not sent` : ''}.`,
-            sent.flatMap((r) => (r.commandId ? [r.commandId] : [])),
-          )
-        }
-        case 'setDevice': {
-          const ack = await this.sendCommand({
-            deviceId: a.deviceId,
-            patch: a.patch,
-            source: 'assistant',
-          })
-          return result('done', `${devName(a.deviceId)}: sent.`, [ack.commandId])
-        }
-        case 'setRoomBrightness': {
-          const ids: string[] = []
-          let skipped = 0
-          for (const d of this.data.devices) {
-            const st = this.data.states[d.id]!
-            if (st.power !== true || !d.capabilities.brightness) continue
-            if (!st.online || !this.hubOnline(d) || this.fault(d.id).offline) {
-              skipped++
-              continue
-            }
-            const ack = await this.sendCommand({
-              deviceId: d.id,
-              patch: { brightness: a.brightness },
-              source: 'assistant',
-            })
-            ids.push(ack.commandId)
-          }
-          if (ids.length === 0 && skipped === 0)
-            return result('answered', 'No lights are on, so there was nothing to dim or brighten.')
-          return result(
-            ids.length === 0 ? 'failed' : skipped ? 'partial' : 'done',
-            `Brightness ${a.brightness} %: sent to ${ids.length}${skipped ? ` · ${skipped} offline` : ''}.`,
-            ids,
-          )
-        }
-        case 'queryClimate':
-        case 'queryLights':
-          return result('answered', answer)
-        case 'draftRoutine':
-          return result('draft', `Draft “${a.routine.name}” is ready to review. It is not saved.`)
-      }
-    } catch (e) {
-      return result('failed', `Not done: ${e instanceof Error ? e.message : 'unknown error'}`)
-    }
   }
 
   // ---- Internal access for SimControls -------------------------------------------------

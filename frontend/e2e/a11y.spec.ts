@@ -19,8 +19,6 @@ const ROUTES: [route: string, title: RegExp][] = [
   ['/routines/routine-wake', /^Edit routine/],
   ['/routines/new', /^New routine/],
   ['/climate', /^Climate/],
-  ['/assistant', /^Assistant/],
-  ['/music', /^Music/],
   ['/customize', /^Customize/],
   ['/more', /^More/],
   ['/settings', /^Settings/],

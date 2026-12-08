@@ -3,8 +3,6 @@ import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
 import { SheetHost } from '../devices/SheetHost'
 import { useFailureToasts } from '../devices/useFailureToasts'
-import { useReducedMotion } from '../lib/useReducedMotion'
-import { MusicEngine } from '../music/useMusic'
 import { useLayout } from './LayoutContext'
 import { LinkBanner } from './LinkBanner'
 import { NAV_ITEMS, type NavItem } from './nav'
@@ -28,7 +26,6 @@ export function AppShell() {
   const phonePortrait = mode === 'phone' && orientation === 'portrait'
   const fixedHome = location.pathname === '/' && mode !== 'phone'
   useFailureToasts()
-  const reducedMotion = useReducedMotion()
   const setupDone = useRoom((s) => s.system?.setupComplete ?? true)
   if (!setupDone) return <Navigate to="/setup" replace />
   return (
@@ -79,7 +76,6 @@ export function AppShell() {
       <SheetHost />
       <ConfirmHost />
       <Toaster />
-      <MusicEngine reducedMotion={reducedMotion} />
     </div>
   )
 }

@@ -12,7 +12,7 @@ export type MotionPref = 'system' | 'full' | 'reduced' | 'off'
 export type HotspotMode = 'always' | 'selected' | 'hidden'
 export type RoomViewMode = 'room' | 'list'
 export type DayNight = 'auto' | 'day' | 'night'
-export type HomeWidget = 'next-routine' | 'music' | 'climate' | 'activity' | 'none'
+export type HomeWidget = 'next-routine' | 'climate' | 'activity' | 'none'
 export type RoomQuality = 'auto' | 'live' | 'static'
 
 export interface Prefs {
@@ -65,6 +65,8 @@ interface PrefsStore extends Prefs {
 
 function load(): Prefs {
   const saved = readJson<Partial<Prefs>>(KEY, {})
+  // Music sync was removed (2026-12-08): a Home widget saved as 'music' falls back.
+  if ((saved.homeWidget as string | undefined) === 'music') delete saved.homeWidget
   return { ...DEFAULT_PREFS, ...saved }
 }
 

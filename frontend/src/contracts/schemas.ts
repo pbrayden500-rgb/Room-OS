@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 
-export const CONTRACT_VERSION = '0.1.0'
+export const CONTRACT_VERSION = '0.2.0'
 
 // ---- Primitives -------------------------------------------------------------
 export const DeviceId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)
@@ -36,8 +36,6 @@ export const CommandSource = z.enum([
   'desktop',
   'scene',
   'routine',
-  'assistant',
-  'music',
   'master',
   'system',
 ])
@@ -100,8 +98,6 @@ export const Capabilities = z.strictObject({
     })
     .optional(),
   effects: z.strictObject({ list: z.array(Effect).min(1).max(64) }).optional(),
-  /** stream: frequent colour updates possible; effects: built-in modes only; none. */
-  music: z.enum(['stream', 'effects', 'none']),
 })
 
 export const Device = z.strictObject({
@@ -346,7 +342,6 @@ export const Settings = z.strictObject({
     temperature: z.enum(['C', 'F']),
     clock: z.enum(['12h', '24h']),
   }),
-  assistant: z.strictObject({ enabled: z.boolean() }),
   /** Ask for the owner PIN on the panel before editing and settings. */
   pinOnPanel: z.boolean(),
   sun: z.strictObject({
@@ -401,16 +396,7 @@ export const LogEntry = z.strictObject({
   id: EntityId,
   at: IsoTime,
   level: z.enum(['info', 'warn', 'error']),
-  category: z.enum([
-    'command',
-    'scene',
-    'routine',
-    'system',
-    'assistant',
-    'drift',
-    'device',
-    'security',
-  ]),
+  category: z.enum(['command', 'scene', 'routine', 'system', 'drift', 'device', 'security']),
   message: z.string().max(240),
   deviceId: DeviceId.nullable(),
 })

@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Removed — Phase 4 scope refinement (2026-12-08, owner decision)
+
+- **AI assistant** and **music synchronization**, permanently: their screens (`/assistant`, `/music`), the Home "Ask" button and Music widget, the More entries, the Settings Assistant section, the simulator's rule-based assistant and music engine, their styles, unit and end-to-end tests, and their gallery screenshots. No package dependency was specific to them, so none was removed.
+- From the contract (version **0.2.0**): `RoomApi.assistant()`, the `AssistantRequest`, `AssistantAction` and `AssistantReply` schemas and their `docs/api/` files, `Settings.assistant`, `Capabilities.music`, the `assistant` and `music` command sources and the `assistant` log category. Data saved by an earlier prototype and older configuration files still load: the simulator drops those fields.
+- From the requirements (ENT-01…03 and AI-01…07 retired), architecture (assistant gateway; AD-12 records the decision), roadmap (Phase 9 candidates), information architecture, screen inventory (AI-01, MU-01), component, interaction, security and accessibility specifications, `CLAUDE.md` and the README.
+
+### Changed — Phase 4 scope refinement
+
+- Home rebalanced: the greeting no longer carries a button; on the panel the scene tiles take the left column's spare height (no empty gap); tablet portrait fills the screen with a 2 × 2 scene grid; the compact panel's widget drops its icon so "Lights out · Today 23:30" fits. More lists only Customize, Settings, Diagnostics and the room editor (plus Climate on phones). The Customize widget choice has four options on one row.
+- The kiosk keyboard's end-to-end test now submits the light rename form instead of an assistant message.
+
 ### Added — Phase 4: Interactive prototype (complete, awaiting approval; branch `phase-4/prototype`)
 
 - M1: React + TypeScript + Vite app shell in `frontend/` with layout modes for the touchscreen (1024 × 576 and 853 × 480), iPhone portrait and landscape, tablet and desktop; navigation; SIMULATION badge; tokens v0.2; lint, type, unit and end-to-end checks; CI workflow. Development log: `docs/phases/PHASE-04-DEVLOG.md`.

@@ -20,7 +20,7 @@
 | 1 | Product planning | ✅ Complete |
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
-| 4 | Interactive prototype | 🟡 **Complete, awaiting approval** on `phase-4/prototype` (room editor and artwork import on hold for the Blender model) |
+| 4 | Interactive prototype | 🟡 **Complete, awaiting approval** on `phase-4/prototype` (scope refined 2026-12-08: assistant and music sync removed; room editor and artwork import on hold for the Blender model) |
 | 5 | Software implementation | ⬜ Not started |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
@@ -77,7 +77,7 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | RF ceiling light protocols | ❓ Unknown |
 | Touch-to-wake, wake-shield on hardware | ❓ Unknown · 🧪 needs test (Phase 6) |
 | Room view performance on the Pi | ❓ Unknown · 🧪 needs test (Phase 6) |
-| Prototype tests | ✅ Unit 252/252; end-to-end 519 passed, 6 skipped, 0 failed; axe no violations (development container, 2026-12-08) |
+| Prototype tests | ✅ After the scope refinement: unit 229/229; end-to-end 463 passed, 6 skipped, 0 failed; axe no violations (development container, 2026-12-08) |
 | Performance | 🖥️ Development-machine figures only (`PERFORMANCE_BUDGET.md` §11a); every Pi number is still a 🎯 target |
 
 ## 6. Known issues and owner actions
@@ -98,7 +98,7 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 ## 8. Immediate next steps
 
-1. **Owner:** review the Phase 4 prototype on the iPhone through the private preview (open it with `#demo`, or `#panel` for the panel's size; see `frontend/README.md`) and the screenshot gallery (`design/previews/prototype/`), then approve, or list changes.
+1. **Owner:** review the refined Phase 4 prototype (assistant and music sync removed, Home rebalanced) on the iPhone through the private preview (open it with `#demo`, or `#panel` for the panel's size; see `frontend/README.md`) and the screenshot gallery (`design/previews/prototype/`), then approve, or list changes.
 2. **Owner decisions when convenient:** Q-30 (All lights → On), Q-31 (comfort ranges), Q-32 (settings unlock time); Q-23/24/25/27 with the Blender model.
 3. Owner switches GitHub's default branch to `main` (§6.1).
 4. Owner: the Blender room model (in progress). When ready, its renders (unlit background, one mask per light) are integrated as described in `ROOM_ARTWORK_INTEGRATION.md`, and the on-hold room editor and artwork import are finished; the files stay out of Git by default (Q-27).
@@ -118,3 +118,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-08 | M8 part 1 (screen sleep and wake-shield, simulated battery, owner PIN, Settings, More) committed |
 | 2026-12-08 | M8 part 2 (first-run setup, kiosk on-screen keyboard, Diagnostics and simulator controls) committed. M8 complete |
 | 2026-12-08 | M9 (code splitting, accessibility sweep, link-lost and error states, layout fixes, screenshot gallery, private preview, development-machine measurements) committed. **Phase 4 complete; awaiting approval** |
+| 2026-12-08 | **Phase 4 scope refinement** (owner): AI assistant and music sync removed permanently from the app, contract (0.2.0), requirements, architecture (AD-12) and roadmap; Home rebalanced; private preview updated. Awaiting approval |

@@ -4,7 +4,7 @@
 |---|---|
 | Document version | 1.1 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval.** This document keeps the *rationale* and reference analysis. The **authoritative tokens and rules are now in `DESIGN_SYSTEM.md`** and `design/tokens/tokens.css` (token names changed from `--color-*` to `--c-*`). Where this document and `DESIGN_SYSTEM.md` differ, `DESIGN_SYSTEM.md` wins |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 **Style:** cinematic minimalism. Dark, warm, architectural and quiet, with light used as the hero.
 
@@ -136,9 +136,8 @@ Scenes               — built-in + custom scenes; editor
 Routines             — list, editor, history
 Climate              — temperature, humidity, history (Phase 7+)
 Settings             — Appearance · Display & Sleep · Devices · Room Layout ·
-                       Users & Security · Network & Remote Access · Assistant ·
+                       Users & Security · Network & Remote Access ·
                        System & Diagnostics · Updates · About
-(Assistant)          — optional panel/sheet (Phase 9)
 ```
 
 A global **status strip** is visible everywhere. It shows the time, room temperature and humidity, connection state, a "SIMULATION" badge when relevant, alerts, and later battery status.

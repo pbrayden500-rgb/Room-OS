@@ -19,8 +19,6 @@
         "desktop",
         "scene",
         "routine",
-        "assistant",
-        "music",
         "master",
         "system"
       ]
@@ -33,5 +31,5 @@
   ],
   "additionalProperties": false,
   "title": "CommandRequest",
-  "$comment": "ROOM OS contract 0.1.0. Generated from frontend/src/contracts; do not edit."
+  "$comment": "ROOM OS contract 0.2.0. Generated from frontend/src/contracts; do not edit."
 }

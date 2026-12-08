@@ -1,6 +1,6 @@
 # ROOM OS — frontend prototype (Phase 4)
 
-Interactive, **simulation-only** prototype of the ROOM OS interface. No real lights are controlled, there is no backend, and no data leaves the browser. Every light, hub, sensor, battery and assistant reply comes from the in-browser simulator (`src/sim/`) and is labelled as simulated on screen. The room picture is **generated placeholder art**, not the owner's room.
+Interactive, **simulation-only** prototype of the ROOM OS interface. No real lights are controlled, there is no backend, and no data leaves the browser. Every light, hub, sensor and battery comes from the in-browser simulator (`src/sim/`) and is labelled as simulated on screen. The room picture is **generated placeholder art**, not the owner's room.
 
 ## Requirements
 

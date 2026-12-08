@@ -155,10 +155,8 @@ export const useRoom = create<RoomStore>((set, get) => ({
       case 'command':
         set((s) => ({
           results: { ...s.results, [e.result.deviceId]: e.result },
-          // Music sync sends a colour update every second; only its failures are listed.
           activity:
-            e.result.status === 'superseded' ||
-            (e.result.source === 'music' && e.result.status !== 'failed')
+            e.result.status === 'superseded'
               ? s.activity
               : pushActivity(s.activity, e, e.result.at),
         }))

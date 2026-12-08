@@ -17,13 +17,27 @@
   min-height: 0;
   height: 100%;
   grid-template-columns: 300px minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  /* Scenes grow into spare height but never shrink below the tiles' minimum (short
+     screens then scroll as before rather than overlapping the widget). */
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
   grid-template-areas:
     'greet room'
     'scenes room'
     'widget room'
-    '. room'
     'master room';
+}
+
+/* Panel and tablet landscape: the scene tiles take the left column's spare height, so
+   the column is filled from the greeting down to master power with no empty gap. */
+.home__grid > .home__scenes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.home__grid > .home__scenes > .home-scenes__grid {
+  flex: 1;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .home__greet {
@@ -63,10 +77,10 @@
 }
 
 /* Tablet portrait. */
+/* The scene tiles (2 × 2) take the spare height, so the screen is filled with no empty band. */
 [data-mode='tablet'][data-orient='portrait'] .home__grid {
-  height: auto;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'greet greet'
     'room room'
@@ -81,12 +95,17 @@
   height: 100%;
 }
 
-[data-mode='tablet'][data-orient='portrait'] .home-scenes__grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* The compact panel's 250 px column: the widget's text needs the icon's width. */
+[data-mode='panel'][data-compact='true'] .home-widget__icon {
+  display: none;
 }
 
 [data-mode='tablet'][data-orient='portrait'] .home__room {
   aspect-ratio: 3 / 2;
+}
+
+[data-mode='tablet'][data-orient='portrait'] .home__scenes {
+  align-self: stretch;
 }
 
 /* Phone portrait: one scrolling column. */
@@ -164,7 +183,7 @@
 /* ---- Greeting ---------------------------------------------------------------- */
 .greet {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-3);
   min-width: 0;
 }
@@ -205,24 +224,6 @@
 /* Phone portrait has no status strip, so the greeting carries the SIM tag. */
 [data-mode='phone'][data-orient='portrait'] .greet__sim {
   display: inline-flex;
-}
-
-.greet__ask {
-  flex: none;
-  border-radius: var(--r-pill);
-  padding-inline: var(--sp-4);
-}
-
-/* On the panel and in phone landscape the assistant shortcut is a round icon button. */
-[data-mode='panel'] .greet__ask-label,
-[data-mode='phone'] .greet__ask-label {
-  display: none;
-}
-
-[data-mode='panel'] .greet__ask,
-[data-mode='phone'] .greet__ask {
-  padding-inline: 0;
-  width: var(--touch-min);
 }
 
 /* ---- Home scenes and widget -------------------------------------------------- */

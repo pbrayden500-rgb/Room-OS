@@ -2,6 +2,8 @@
 
 Static renders of the HTML wireframes in [`../wireframes/`](../wireframes/). Every image uses **placeholder artwork and placeholder data**; nothing here is the final bedroom artwork or a hardware result. Regenerate with the commands in [`../README.md`](../README.md).
 
+**Superseded in part (2026-12-08):** P-08 (AI assistant) and P-09 (music sync) show features the owner later removed from ROOM OS permanently, and the Home boards show an assistant button that no longer exists. They are kept as the record of the approved Phase 3B design. The current prototype's screens are in [`prototype/`](prototype/README.md).
+
 Panel previews are exactly 1280 × 720, the native resolution of the 7-inch Touch Display 2 in landscape, so they show what the panel would display at kiosk scale 1.25 (P-17 shows scale 1.5).
 
 ## Touchscreen panel (1280 × 720, the real Touch Display 2 resolution)
@@ -34,11 +36,11 @@ Panel previews are exactly 1280 × 720, the native resolution of the 7-inch Touc
 
 ![P-07 Routine editor · When / Only if / Then / Options](panel-07-routine-editor.png)
 
-### P-08 — AI assistant · validated actions with confirmation · optional, off by default
+### P-08 — AI assistant · validated actions with confirmation · optional, off by default (removed 2026-12-08)
 
 ![P-08 AI assistant · validated actions with confirmation · optional, off by default](panel-08-assistant.png)
 
-### P-09 — Music sync · capability-aware participation · honest limitations
+### P-09 — Music sync · capability-aware participation · honest limitations (removed 2026-12-08)
 
 ![P-09 Music sync · capability-aware participation · honest limitations](panel-09-music.png)
 

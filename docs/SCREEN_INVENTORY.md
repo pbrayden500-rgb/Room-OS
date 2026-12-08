@@ -5,7 +5,7 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval** |
 | Related | `INFORMATION_ARCHITECTURE.md` (structure and routes), `COMPONENT_SPECIFICATION.md`, `design/previews/README.md` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 (AI-01 and MU-01 removed) |
 
 Wireframe codes: **P-** panel (7-inch), **M-** iPhone, **D-** desktop, **S-** power states, **V-** visualization studies. "—" means not wireframed in Phase 3B; the screen follows the patterns of the listed sibling. **Build** is the phase in which the screen is first built (4 = prototype with simulator; later phases add real data).
 
@@ -51,14 +51,14 @@ As built in Phase 4 (M9): **loading** is the boot screen ("ROOM OS · Starting�
 | RT-03 | Routine history | Runs with time, trigger, result (ran, skipped and why, failed), commands sent | No runs → empty state | — | 5 |
 | RT-04 | Overrides | Active overrides with expiry and "Resume now" | — | (card in P-06) | 5 |
 
-## 5. Climate, assistant, music and More
+## 5. Climate and More
 
 | ID | Screen | Purpose and key content | Special states | Wireframes | Build |
 |---|---|---|---|---|---|
 | EN-01 | Climate | Temperature and humidity (large), comfort range, 24 h / 7 d / 30 d chart, source card (HTS2 via RM4 Mini, simulated, NEEDS-TEST), future sensors list | Sensor offline → last value with age; no history yet → empty chart text | P-10 | 4 (sim) / 7 |
-| AI-01 | Assistant | Conversation; suggestions; **proposed-action card** listing each change with its expected confidence, then Run / Save as scene / Cancel; feedback buttons; "What it can do" card; voice marked Future | Off by default → explanation and enable (owner); provider offline → "Assistant unavailable; lights still work" | P-08 | 4 (sim, rule-based) / 9 |
-| MU-01 | Music sync | Source (microphone, device's own music mode, line-in future); live level meter; sensitivity; effect (Pulse, Colour cycle, Ambient, Strobe); per-light participation with honest limits (strip: beat-level, NEEDS-TEST; IR: slow changes only; RF ceiling: not supported); Start/Stop | No audio input → simulated signal labelled | P-09 | 4 (sim) / 9 |
-| MO-01 | More | Menu: Assistant, Music sync, Climate (phone), Room editor, Customize, Settings, Diagnostics, Help; connection card (connected, Wi-Fi or remote, SIM) **Phase 4 (as built):** connection card, Climate on phones, Assistant, Music sync, Customize, Settings, Diagnostics; Room editor listed as not available yet (Blender model); Sleep now on the panel; Help in Phase 5. | — | M-06 | 4 |
+| MO-01 | More | Menu: Climate (phone), Room editor, Customize, Settings, Diagnostics, Help; connection card (connected, Wi-Fi or remote, SIM) **Phase 4 (as built):** connection card, Climate on phones, Customize, Settings, Diagnostics; Room editor listed as not available yet (Blender model); Sleep now on the panel; Help in Phase 5. | — | M-06 | 4 |
+| ~~AI-01~~ | ~~Assistant~~ | **Removed permanently** (owner, 2026-12-08). Built as a simulated, rule-based screen in M6 and taken out in the Phase 4 scope refinement | — | — | — |
+| ~~MU-01~~ | ~~Music sync~~ | **Removed permanently** (owner, 2026-12-08). Built as a simulated screen in M6 and taken out in the Phase 4 scope refinement | — | — | — |
 | MO-02 | Help | Short how-tos: assumed state, fixing shown state, sleep and wake, remote access; links to the owner docs | — | — | 5 |
 
 ## 6. Room editor and customization
@@ -130,11 +130,11 @@ As built in Phase 4 (M9): **loading** is the boot screen ("ROOM OS · Starting�
 | Devices | 7 |
 | Scenes | 2 |
 | Routines | 4 |
-| Climate, assistant, music, More | 5 |
+| Climate, More | 3 |
 | Room editor, customization | 3 |
 | Settings | 9 |
 | Diagnostics | 4 |
 | Setup | 6 |
 | Global overlays | 6 |
 | Power states | 8 |
-| **Total** | **57** (36 wireframed views covering 25 distinct screens and states) |
+| **Total** | **55** (the Phase 3B wireframes also show the two removed screens, P-08 and P-09) |

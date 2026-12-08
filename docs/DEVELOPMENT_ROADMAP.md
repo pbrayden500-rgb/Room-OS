@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Document version | 1.1 (Phase 3B) |
+| Document version | 1.2 (Phase 4 scope refinement) |
 | Status | Phase 3A **approved**; Phase 3B **delivered, awaiting approval**. **Each phase requires explicit owner approval to begin** |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ## Approval gate rules (apply to every phase)
 
@@ -125,9 +125,10 @@ flowchart LR
 | | |
 |---|---|
 | **Objectives** | Optional and advanced capabilities, each separately approved |
-| **Candidates** | AI assistant (whitelisted actions); music sync; advanced routines; motion sensors; Tailscale remote access; battery integration (~18 Wh, approved as a future feature, only with a certified board verified compatible; purchase needs approval); **optional 3D room view** (`ROOM_MODEL_SPECIFICATION.md`), only if the hybrid view is not enough |
-| **Acceptance criteria** | Defined per feature at approval time. The AI assistant must pass prompt-injection and permission tests. Battery: seamless switchover with no reboot over 20 cycles, and safe shutdown verified |
-| **Risks** | Feature creep; battery safety (certified hardware only); AI cost and privacy |
+| **Candidates** | Advanced routines; motion sensors; Tailscale remote access; battery integration (~18 Wh, approved as a future feature, only with a certified board verified compatible; purchase needs approval); **optional 3D room view** (`ROOM_MODEL_SPECIFICATION.md`), only if the hybrid view is not enough |
+| **Acceptance criteria** | Defined per feature at approval time. Battery: seamless switchover with no reboot over 20 cycles, and safe shutdown verified |
+| **Risks** | Feature creep; battery safety (certified hardware only) |
+| **Removed from the roadmap** | The AI assistant and music synchronization were removed permanently by the owner on 2026-12-08 (`SYSTEM_ARCHITECTURE.md` AD-12). They are not candidates for any phase |
 | **Approval gate** | Per feature |
 
 ## Phase 10 — Final testing

@@ -5,7 +5,7 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval.** Timings are targets until measured on the Pi |
 | Related | `COMPONENT_SPECIFICATION.md`, `POWER_MANAGEMENT_UI.md`, `SYSTEM_ARCHITECTURE.md` §5–6 (state model, command bus) |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 (assistant and music sync removed) |
 
 ---
 
@@ -81,8 +81,7 @@ The UI never shows "Confirmed" for a device that cannot report state.
 Ask before:
 
 - deleting a scene, routine, group or layout version;
-- restoring a backup, changing the PIN, enabling remote access, factory reset;
-- any assistant action that changes more than one device or any routine (AI-04).
+- restoring a backup, changing the PIN, enabling remote access, factory reset.
 
 Never ask before a single light toggle, All on, All off, a scene activation or a brightness change (Phase 4 directive).
 
@@ -134,22 +133,13 @@ Dialogs name exactly what will happen ("Turn on 7 lights?"), use verbs on button
 - **Test run (simulated)** executes the routine against the simulator only, never real lights.
 - **Skip tonight / Pause all for 1 h** create overrides with a visible expiry.
 
-## 13. Assistant
+## 13. (Removed) Assistant
 
-1. The user types (or, in future, speaks) a request.
-2. The assistant replies with a **ProposedActions** card listing every change.
-3. Single-device, reversible actions may run immediately if the owner enabled that; everything else waits for **Run**.
-   **Phase 4 (as built, reconciling this with the Phase 4 directive):** requests the directive says never to confirm run at once: All lights on or off, a scene, a room brightness change, and a change to one light. A change to **several named lights** (for example a group) is shown first and waits for **Run** or **Cancel** (AI-04). A routine is never saved by the assistant: it opens as a draft in the routine editor. Questions (climate, which lights are on) are answered without any action.
-4. After Run, results appear as normal command feedback, and history records origin "assistant".
-5. The assistant cannot reach settings, the room editor, remote access or anything outside the whitelisted action set.
+Removed permanently on 2026-12-08 (owner decision). No natural-language control exists.
 
-## 14. Music sync
+## 14. (Removed) Music sync
 
-- Start: participating lights switch to music mode; non-participating lights keep their state.
-- Stop: participating lights return to their state from before Start.
-- Strobe is capped at 3 flashes per second (WCAG 2.3.1) and is disabled when reduced motion is on.
-- Strobe is never sent to lights whose flash speed ROOM OS does not control (the infrared remotes' own Strobe and Flash effects); the on-screen preview never strobes.
-- **Phase 4 (as built):** no audio is captured; a labelled simulated signal (a steady 112 BPM beat) drives the session. Beat-following lights get a colour update once a second in the simulator; infrared lights run their remote's own Fade or Smooth effect once; RF ceiling lights cannot take part. The session keeps running on every screen until Stop.
+Removed permanently on 2026-12-08 (owner decision). No light follows audio. The general flashing rule still applies to any effect ROOM OS drives: never more than 3 flashes per second (WCAG 2.3.1), and none while reduced motion is on.
 
 ## 15. Room editor
 

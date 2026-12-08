@@ -145,33 +145,14 @@ const SHOTS: Shot[] = [
     caption: 'Climate: simulated temperature and humidity, comfort ranges and 24 h history',
   },
   {
-    file: 'panel-10-assistant.png',
-    device: 'panel',
-    route: '/assistant',
-    kiosk: true,
-    act: async (page) => {
-      await page.getByRole('button', { name: 'Turn off all lights' }).click()
-      await expect(page.getByRole('log').getByText(/off/i).first()).toBeVisible()
-      await page.waitForTimeout(600)
-    },
-    caption: 'Assistant (simulated, rule-based): validated actions only, with a result list',
-  },
-  {
-    file: 'panel-11-music.png',
-    device: 'panel',
-    route: '/music',
-    kiosk: true,
-    caption: 'Music sync (simulated): per-light support and modes',
-  },
-  {
-    file: 'panel-12-customize.png',
+    file: 'panel-10-customize.png',
     device: 'panel',
     route: '/customize',
     kiosk: true,
     caption: 'Customize: accent, motion, text size, contrast, Home layout and units',
   },
   {
-    file: 'panel-13-more.png',
+    file: 'panel-11-more.png',
     device: 'panel',
     route: '/more',
     kiosk: true,
@@ -179,14 +160,14 @@ const SHOTS: Shot[] = [
       'More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model',
   },
   {
-    file: 'panel-14-settings-locked.png',
+    file: 'panel-12-settings-locked.png',
     device: 'panel',
     route: '/settings',
     kiosk: true,
     caption: 'Settings locked behind the owner PIN',
   },
   {
-    file: 'panel-15-pin.png',
+    file: 'panel-13-pin.png',
     device: 'panel',
     route: '/settings',
     kiosk: true,
@@ -198,7 +179,7 @@ const SHOTS: Shot[] = [
     caption: 'Owner PIN pad (demo PIN 1234 in the simulation)',
   },
   {
-    file: 'panel-16-settings.png',
+    file: 'panel-14-settings.png',
     device: 'panel',
     route: '/settings',
     kiosk: true,
@@ -207,14 +188,14 @@ const SHOTS: Shot[] = [
       'Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system',
   },
   {
-    file: 'panel-17-diagnostics.png',
+    file: 'panel-15-diagnostics.png',
     device: 'panel',
     route: '/diagnostics',
     kiosk: true,
     caption: 'Diagnostics with labelled simulator controls',
   },
   {
-    file: 'panel-18-setup.png',
+    file: 'panel-16-setup.png',
     device: 'panel',
     route: '/',
     kiosk: true,
@@ -222,7 +203,7 @@ const SHOTS: Shot[] = [
     caption: 'First-run setup: welcome',
   },
   {
-    file: 'panel-19-link-lost.png',
+    file: 'panel-17-link-lost.png',
     device: 'panel',
     route: '/diagnostics',
     kiosk: true,
@@ -235,7 +216,7 @@ const SHOTS: Shot[] = [
     caption: 'Link to ROOM OS lost: last known state, requests refused, Try again',
   },
   {
-    file: 'panel-20-fault.png',
+    file: 'panel-18-fault.png',
     device: 'panel',
     route: '/diagnostics',
     kiosk: true,
@@ -247,7 +228,7 @@ const SHOTS: Shot[] = [
     caption: 'Simulated RF bridge outage: four ceiling lights offline, partial master power',
   },
   {
-    file: 'panel-21-ambient.png',
+    file: 'panel-19-ambient.png',
     device: 'panel',
     route: '/',
     kiosk: true,

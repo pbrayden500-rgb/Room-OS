@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Document version | 1.1 (Phase 3B) |
+| Document version | 1.2 (Phase 4 scope refinement: assistant and music sync removed) |
 | Status | **Stack APPROVED** by the owner in the Phase 3B directive (§2): Python/FastAPI, React/TypeScript/Vite, SQLite, WebSockets, direct modular adapters, Chromium kiosk, ARM64 Raspberry Pi OS, Home Assistant optional, Tailscale later. Room visualization changed to the **image-based hybrid** approach (AD-10). Details not covered by that approval remain PROPOSED. Nothing here is implemented |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ---
 
 ## 1. Architectural goals (in priority order)
 
-1. **Reliability:** lights respond every time. A failure in one part (room artwork, weather, AI, one adapter) never takes down room control.
+1. **Reliability:** lights respond every time. A failure in one part (room artwork, weather, one adapter) never takes down room control.
 2. **Simplicity:** the fewest processes, frameworks and moving parts that meet the requirements.
 3. **Hardware fit:** ARM64 Pi 5 with 4 GB shared with Chromium; low idle CPU; low SD card write rates.
 4. **Honest device modelling:** capabilities, one-way devices, and assumed versus confirmed state.
@@ -94,7 +94,6 @@ flowchart LR
     PWR["Power manager (wall / battery providers)"]
     SYS["System monitor (temp, CPU, RAM, network)"]
     WX["Weather (optional, cached)"]
-    AI["Assistant gateway (optional, whitelisted actions only)"]
     DB[("SQLite (WAL)")]
     subgraph Adapters
       SIM["simulated"]
@@ -108,7 +107,7 @@ flowchart LR
   K & P & D -->|HTTPS/HTTP + WS| API
   API --> AUTH
   API --> REG & STATE & SCN & RTN & DSP & SYS
-  SCN & RTN & AI --> CMD
+  SCN & RTN --> CMD
   API --> CMD
   CMD --> SIM & IR & GOV & RF
   SEN --> STATE
@@ -198,7 +197,6 @@ Device
 | `color_temp` | `mode: continuous(kmin,kmax) \| steps(n?)` | RF ceiling lights (if supported) |
 | `segments` | `count`, `addressable` | Govee H617A `[UNVERIFIED]` |
 | `effects` | list of named native effects | IR remotes' FLASH/FADE; Govee scenes |
-| `music_mode` | native or streamed | Govee `[UNVERIFIED]` |
 | `night_light` | — | Some RF ceiling lights |
 | `sensor.temperature`, `sensor.humidity` | units, precision | HTS2 |
 
@@ -228,7 +226,7 @@ AttributeState
 ### 5.4 Command pipeline
 
 ```text
-UI / scene / routine / assistant
+UI / scene / routine / master power
    → validate (device exists, capability supported, values in range)
    → Command { id, device, action, params, origin, priority }
    → per-transport queue  (IR: shared by L-01/L-02 via one RM4; BLE: per device; RF: per bridge)
@@ -343,13 +341,9 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 - **History:** every evaluation that fires is logged with trigger, conditions, actions and results.
 - **Time integrity:** if the system time can't be trusted (no NTP since boot and no valid RTC), the UI shows a warning and time-based and sun-based routines are **always held** rather than run at a wrong time. This is not configurable. Sensor and manual triggers still run. Catch-up after the clock becomes valid is limited to 10 minutes, and a clock jump never causes double runs. See `POWER_MANAGEMENT_UI.md` §7.
 
-## 11. Assistant gateway (Phase 9, optional)
+## 11. (Removed) Assistant gateway
 
-- A provider interface (`none`, a cloud LLM provider or a local model) behind an **action whitelist** (`activate_scene`, `set_light`, `get_status`, `draft_routine`, …) that uses the **same validated command pipeline** as the UI.
-- No shell, filesystem, network or arbitrary-API tools.
-- Device and scene names are treated as untrusted text (prompt-injection hardening).
-- Multi-device, destructive or routine-changing actions need user confirmation in the UI.
-- Disabled by default. Room control never depends on it.
+The AI assistant was removed from ROOM OS permanently by the owner on 2026-12-08 (AD-12). There is no assistant gateway, no language-model provider and no natural-language command path. The section number is kept so references to §12–14 stay valid. The security rule still stands for any future feature: nothing in ROOM OS may run shell commands, `eval` or arbitrary code; every change goes through the validated command pipeline (§5.4).
 
 ## 12. Frontend architecture
 
@@ -367,7 +361,7 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 
 | Failure | Behaviour |
 |---|---|
-| Internet down | Everything core works; weather shows "unavailable"; AI disabled |
+| Internet down | Everything core works; weather shows "unavailable" |
 | Wi-Fi LAN down | Kiosk keeps working through localhost; IR (BroadLink) is unavailable and marked offline; BLE and RF bridge (if USB) keep working |
 | BroadLink offline | IR lights shown offline; commands fail fast with a clear message; background reconnect |
 | BLE connection lost | Reconnect with backoff; commands queued briefly, then failed |
@@ -392,3 +386,4 @@ The policy engine maps events to actions: the battery sleep timer, a battery-sav
 | AD-09 | Build the frontend on the Pi vs. CI-built artifacts | OPEN (see `OPEN_QUESTIONS.md`) |
 | AD-10 | **Image-based hybrid room visualization** as the primary room view: unlit background artwork, independent additive light overlays, normalized hotspots, editable placement; list view as the accessible alternative; 3D optional later | **APPROVED direction** (Phase 3B directive §3); implementation details PROPOSED in `ROOM_VISUALIZATION_PLAN.md` |
 | AD-11 | Time-based routines never run while the clock is untrusted (not configurable) | PROPOSED (Phase 3B directive §8) |
+| AD-12 | **AI assistant and music synchronization removed permanently** to keep ROOM OS simple and focused on reliable lighting control. No assistant gateway, no audio input, no music capability in the device model or API | **APPROVED** (owner, Phase 4 scope refinement, 2026-12-08) |

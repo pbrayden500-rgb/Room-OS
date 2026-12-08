@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  colorByName,
   colorDistance,
   hexToRgb,
   hsvToRgb,
@@ -44,10 +43,8 @@ describe('colour helpers', () => {
     }
   })
 
-  it('names colours for speech and assistant use', () => {
+  it('names colours for speech', () => {
     expect(nearestColorName({ r: 0, g: 0, b: 255 })).toBe('blue')
     expect(nearestColorName({ r: 255, g: 0, b: 0 })).toBe('red')
-    expect(colorByName(' Blue ')).toEqual({ r: 30, g: 70, b: 255 })
-    expect(colorByName('chartreuse')).toBeNull()
   })
 })

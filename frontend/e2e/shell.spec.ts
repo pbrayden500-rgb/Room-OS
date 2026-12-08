@@ -25,6 +25,15 @@ test.describe('application shell', () => {
     }
   })
 
+  test('removed features have no screens: their old addresses show page not found', async ({
+    page,
+  }) => {
+    for (const path of ['/assistant', '/music']) {
+      await openApp(page, path)
+      await expect(page.getByText('This page does not exist')).toBeVisible()
+    }
+  })
+
   test('navigation targets meet the minimum touch size for the mode', async ({ page }) => {
     await openApp(page)
     const mode = await layoutMode(page)

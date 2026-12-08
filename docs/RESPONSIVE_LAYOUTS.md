@@ -6,7 +6,7 @@
 | Status | **PROPOSED, pending owner approval.** Physical sizes are calculated, not measured |
 | Related | `DESIGN_SYSTEM.md` §5, `INFORMATION_ARCHITECTURE.md` §2, `ROOM_VISUALIZATION_PLAN.md` §7 |
 | Previews | Panel `design/previews/panel-*.png`; phone `phone-*.png`; desktop `desktop-*.png` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 (Home rebalanced after the assistant and music sync were removed) |
 
 One React app serves three layout modes. The mode is chosen at runtime, not by separate builds.
 
@@ -64,12 +64,14 @@ All millimetres are `[VERIFIED by calculation]` from the assumed pitch, and `[NE
 | Status strip | 48 | 42 |
 | Home left column | 300 | 250 |
 | Room view | ≈ 576 × 510 (1.13 : 1) | ≈ 470 × 420 (1.12 : 1) |
-| Scene tiles | 2 × 2, ≥ 80 high | 2 × 2, ≥ 76 high |
+| Scene tiles | 2 × 2, ≥ 80 high; grow to fill the left column (≈ 130 as built) | 2 × 2, ≥ 76 high; grow likewise (≈ 137); no icon |
 | Device grid | 4 columns | 3 columns |
 | Side sheet | 432 | 400 |
 | On-screen keyboard | 4 rows, keys 66 × 50 | Keys 58 × 46 |
 
 Rules: no scrolling on Home; other screens may scroll vertically inside the content area only, never the whole page; no horizontal scrolling.
+
+**Home as built (Phase 4 scope refinement, 2026-12-08):** the left column is greeting, scenes, one widget and master power, with no empty gap: the scene tiles take the spare height. The greeting no longer has an assistant button. On the compact panel the widget drops its icon so its text fits. Tablet portrait stacks greeting, room (3 : 2), master power with the widget, then a 2 × 2 scene grid that takes the remaining height, then the other widgets, so the screen is filled with no empty band.
 
 ## 3. iPhone (390 × 844 reference)
 
@@ -107,7 +109,6 @@ Rules: no scrolling on Home; other screens may scroll vertically inside the cont
 | Scene editor | List + live room preview | Full-screen list; preview collapsible | Same as panel, wider |
 | Routines | List + "next up" column | List; next up card below | List + detail |
 | Routine editor | 4 blocks side by side | 4 blocks stacked | 4 blocks side by side |
-| Assistant | Chat + suggestions column | Full-screen chat | Chat + suggestions |
 | Room editor | Tools + canvas + inspector | Read-only preview; "Edit on panel or desktop" | Recommended surface |
 | Settings | Sub-nav + detail | Drill-down list | Sub-nav + detail |
 | Diagnostics | Metrics + table + lists | Stacked cards | Wide tables |

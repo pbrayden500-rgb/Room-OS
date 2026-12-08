@@ -3,7 +3,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
-import type { Routine } from '../contracts/schemas'
 import { resetStorageForTests } from '../lib/storage'
 import { RoutineEditorScreen } from '../screens/RoutineEditorScreen'
 import { RoutinesScreen } from '../screens/RoutinesScreen'
@@ -189,22 +188,5 @@ describe('routine editor', () => {
     await flush()
     expect(routine('routine-sunset')).toBeUndefined()
     expect(router.state.location.pathname).toBe('/routines')
-  })
-
-  it('opens a draft handed over by the assistant', () => {
-    const draft: Routine = {
-      id: 'routine-assistant-draft',
-      name: 'Nighttime',
-      enabled: true,
-      trigger: { type: 'time', time: '22:30', days: [0, 1, 2, 3, 4, 5, 6] },
-      conditions: [],
-      actions: [{ type: 'scene', sceneId: 'scene-night' }],
-      options: { catchUpMin: 10, skipNext: false, pausedUntil: null },
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-    renderAt({ pathname: '/routines/new', state: { draft } })
-    expect(screen.getByLabelText('Name')).toHaveValue('Nighttime')
-    expect(screen.getByRole('group', { name: 'Time hour' })).toHaveTextContent('22')
   })
 })

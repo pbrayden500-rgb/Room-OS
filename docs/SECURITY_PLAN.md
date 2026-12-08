@@ -4,7 +4,7 @@
 |---|---|
 | Document version | 1.1 (Phase 3B: artwork uploads, review plan) |
 | Status | **PROPOSED.** Controls are implemented in the phases noted |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ---
 
@@ -15,7 +15,7 @@
 | Control of the room's lights and future devices | Nuisance or safety (e.g. lights off at night); privacy (occupancy patterns) |
 | Bedroom photographs, room survey photos and **room artwork derived from them** (and any future 3D model) | Highly personal; reveal the home's interior |
 | Location (latitude/longitude, timezone) | Personal data used for sun calculations and weather |
-| Credentials: user passwords, sessions, deploy key, Tailscale identity, future AI API key | Account takeover; cost abuse (AI) |
+| Credentials: user passwords, sessions, deploy key, Tailscale identity | Account takeover |
 | Wi-Fi credentials | Network access |
 | Routine and usage history | Reveals daily patterns (sleep and wake times) |
 | The Pi itself | A foothold on the home network |
@@ -30,7 +30,6 @@
 | Person physically in the room | Uses the touchscreen | Expected (by design) | Kiosk role can control lights; settings, users and updates need the owner PIN |
 | Malicious web page in the user's browser | Cross-site requests to ROOM OS | Low | SameSite=Strict cookies, Origin verification, CSP, no CORS wildcard |
 | Supply chain (npm/PyPI packages) | Malicious or compromised dependency | Low–Medium | Minimal dependencies, lockfiles, pinned hashes, audit tooling, review of new dependencies |
-| Prompt injection (AI assistant, Phase 9) | Device or scene names, or user text, steering the AI | Medium (when enabled) | Whitelisted actions only, schema validation, confirmations, no shell, untrusted-text handling |
 | Repository exposure | Repository accidentally made public; secrets committed | Low | `.gitignore`, secret scanning, no secrets in git, history purge procedure |
 | Nearby attacker over BLE/IR/RF | Sends commands directly to the lights | Low | **Inherent to the devices; can't be fixed by ROOM OS.** Documented limitation |
 
@@ -65,7 +64,7 @@
 
 | Secret | Location | Never |
 |---|---|---|
-| `ROOMOS_SECRET_KEY`, AI API key | `/etc/room-os/room-os.env` (`root:roomos 0640`) | In git, logs or the frontend bundle |
+| `ROOMOS_SECRET_KEY` | `/etc/room-os/room-os.env` (`root:roomos 0640`) | In git, logs or the frontend bundle |
 | GitHub deploy key | `/etc/room-os/deploy_key` (`0600`), read-only, single repository | Write access; reuse elsewhere |
 | Wi-Fi credentials | Set by Raspberry Pi Imager / NetworkManager on the Pi | In the repository |
 | Tailscale auth | Interactive login on the Pi; no auth keys in the repository | In git |
@@ -112,16 +111,9 @@ Recommendation: **C, with A as a fallback for the kiosk (localhost) and guests.*
 | RF ceiling lights | Anyone with a paired or cloned remote can control them |
 | BroadLink RM4 | Vendor cloud check-in reportedly required; local API protection is limited. Keep it on a trusted network; consider an IoT VLAN if the router supports it |
 
-## 8. AI assistant safeguards (Phase 9)
+## 8. (Removed) AI assistant safeguards
 
-1. **Tool whitelist only:** `get_status`, `activate_scene`, `set_light`, `draft_routine` (drafts only, saved after user confirmation) and similar.
-2. Every tool call is validated by the **same** schemas and command pipeline as the UI.
-3. **No shell, filesystem, network, update or user-management tools. Ever.**
-4. Device and scene names and any user-supplied text are passed as data and never treated as instructions.
-5. Confirmation required for actions affecting more than N devices, routine changes and anything destructive.
-6. Rate limits and a spending cap for cloud AI; the key is stored as in §5.
-7. **Privacy:** before sending anything to a cloud AI provider, show what is shared. **Never send bedroom images, the room model or location** without explicit consent.
-8. Every assistant action is logged with origin `assistant`.
+The AI assistant was removed permanently on 2026-12-08, so ROOM OS has no language-model provider, no AI API key and no prompt-injection surface. The rule that outlives it: no endpoint or feature may ever run shell commands, `eval` or arbitrary code (§11 checklist).
 
 ## 9. Privacy
 
@@ -153,7 +145,6 @@ Recommendation: **C, with A as a fallback for the kiosk (localhost) and guests.*
 - [ ] SSH password authentication disabled
 - [ ] Dependencies audited (`pip-audit`, `npm audit`); no known critical vulnerabilities
 - [ ] Backups contain no plaintext secrets, or are encrypted
-- [ ] AI assistant (if enabled) passes prompt-injection and permission tests
 - [ ] Tailscale Funnel disabled; no port forwarding on the router
 - [ ] Artwork uploads re-encoded and metadata-stripped (tested); upload size and type limits enforced
 - [ ] No prototype or preview was ever published publicly without approval (`PROTOTYPE_REVIEW_PLAN.md`)

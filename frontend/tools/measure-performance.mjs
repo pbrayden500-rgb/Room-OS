@@ -179,8 +179,6 @@ async function run(browser, throttle) {
     '/scenes',
     '/routines',
     '/climate',
-    '/assistant',
-    '/music',
     '/customize',
     '/more',
     '/settings',

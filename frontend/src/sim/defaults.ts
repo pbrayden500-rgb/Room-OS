@@ -164,7 +164,6 @@ export const DEFAULT_SETTINGS: Settings = {
     nightDim: { enabled: true, from: '22:00', to: '07:00', level: 30 },
   },
   units: { temperature: 'C', clock: '24h' },
-  assistant: { enabled: true },
   pinOnPanel: true,
   sun: { sunrise: '07:15', sunset: '17:20', source: 'simulated' },
 }

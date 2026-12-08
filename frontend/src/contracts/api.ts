@@ -6,7 +6,6 @@
  * REST/WebSocket mapping: docs/API_CONTRACT.md.
  */
 import { z } from 'zod'
-import { AssistantReply, AssistantRequest } from './assistant'
 import { RoomManifest } from './room'
 import {
   ClimateReading,
@@ -146,9 +145,6 @@ export interface RoomApi {
   exportConfig(): Promise<string>
   importConfig(json: string, pin: string): Promise<void>
   resetAll(pin: string): Promise<void>
-
-  // Assistant (validated actions only)
-  assistant(request: AssistantRequest): Promise<AssistantReply>
 }
 
 export { CONTRACT_VERSION }

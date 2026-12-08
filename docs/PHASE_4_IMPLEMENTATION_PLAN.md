@@ -5,7 +5,7 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED. Phase 4 has not started and needs explicit owner approval** |
 | Builds on | All Phase 3B design docs; `DEVELOPMENT_ROADMAP.md` Phase 4 |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ---
 
@@ -32,7 +32,7 @@ A reviewable, premium, **simulation-backed** prototype of the whole ROOM OS inte
 - Any hardware integration, Pi deployment or kiosk configuration (Phases 6–7).
 - Public deployment of any kind.
 - The final room artwork (owner) and the optional 3D view.
-- The AI assistant's real provider (Phase 9). Phase 4 may include the assistant **screen shell** with canned simulated responses, clearly labelled, if the owner wants it; otherwise it is deferred. `[Owner decision]`
+- ~~The AI assistant's real provider (Phase 9).~~ **Removed (2026-12-08):** the owner removed the AI assistant and music sync permanently. Both had been built as simulated screens in M6 and were taken out in the Phase 4 scope refinement.
 
 ## 3. Dependencies (to be pinned with a lockfile)
 
@@ -120,7 +120,7 @@ Test output is included in the Phase 4 report (`CLAUDE.md` §8).
 | The CSS compositor looks flat or slow | Canvas pre-composite fallback; WebGL2 compositor as an option (`ROOM_VISUALIZATION_PLAN.md` §4.2) |
 | Owner artwork arrives late | Placeholder art keeps everything testable; the editor makes swapping trivial |
 | iOS Safari differences (`plus-lighter`, safe areas) | Test early on the owner's iPhone; `screen` blend fallback |
-| Scope creep (assistant, music) | Shells only, behind "simulated" labels, or deferred |
+| Scope creep | Resolved for the assistant and music sync by removing them (2026-12-08); every later feature needs its own approval |
 | Simulator diverges from real devices | Device profiles mark unverified capabilities; Phase 7 replaces them with tested facts |
 
 ## 9. Decisions needed before Phase 4 starts
@@ -132,4 +132,4 @@ Test output is included in the Phase 4 report (`CLAUDE.md` §8).
 | Q-17 | Review method for the interactive prototype (LAN dev server, private Claude artifact or Codespaces) |
 | Q-26 | Long-press on a hotspot toggles power? |
 | Q-28 | Allow direct taps while dimmed? (default: no) |
-| — | Include the assistant screen shell in Phase 4, or defer to Phase 9? |
+| — | ~~Include the assistant screen shell in Phase 4, or defer to Phase 9?~~ Built in M6, then removed with the feature (2026-12-08) |
