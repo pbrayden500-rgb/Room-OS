@@ -88,6 +88,8 @@
   scrollbar-width: thin;
   scrollbar-color: var(--c-line-strong) transparent;
   overscroll-behavior: contain;
+  /* Room for the kiosk on-screen keyboard while it is open. */
+  padding-bottom: var(--osk-h, 0px);
 }
 
 .content--fixed {

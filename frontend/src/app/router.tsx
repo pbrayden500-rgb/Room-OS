@@ -11,13 +11,16 @@ import { AssistantScreen } from '../screens/AssistantScreen'
 import { ClimateScreen } from '../screens/ClimateScreen'
 import { MusicScreen } from '../screens/MusicScreen'
 import { CustomizeScreen } from '../screens/CustomizeScreen'
+import { DiagnosticsScreen } from '../screens/DiagnosticsScreen'
 import { MoreScreen } from '../screens/MoreScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
+import { SetupScreen } from '../screens/SetupScreen'
 import { Planned } from './Planned'
 
 const p = (title: string, milestone: string) => <Planned title={title} milestone={milestone} />
 
 export const routes: RouteObject[] = [
+  { path: '/setup', element: <SetupScreen /> },
   {
     path: '/',
     element: <AppShell />,
@@ -34,7 +37,7 @@ export const routes: RouteObject[] = [
       { path: 'customize', element: <CustomizeScreen /> },
       { path: 'more', element: <MoreScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
-      { path: 'diagnostics', element: p('Diagnostics', 'M8 part 2') },
+      { path: 'diagnostics', element: <DiagnosticsScreen /> },
       { path: '*', element: p('Not found', '—') },
     ],
   },

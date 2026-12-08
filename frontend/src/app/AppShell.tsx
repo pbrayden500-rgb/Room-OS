@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
 import { SheetHost } from '../devices/SheetHost'
@@ -8,6 +8,7 @@ import { MusicEngine } from '../music/useMusic'
 import { useLayout } from './LayoutContext'
 import { NAV_ITEMS, type NavItem } from './nav'
 import { StatusStrip } from './StatusStrip'
+import { useRoom } from '../state/room'
 
 function NavEntry({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -26,6 +27,8 @@ export function AppShell() {
   const fixedHome = location.pathname === '/' && mode !== 'phone'
   useFailureToasts()
   const reducedMotion = useReducedMotion()
+  const setupDone = useRoom((s) => s.system?.setupComplete ?? true)
+  if (!setupDone) return <Navigate to="/setup" replace />
   return (
     <div className="app">
       <a className="skip-link" href="#main">

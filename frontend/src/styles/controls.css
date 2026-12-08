@@ -818,3 +818,69 @@
     min-height: var(--touch-min);
   }
 }
+
+/* ---- On-screen keyboard (kiosk) ------------------------------------------------------ */
+.osk {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: calc(var(--z-dialog) + 1);
+  display: grid;
+  gap: 6px;
+  padding: var(--sp-2) var(--sp-3) max(var(--sp-2), env(safe-area-inset-bottom));
+  background: var(--c-raised);
+  border-top: 1px solid var(--c-line-strong);
+  box-shadow: var(--shadow-float);
+}
+
+.osk__row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.osk__key {
+  flex: 1 1 0;
+  max-width: 88px;
+  min-height: var(--touch-min);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-lg);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.osk__key:active {
+  background: var(--c-sunken);
+}
+
+.osk__key--wide {
+  flex-grow: 1.5;
+  max-width: 132px;
+  font-size: var(--fs-sm);
+}
+
+.osk__key--space {
+  flex-grow: 5;
+  max-width: none;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.osk__key--enter {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  border-color: transparent;
+}
+
+.osk__key[aria-pressed='true'] {
+  background: var(--c-accent-tint);
+  border-color: var(--c-accent-line);
+}
+
+.osk__key svg {
+  width: 22px;
+  height: 22px;
+}

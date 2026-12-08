@@ -85,7 +85,7 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 
 | ID | Screen | Purpose and key content | Wireframes | Build |
 |---|---|---|---|---|
-| DG-01 | Diagnostics overview | SoC temperature, CPU, memory, uptime and clock state; adapters table with **SIMULATED/PHYSICAL** mode and health; latest commands; errors summary; connectivity (Wi-Fi, Bluetooth, remote access); hardware tests entry | P-14 | 4 (sim) / 6 |
+| DG-01 | Diagnostics overview | SoC temperature, CPU, memory, uptime and clock state; adapters table with **SIMULATED/PHYSICAL** mode and health; latest commands; errors summary; connectivity (Wi-Fi, Bluetooth, remote access); hardware tests entry **Phase 4 (as built):** system, adapters and hubs, lights, recent activity, hardware tests ("none yet") and simulator controls; no Pi temperature, CPU or memory values are invented. | P-14 | 4 (sim) / 6 |
 | DG-02 | Command history | Filterable log: time, origin, target, action, result, confidence | — | 5 |
 | DG-03 | Logs & errors | Error list with plain-language text and technical detail; export (owner) | — | 5 |
 | DG-04 | Hardware tests | Guided tests (IR coverage, BLE reliability, touch-wake) with recorded results; "none yet" state; every result marked physical or simulated | — | 6/7 |
@@ -94,12 +94,12 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 
 | ID | Step | Content | Wireframes | Build |
 |---|---|---|---|---|
-| SU-01 | Welcome | Choose **Start in simulation** (recommended) or **Connect real devices**; Restore backup | P-15 | 4 |
-| SU-02 | Owner & PIN | Name (on-screen keyboard), 6-digit PIN (large number pad) | P-16 | 4 |
+| SU-01 | Welcome | Choose **Start in simulation** (recommended) or **Connect real devices**; Restore backup **Phase 4 (as built):** Start in simulation, Restore from a file, and (simulation only) Skip with the demo setup; real devices named as later work. | P-15 | 4 |
+| SU-02 | Owner & PIN | Name (on-screen keyboard), 6-digit PIN (large number pad) **Phase 4 (as built):** room name and an owner PIN of 4–8 digits chosen twice on the number pad (the directive allows 4–8; the owner's name is not asked because nothing uses it). | P-16 | 4 |
 | SU-03 | Network guidance | Wi-Fi status; how phones reach ROOM OS (same Wi-Fi now, Tailscale later); no passwords displayed | — | 6 |
-| SU-04 | Devices | Simulated set of 7 created automatically, or discovery per transport | — | 4 / 7 |
-| SU-05 | Room | Use placeholder art or import artwork; place hotspots (opens R-01) | — | 4 |
-| SU-06 | Done | Summary of simulated vs physical devices; go to Home | — | 4 |
+| SU-04 | Devices | Simulated set of 7 created automatically, or discovery per transport **Phase 4 (as built):** the seven simulated lights listed with transport and Simulated tag. | — | 4 / 7 |
+| SU-05 | Room | Use placeholder art or import artwork; place hotspots (opens R-01) **Phase 4 (as built):** explains the placeholder room art; hotspot placement waits for the room editor (Blender model). | — | 4 |
+| SU-06 | Done | Summary of simulated vs physical devices; go to Home **Phase 4 (as built):** summary (room, 7 simulated · 0 real, units, screen) and Finish setup; a units/sleep step was added before the lights. | — | 4 |
 
 ## 10. Global overlays and power states
 
