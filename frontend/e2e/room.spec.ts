@@ -31,10 +31,16 @@ async function alignment(page: Page) {
 async function singleKnownDevice(page: Page): Promise<string> {
   const spots = page.locator('.hotspot[data-device]')
   for (let i = 0; i < (await spots.count()); i++) {
-    const id = (await spots.nth(i).getAttribute('data-device'))!
-    if (await page.locator(`.light-row[data-device="${id}"] [role="switch"]`).count()) return id
+    const label = (await spots.nth(i).getAttribute('aria-label')) ?? ''
+    if (/, (on|off)\b/.test(label)) return (await spots.nth(i).getAttribute('data-device'))!
   }
   throw new Error('no single hotspot with a known state')
+}
+
+/** "on" or "off", read from the hotspot's accessible name. */
+async function shownPower(page: Page, id: string): Promise<string> {
+  const label = (await page.locator(`.hotspot[data-device="${id}"]`).getAttribute('aria-label'))!
+  return /, on\b/.test(label) ? 'on' : 'off'
 }
 
 test.describe('room view', () => {
@@ -91,29 +97,27 @@ test.describe('room view', () => {
     }
   })
 
-  test('tapping a hotspot selects the light in the list', async ({ page }) => {
+  test('tapping a hotspot selects the light and opens its controls', async ({ page }) => {
     await openApp(page)
     const id = await singleKnownDevice(page)
-    await page.locator(`.hotspot[data-device="${id}"]`).click()
-    await expect(page.locator(`.light-row[data-device="${id}"]`)).toHaveClass(/is-selected/)
-    await expect(page.locator(`.hotspot[data-device="${id}"]`)).toHaveAttribute(
-      'aria-current',
-      'true',
-    )
+    const spot = page.locator(`.hotspot[data-device="${id}"]`)
+    const name = (await spot.getAttribute('aria-label'))!.split(',')[0]!
+    await spot.click()
+    await expect(spot).toHaveAttribute('aria-current', 'true')
+    await expect(page.getByRole('dialog', { name })).toBeVisible()
   })
 
   test('long-press on a hotspot toggles the light; a short tap does not', async ({ page }) => {
     await openApp(page)
     const id = await singleKnownDevice(page)
-    const sw = page.locator(`.light-row[data-device="${id}"] [role="switch"]`)
-    const before = (await sw.getAttribute('aria-checked'))!
-    const after = before === 'true' ? 'false' : 'true'
+    const before = await shownPower(page, id)
+    const after = before === 'on' ? 'off' : 'on'
     const b = (await page.locator(`.hotspot[data-device="${id}"]`).boundingBox())!
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
     await page.mouse.down()
     await page.waitForTimeout(200)
     await page.mouse.up()
-    await expect(sw).toHaveAttribute('aria-checked', before)
+    expect(await shownPower(page, id)).toBe(before)
     // A short tap opens the light's sheet; close it before pressing again.
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -122,7 +126,7 @@ test.describe('room view', () => {
     await page.mouse.down()
     await page.waitForTimeout(800)
     await page.mouse.up()
-    await expect(sw).toHaveAttribute('aria-checked', after)
+    await expect.poll(() => shownPower(page, id)).toBe(after)
   })
 
   test('crowded hotspots merge into a cluster with a picker', async ({ page }, info) => {

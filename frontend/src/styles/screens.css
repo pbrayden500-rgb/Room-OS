@@ -1,50 +1,95 @@
 /* ROOM OS — screen layouts (RESPONSIVE_LAYOUTS.md §2–5). Tokens only. */
 
 /* ---- Home -------------------------------------------------------------------
+   A balanced dashboard (RESPONSIVE_LAYOUTS.md §2–5). Every block is a grid child
+   placed by area, so each layout orders them differently.
    Panel: left column 300 (250 compact) + room view, no scrolling.
-   Phone portrait: room card (≈ 1.52 : 1) then the list; the page may scroll.
-   Desktop: room at 3 : 2 + lights column 340. */
+   Tablet portrait: greeting, room at 3 : 2, then two columns.
+   Phone portrait: one column that scrolls. Phone landscape: room left, rest right.
+   Desktop: 300 · room 3 : 2 · 340 (master power and the light list). */
 .home {
   height: 100%;
 }
 
 .home__grid {
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-3) var(--sp-4);
   min-height: 0;
   height: 100%;
-}
-
-[data-mode='panel'] .home__grid,
-[data-mode='tablet'][data-orient='landscape'] .home__grid,
-[data-mode='phone'][data-orient='landscape'] .home__grid {
   grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'greet room'
+    'scenes room'
+    'widget room'
+    '. room'
+    'master room';
 }
 
-/* Tablet portrait: room at 3 : 2 across the top, the list below. */
-[data-mode='tablet'][data-orient='portrait'] .home__grid {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+.home__greet {
+  grid-area: greet;
 }
-
-[data-mode='tablet'][data-orient='portrait'] .home__room {
-  order: -1;
-  aspect-ratio: 3 / 2;
+.home__scenes {
+  grid-area: scenes;
+}
+.home__widget {
+  grid-area: widget;
+}
+.home__master {
+  grid-area: master;
+}
+.home__room {
+  grid-area: room;
+  min-height: 0;
+}
+.home__list {
+  grid-area: list;
+}
+.home__cards {
+  grid-area: cards;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-3);
 }
 
 [data-mode='panel'][data-compact='true'] .home__grid {
   grid-template-columns: 250px minmax(0, 1fr);
-  gap: var(--sp-3);
+  gap: var(--sp-2) var(--sp-3);
 }
 
-[data-mode='phone'][data-orient='landscape'] .home__grid {
+[data-mode='tablet'][data-orient='landscape'] .home__grid {
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--sp-4) var(--sp-5);
+}
+
+/* Tablet portrait. */
+[data-mode='tablet'][data-orient='portrait'] .home__grid {
+  height: auto;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto;
+  grid-template-areas:
+    'greet greet'
+    'room room'
+    'master widget'
+    'scenes scenes'
+    'cards cards';
+  gap: var(--sp-4);
+  align-items: start;
 }
 
-[data-mode='phone'][data-orient='landscape'] .home__side {
-  order: 2;
+[data-mode='tablet'][data-orient='portrait'] .home__widget {
+  height: 100%;
 }
 
+[data-mode='tablet'][data-orient='portrait'] .home-scenes__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+[data-mode='tablet'][data-orient='portrait'] .home__room {
+  aspect-ratio: 3 / 2;
+}
+
+/* Phone portrait: one scrolling column. */
 [data-mode='phone'][data-orient='portrait'] .home {
   height: auto;
 }
@@ -52,28 +97,243 @@
 [data-mode='phone'][data-orient='portrait'] .home__grid {
   height: auto;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas:
+    'greet'
+    'room'
+    'master'
+    'scenes'
+    'widget'
+    'list';
+  padding-top: max(var(--sp-3), env(safe-area-inset-top));
 }
 
 [data-mode='phone'][data-orient='portrait'] .home__room {
-  order: -1;
   height: 236px;
   margin: 0 calc(-1 * var(--sp-2));
 }
 
+/* Phone landscape: the room stays in view on the left; the rest scrolls on the right. */
+[data-mode='phone'][data-orient='landscape'] .home {
+  height: auto;
+}
+
+[data-mode='phone'][data-orient='landscape'] .home__grid {
+  height: auto;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas:
+    'room greet'
+    'room master'
+    'room scenes'
+    'room widget';
+}
+
+[data-mode='phone'][data-orient='landscape'] .home__room {
+  position: sticky;
+  top: var(--pad-y);
+  height: calc(100dvh - 2 * var(--pad-y) - env(safe-area-inset-bottom));
+  align-self: start;
+}
+
+/* Desktop: three columns. */
 [data-mode='desktop'] .home {
   max-width: 1600px;
   margin: 0 auto;
 }
 
 [data-mode='desktop'] .home__grid {
-  grid-template-columns: minmax(0, 1fr) 340px;
+  height: auto;
+  grid-template-columns: 320px minmax(0, 1fr) 340px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'greet room master'
+    'scenes room list'
+    'widget room list'
+    '. room list'
+    '. cards list';
+  gap: var(--sp-4) var(--sp-5);
   align-items: start;
 }
 
 [data-mode='desktop'] .home__room {
-  order: -1;
   aspect-ratio: 3 / 2;
-  max-height: calc(100dvh - var(--strip-h) - 2 * var(--pad-y) - 80px);
+  max-height: calc(100dvh - var(--strip-h) - 2 * var(--pad-y));
+}
+
+/* ---- Greeting ---------------------------------------------------------------- */
+.greet {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.greet__text {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Scales down in narrow columns so "Good afternoon." never truncates (15 characters
+   of Fraunces take about 7.7 em). */
+.greet__title {
+  font-family: var(--font-display);
+  font-size: min(var(--fs-2xl), 13cqi);
+  font-weight: 420;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.greet__sub {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+
+.greet__sub.is-warn {
+  color: var(--c-warn);
+}
+
+.greet__sim {
+  display: none;
+  align-self: center;
+}
+
+/* Phone portrait has no status strip, so the greeting carries the SIM tag. */
+[data-mode='phone'][data-orient='portrait'] .greet__sim {
+  display: inline-flex;
+}
+
+.greet__ask {
+  flex: none;
+  border-radius: var(--r-pill);
+  padding-inline: var(--sp-4);
+}
+
+/* On the panel and in phone landscape the assistant shortcut is a round icon button. */
+[data-mode='panel'] .greet__ask-label,
+[data-mode='phone'] .greet__ask-label {
+  display: none;
+}
+
+[data-mode='panel'] .greet__ask,
+[data-mode='phone'] .greet__ask {
+  padding-inline: 0;
+  width: var(--touch-min);
+}
+
+/* ---- Home scenes and widget -------------------------------------------------- */
+/* The "All scenes" target keeps its full touch size but overlaps the row's margins,
+   so the heading row stays short. */
+.home-scenes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-bottom: var(--sp-3);
+}
+
+.home-scenes__all {
+  color: var(--c-accent);
+  text-decoration: none;
+  margin: -12px calc(-1 * var(--sp-3)) -12px 0;
+}
+
+/* The 853 × 480 panel has no room for the heading row; Scenes is one tap away in the rail. */
+[data-mode='panel'][data-compact='true'] .home-scenes__head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  min-height: 0;
+}
+
+[data-mode='panel'][data-compact='true'] .home-scenes__all {
+  display: none;
+}
+
+[data-mode='panel'][data-compact='true'] .home__master .power-card__ring {
+  display: none;
+}
+
+.home-scenes__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+[data-mode='phone'][data-orient='portrait'] .home-scenes__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-widget {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  text-align: left;
+  color: inherit;
+}
+
+.home-widget:hover {
+  border-color: var(--c-line-strong);
+}
+
+.home-widget__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-raised);
+  color: var(--c-accent);
+}
+
+.home-widget__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.home-widget--warn .home-widget__icon {
+  color: var(--c-warn);
+}
+
+.home-widget__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-widget__label {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.home-widget__value {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-widget__chev {
+  width: 18px;
+  height: 18px;
+  color: var(--c-text-faint);
+  flex: none;
 }
 
 /* ---- Devices ------------------------------------------------------------------ */

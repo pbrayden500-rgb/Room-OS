@@ -7,6 +7,7 @@ import './styles/shell.css'
 import './styles/components.css'
 import './styles/room.css'
 import './styles/controls.css'
+import './styles/scenes.css'
 import './styles/screens.css'
 import { App } from './app/App'
 

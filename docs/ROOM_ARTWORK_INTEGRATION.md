@@ -97,6 +97,19 @@ Order of work (nothing here needs the real room measurements until step 4):
 
 The image is never required. If artwork is missing or fails to load, the room view falls back to the list automatically, and the list view is always one tap away.
 
+### 5.1 Exporting from Blender (owner's model, in progress)
+
+The owner is building the room in Blender (2026-12-08). A 3D model is the best source for this package, because every image comes from one camera and lines up exactly, as with the placeholder generator (§4). Suggested export, per viewpoint:
+
+1. **Camera:** 3 : 2 (e.g. 2400 × 1600, downscaled for the app; budget in `PERFORMANCE_BUDGET.md`), eye height and position as chosen in Q-23. Keep the important parts inside the safe area (x 15–85 %, y 10–90 %).
+2. **Night background:** every light that ROOM OS controls is **off**; only faint ambient light (moon, standby LEDs) remains. Fixtures stay visible. A **day background** from the same camera is optional (Q-24).
+3. **One pass per light element:** render each controllable light on its own, at a fixed reference colour (white) and brightness, with every other light off. In Cycles, **light groups** produce one pass per group from a single render `[REPORTED: Cycles light groups, Blender 3.2+; check in your version]`; rendering each light separately (the others hidden) gives the same result in any version. A strip that should glow on several surfaces can be split by surface (ceiling, wall, floor, furniture), as in §3.1.
+4. **Convert each pass to a mask:** the light's contribution becomes the alpha channel (white RGB). The converter for this step is built when the renders exist, so it can be checked against them; the placeholder generator's formula (§4) is the starting point.
+5. **Hotspots:** the projected 2D position of each fixture, normalized 0–1. Blender can export these from the camera, or they can be placed in the room editor.
+6. **Optional GLB:** export the model as `.glb` and keep it with the renders. It is the source for the optional future 3D view (§8) and is not loaded by the app today.
+
+Keep all of it outside Git (Q-27): the renders show the real room. The room editor and import (M7) are on hold until these files exist, so the tools match what Blender actually produces.
+
 ## 6. Transparent renders and multiple viewpoints
 
 - **Transparent background:** with `background: "transparent"` the dashboard shows through the empty parts of the image, and the light layers are masked by the background's alpha so light never spills outside the room. `edgeFade` (0–0.3) softens the edges of opaque artwork into the dashboard instead.

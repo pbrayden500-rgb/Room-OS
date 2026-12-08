@@ -8,6 +8,7 @@ import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import { useLayout } from '../app/LayoutContext'
 import { Tag } from '../components/Badges'
 import type { RoomManifest, Viewpoint } from '../contracts/room'
+import type { DeviceState } from '../contracts/schemas'
 import { useElementSize } from '../lib/useElementSize'
 import { useNow } from '../lib/useNow'
 import { togglePower, useCommandSource } from '../state/actions'
@@ -44,9 +45,13 @@ export function useVariant(viewpoint: Viewpoint | null): Variant {
   return sun && isDaytime(now.getTime(), sun) ? 'day' : 'night'
 }
 
-export function useLooks(daylight: boolean): Record<string, DeviceLook> {
+export function useLooks(
+  daylight: boolean,
+  override?: Record<string, DeviceState>,
+): Record<string, DeviceLook> {
   const devices = useRoom((s) => s.devices)
-  const states = useRoom((s) => s.states)
+  const live = useRoom((s) => s.states)
+  const states = override ?? live
   return useMemo(
     () => Object.fromEntries(devices.map((d) => [d.id, deviceLook(d, states[d.id], { daylight })])),
     [devices, states, daylight],
@@ -58,11 +63,17 @@ export function RoomView({
   onOpen,
   className = '',
   label = 'Room view',
+  previewStates,
 }: {
   selectedId: string | null
   onOpen: (deviceId: string) => void
   className?: string
   label?: string
+  /**
+   * Shows these states instead of the room's (the scene editor's preview). Nothing is
+   * sent: long-press toggling and the list view are off in preview.
+   */
+  previewStates?: Record<string, DeviceState>
 }) {
   const room = useRoom((s) => s.room)
   const devices = useRoom((s) => s.devices)
@@ -73,7 +84,8 @@ export function RoomView({
   const [failed, setFailed] = useState<string | null>(null)
   const viewpoint = room ? activeViewpoint(room, prefs.viewpointId) : null
   const variant = useVariant(viewpoint)
-  const looks = useLooks(variant === 'day')
+  const looks = useLooks(variant === 'day', previewStates)
+  const preview = previewStates !== undefined
   const names = useMemo(() => Object.fromEntries(devices.map((d) => [d.id, d.name])), [devices])
   const onError = useCallback((what: string) => {
     console.warn('[room] artwork failed to load:', what)
@@ -88,7 +100,7 @@ export function RoomView({
 
   if (!room || !viewpoint) return null
   const art = viewpoint.artwork
-  const showList = prefs.roomView === 'list' || failed !== null
+  const showList = (!preview && prefs.roomView === 'list') || failed !== null
   const fit = computeFit({
     containerW: size.width,
     containerH: size.height,
@@ -181,7 +193,7 @@ export function RoomView({
                 mode={prefs.hotspotMode}
                 targetSize={hotspotTarget(mode)}
                 onOpen={onOpen}
-                onToggle={prefs.longPressToggle ? onToggle : undefined}
+                onToggle={prefs.longPressToggle && !preview ? onToggle : undefined}
               />
             </>
           ) : null}
@@ -206,6 +218,11 @@ export function RoomView({
             Placeholder art
           </Tag>
         ) : null}
+        {preview && !showList ? (
+          <Tag tone="accent" title="Shows the scene being edited. Nothing is sent to the lights.">
+            Preview
+          </Tag>
+        ) : null}
         <span className="room-view__spacer" />
         {room.viewpoints.length > 1 && !showList ? (
           <div className="segmented segmented--glass" role="group" aria-label="Viewpoint">
@@ -222,15 +239,17 @@ export function RoomView({
             ))}
           </div>
         ) : null}
-        <button
-          type="button"
-          className="btn btn--icon btn--glass"
-          aria-label={showList ? 'Show room image' : 'Show list of lights'}
-          disabled={failed !== null}
-          onClick={() => prefs.set({ roomView: showList ? 'room' : 'list' })}
-        >
-          {showList ? <ImageIcon aria-hidden="true" /> : <List aria-hidden="true" />}
-        </button>
+        {preview ? null : (
+          <button
+            type="button"
+            className="btn btn--icon btn--glass"
+            aria-label={showList ? 'Show room image' : 'Show list of lights'}
+            disabled={failed !== null}
+            onClick={() => prefs.set({ roomView: showList ? 'room' : 'list' })}
+          >
+            {showList ? <ImageIcon aria-hidden="true" /> : <List aria-hidden="true" />}
+          </button>
+        )}
       </div>
     </section>
   )

@@ -8,6 +8,8 @@ import type {
   DeviceState,
   DeviceUpdate,
   Group,
+  Scene,
+  SceneAction,
   StateCorrection,
   StatePatch,
 } from '../contracts/schemas'
@@ -212,6 +214,122 @@ export async function deleteGroup(group: Group): Promise<boolean> {
   try {
     await getApi().deleteGroup(group.id)
     notify('ok', `Group “${group.name}” deleted.`)
+    return true
+  } catch (e) {
+    report(e)
+    return false
+  }
+}
+
+// ---- Scenes ---------------------------------------------------------------------
+
+/** "Movie: sent to 5 · 2 not sent (Accent B: …)" — never claims the lights changed. */
+export function activationText(
+  sceneName: string,
+  results: Array<{ deviceId: string; outcome: string; reason: string | null }>,
+): { tone: 'info' | 'warn'; text: string } {
+  const sent = results.filter((r) => r.outcome === 'sent').length
+  const notSent = results.filter((r) => r.outcome !== 'sent')
+  if (notSent.length === 0) return { tone: 'info', text: `${sceneName}: sent to ${sent}` }
+  const reasons = notSent
+    .slice(0, 2)
+    .map((r) => r.reason ?? r.deviceId)
+    .join(' ')
+  const more = notSent.length > 2 ? ` (+${notSent.length - 2} more)` : ''
+  return {
+    tone: 'warn',
+    text: `${sceneName}: sent to ${sent} · ${notSent.length} not sent. ${reasons}${more}`,
+  }
+}
+
+/**
+ * Runs a scene at once (no confirmation, Phase 4 directive) and offers Undo, which
+ * restores each light that was sent a command to what ROOM OS believed before.
+ */
+export async function runScene(scene: Scene, source: CommandSource): Promise<boolean> {
+  const before = structuredClone(useRoom.getState().states) as Record<string, DeviceState>
+  try {
+    const activation = await getApi().activateScene(scene.id, source)
+    const { tone, text } = activationText(scene.name, activation.results)
+    const sentIds = activation.results.filter((r) => r.outcome === 'sent').map((r) => r.deviceId)
+    notify(
+      tone,
+      text,
+      6000,
+      sentIds.length ? { label: 'Undo', run: undoFor(before, sentIds, source) } : undefined,
+    )
+    return true
+  } catch (e) {
+    report(e)
+    return false
+  }
+}
+
+/** Sends a scene's actions without saving it ("Try on lights" in the editor). */
+export async function tryActions(
+  name: string,
+  actions: SceneAction[],
+  source: CommandSource,
+): Promise<void> {
+  const before = structuredClone(useRoom.getState().states) as Record<string, DeviceState>
+  const results: Array<{ deviceId: string; outcome: string; reason: string | null }> = []
+  for (const a of actions) {
+    const st = useRoom.getState().states[a.deviceId]
+    const d = useRoom.getState().devices.find((x) => x.id === a.deviceId)
+    if (!st?.online) {
+      results.push({
+        deviceId: a.deviceId,
+        outcome: 'skipped',
+        reason: `${d?.name ?? a.deviceId} is offline.`,
+      })
+      continue
+    }
+    try {
+      await getApi().sendCommand({ deviceId: a.deviceId, patch: a.patch, source })
+      results.push({ deviceId: a.deviceId, outcome: 'sent', reason: null })
+    } catch (e) {
+      results.push({
+        deviceId: a.deviceId,
+        outcome: 'failed',
+        reason: e instanceof Error ? e.message : 'Failed.',
+      })
+    }
+  }
+  const { tone, text } = activationText(`Trying “${name || 'New scene'}”`, results)
+  const sentIds = results.filter((r) => r.outcome === 'sent').map((r) => r.deviceId)
+  notify(
+    tone,
+    text,
+    6000,
+    sentIds.length ? { label: 'Undo', run: undoFor(before, sentIds, source) } : undefined,
+  )
+}
+
+export async function saveScene(scene: Scene): Promise<string | null> {
+  try {
+    await getApi().saveScene(scene)
+    return null
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Could not save the scene.'
+  }
+}
+
+export async function toggleFavorite(scene: Scene): Promise<void> {
+  const err = await saveScene({ ...scene, favorite: !scene.favorite })
+  if (err) notify('error', err)
+}
+
+export async function deleteScene(scene: Scene): Promise<boolean> {
+  const ok = await confirmAction({
+    title: `Delete the scene “${scene.name}”?`,
+    body: 'The lights stay as they are. This cannot be undone.',
+    confirmLabel: 'Delete scene',
+    danger: true,
+  })
+  if (!ok) return false
+  try {
+    await getApi().deleteScene(scene.id)
+    notify('ok', `Scene “${scene.name}” deleted.`)
     return true
   } catch (e) {
     report(e)

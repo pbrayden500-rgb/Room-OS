@@ -13,6 +13,7 @@ export function Screen({
   flush = false,
   className = '',
   headerExtra,
+  header = true,
 }: {
   title: string
   actions?: ReactNode
@@ -20,6 +21,8 @@ export function Screen({
   flush?: boolean
   className?: string
   headerExtra?: ReactNode
+  /** False when the screen renders its own heading (Home's greeting). */
+  header?: boolean
 }) {
   const setTitle = useChrome((s) => s.setTitle)
   useEffect(() => {
@@ -28,12 +31,14 @@ export function Screen({
   }, [title, setTitle])
   return (
     <div className={`screen${flush ? ' screen--flush' : ''} ${className}`}>
-      <header className="screen__header">
-        <h1 className="screen__title">{title}</h1>
-        {headerExtra}
-        <SimBadge compact />
-        {actions}
-      </header>
+      {header ? (
+        <header className="screen__header">
+          {headerExtra}
+          <h1 className="screen__title">{title}</h1>
+          <SimBadge compact />
+          {actions}
+        </header>
+      ) : null}
       {children}
     </div>
   )

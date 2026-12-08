@@ -1,6 +1,16 @@
 import { createElement, type CSSProperties } from 'react'
 import {
   Bed,
+  BookOpen,
+  Coffee,
+  Film,
+  Flame,
+  Gamepad2,
+  Heart,
+  Moon,
+  Music,
+  Sun,
+  Sunrise,
   Fish,
   Frame,
   Lamp,
@@ -28,7 +38,32 @@ export const ICONS: Record<string, LucideIcon> = {
   fish: Fish,
   frame: Frame,
   layers: Layers,
+  'gamepad-2': Gamepad2,
+  film: Film,
+  'book-open': BookOpen,
+  coffee: Coffee,
+  moon: Moon,
+  sunrise: Sunrise,
+  sun: Sun,
+  flame: Flame,
+  heart: Heart,
+  music: Music,
 }
+
+export const SCENE_ICON_NAMES = [
+  'sparkles',
+  'gamepad-2',
+  'film',
+  'book-open',
+  'coffee',
+  'moon',
+  'sunrise',
+  'sun',
+  'flame',
+  'heart',
+  'music',
+  'bed',
+]
 
 export const GROUP_ICON_NAMES = [
   'lamp-ceiling',
