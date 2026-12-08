@@ -266,7 +266,7 @@ describe('master power and groups', () => {
     const g = useRoom.getState().groups.find((x) => x.name === 'Desk')!
     expect(g.deviceIds).toEqual(['L-06', 'L-01'])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit group Desk' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit group Desk\b/ }))
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'Delete' }))
     })

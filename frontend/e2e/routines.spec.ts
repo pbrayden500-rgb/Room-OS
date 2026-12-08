@@ -23,13 +23,13 @@ test.describe('routines', () => {
     await page.getByRole('button', { name: 'Run a scene' }).click()
     await page.getByRole('button', { name: 'Save routine' }).click()
     await expect(page).toHaveURL(/#\/routines$/)
-    const made = page.getByRole('button', { name: /^Evening read\./ })
+    const made = page.getByRole('button', { name: /^Evening read\b/ })
     await expect(made).toBeVisible()
     await made.click()
     await page.getByRole('button', { name: 'Delete' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete routine' }).click()
     await expect(page).toHaveURL(/#\/routines$/)
-    await expect(page.getByRole('button', { name: /^Evening read\./ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Evening read\b/ })).toHaveCount(0)
   })
 
   test('leaving with unsaved changes asks first', async ({ page }) => {

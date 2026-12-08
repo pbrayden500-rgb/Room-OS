@@ -83,8 +83,19 @@ export interface RoomVersionInfo {
   by: string
 }
 
+/**
+ * The link between this screen and the ROOM OS service. `reconnecting` is for the Phase 5
+ * WebSocket client while it retries; the simulator only drops and restores the link.
+ */
+export type LinkState = 'online' | 'reconnecting' | 'offline'
+
 export interface RoomApi {
   readonly info: { kind: 'simulated' | 'http'; version: string; contractVersion: string }
+
+  /** Current link state. While it is not `online`, calls fail with code `offline`. */
+  readonly link: LinkState
+  /** Called on every link change. After `online` returns, load a fresh snapshot. */
+  onLinkChange(listener: (link: LinkState) => void): () => void
 
   /** Loads everything the UI needs and starts event delivery. */
   connect(): Promise<Snapshot>

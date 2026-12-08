@@ -52,12 +52,14 @@ export function SceneTile({
       <button
         type="button"
         className="scene-tile__main"
-        aria-label={`Run ${scene.name}. ${active ? 'Active. ' : ''}${summary}`}
         aria-busy={busy}
         onClick={() => void run()}
       >
         <NamedIcon name={scene.icon} aria-hidden="true" className="scene-tile__icon" />
-        <span className="scene-tile__name">{scene.name}</span>
+        <span className="scene-tile__name">
+          <span className="sr-only">Run</span> {scene.name}
+          <span className="sr-only">.</span>{' '}
+        </span>
         <span className="scene-tile__sub">
           {busy ? 'Sending…' : active ? `Active · ${summary}` : summary}
         </span>

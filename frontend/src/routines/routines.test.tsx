@@ -100,7 +100,7 @@ describe('routine list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause all 1 h' }))
     await flush()
     expect(routine('routine-wake')?.options.pausedUntil).not.toBeNull()
-    expect(within(row('routine-wake')).getByText(/^Paused until/)).toBeInTheDocument()
+    expect(within(row('routine-wake')).getAllByText(/^Paused until/)[0]).toBeInTheDocument()
     expect(screen.getByText('All routines paused for 1 hour.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Resume all' }))
     await flush()

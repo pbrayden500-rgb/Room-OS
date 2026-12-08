@@ -5,13 +5,14 @@
 import type { RoomApi } from '../contracts/api'
 import { seedFlag, skipSetupFlag } from '../lib/env'
 import { SimApi, isSimApi } from '../sim/SimApi'
+import { withSimLink } from '../sim/simLink'
 
 let current: RoomApi | null = null
 
 export function createDefaultApi(): RoomApi {
   const api = new SimApi({ seed: seedFlag() ?? undefined })
   if (skipSetupFlag()) api.sim.completeDemoSetup()
-  return api
+  return withSimLink(api)
 }
 
 export function getApi(): RoomApi {

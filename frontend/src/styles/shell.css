@@ -96,6 +96,25 @@
   overflow: hidden;
 }
 
+/* Thin bar while a screen downloads on first visit. It appears only after a short delay,
+   so a fast load shows nothing, and it is static (no continuous animation). */
+.route-progress {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 3px;
+  margin-bottom: -3px;
+  background: var(--c-accent);
+  opacity: 0;
+  animation: route-progress-in var(--dur-base) var(--ease-out) 150ms forwards;
+}
+
+@keyframes route-progress-in {
+  to {
+    opacity: 1;
+  }
+}
+
 /* ---- Rail --------------------------------------------------------------- */
 .rail {
   display: none;
@@ -443,4 +462,47 @@
   font-family: var(--font-display);
   font-size: var(--fs-2xl);
   letter-spacing: 0.02em;
+}
+
+/* ---- Link lost (ROOM OS unreachable) -------------------------------------- */
+.link-banner {
+  position: fixed;
+  top: max(var(--sp-3), env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  width: min(560px, calc(100% - 2 * var(--sp-4)));
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--c-raised);
+  border: 1px solid var(--c-warn);
+  box-shadow: var(--shadow-float);
+}
+
+.link-banner__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--c-warn);
+}
+
+.link-banner__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-banner__title {
+  font-weight: 600;
+}
+
+.link-banner__sub {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.link-banner .btn {
+  flex: none;
 }

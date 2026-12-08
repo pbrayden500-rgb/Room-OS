@@ -29,17 +29,18 @@ export function DeviceCard({
       style={style}
       data-device={device.id}
     >
-      <button
-        type="button"
-        className="device-card__main"
-        onClick={() => openDevice(device.id)}
-        aria-label={`${device.name}, ${look.text}. Open controls`}
-      >
+      <button type="button" className="device-card__main" onClick={() => openDevice(device.id)}>
         <span className="device-card__icon" aria-hidden="true">
           <DeviceIcon device={device} />
         </span>
-        <span className="device-card__name">{device.name}</span>
-        <span className="device-card__state">{look.text}</span>
+        <span className="device-card__name">
+          {device.name}
+          <span className="sr-only">,</span>{' '}
+        </span>
+        <span className="device-card__state">
+          {look.text}
+          <span className="sr-only">.</span> <span className="sr-only">Open controls</span>
+        </span>
       </button>
       <div className="device-card__switch">
         <PowerSwitch

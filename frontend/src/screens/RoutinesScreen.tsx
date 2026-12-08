@@ -139,14 +139,20 @@ export function RoutinesScreen() {
                       type="button"
                       className="routine-row__main"
                       onClick={() => navigate(`/routines/${r.id}`)}
-                      aria-label={`${r.name}. ${triggerText(r.trigger, clock, unit)}. ${st.label}. Edit`}
                     >
-                      <span className="routine-row__name">{r.name}</span>
+                      <span className="routine-row__name">
+                        {r.name}
+                        <span className="sr-only">.</span>{' '}
+                      </span>
                       <span className="routine-row__when">
                         {triggerText(r.trigger, clock, unit)}
+                        <span className="sr-only">.</span>{' '}
                       </span>
                       <span className="routine-row__then">
                         {actionsSummary(r.actions, scenes, devices)}
+                        <span className="sr-only">.</span>{' '}
+                        <span className="sr-only">{st.label}.</span>{' '}
+                        <span className="sr-only">Edit</span>
                       </span>
                     </button>
                     <Tag tone={st.tone}>{st.label}</Tag>
@@ -191,17 +197,41 @@ export function RoutinesScreen() {
 function RunHistory({ nowMs }: { nowMs: number }) {
   const activity = useRoom((s) => s.activity)
   const [runs, setRuns] = useState<RoutineRun[] | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const link = useRoom((s) => s.link)
   // Reload when a routine runs (the activity feed carries routine.run events).
   const latestRun = activity.find((a) => a.event.type === 'routine.run')?.key
   useEffect(() => {
     let live = true
-    void getApi()
+    getApi()
       .listRoutineRuns(50)
-      .then((r) => live && setRuns(r))
+      .then((r) => {
+        if (!live) return
+        setFailed(null)
+        setRuns(r)
+      })
+      .catch((e: unknown) => {
+        if (live) setFailed(e instanceof Error ? e.message : 'Could not load the history.')
+      })
     return () => {
       live = false
     }
-  }, [latestRun])
+  }, [latestRun, attempt, link])
+  if (failed && runs === null)
+    return (
+      <div className="empty empty--small" role="status">
+        <p className="empty__title">History could not be loaded</p>
+        <p className="t-sm t-muted">{failed}</p>
+        <button
+          type="button"
+          className="btn btn--outline btn--sm"
+          onClick={() => setAttempt((a) => a + 1)}
+        >
+          Try again
+        </button>
+      </div>
+    )
   if (runs === null) return <p className="t-muted">Loading…</p>
   if (runs.length === 0)
     return (

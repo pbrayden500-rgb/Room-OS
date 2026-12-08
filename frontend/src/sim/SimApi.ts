@@ -13,6 +13,7 @@
 import {
   ApiError,
   type ApiEvent,
+  type LinkState,
   type RoomApi,
   type RoomVersionInfo,
   type Snapshot,
@@ -239,6 +240,8 @@ export class SimApi implements RoomApi {
   private pinLockedUntil = 0
   private heldNotified = false
   private connected = false
+  private linkUp = true
+  private linkListeners = new Set<(link: LinkState) => void>()
 
   constructor(opts: SimApiOptions = {}) {
     this.persist = opts.persist ?? true
@@ -283,7 +286,8 @@ export class SimApi implements RoomApi {
 
   private emit(e: ApiEvent) {
     const copy = clone(e)
-    this.listeners.forEach((l) => l(copy))
+    // With the link down the room keeps running, but this screen hears nothing.
+    if (this.linkUp) this.listeners.forEach((l) => l(copy))
     this.simListeners.forEach((l) => l())
     this.scheduleSave()
   }
@@ -396,6 +400,22 @@ export class SimApi implements RoomApi {
   }
 
   // ---- Lifecycle ----------------------------------------------------------------
+  get link(): LinkState {
+    return this.linkUp ? 'online' : 'offline'
+  }
+
+  onLinkChange(listener: (link: LinkState) => void): () => void {
+    this.linkListeners.add(listener)
+    return () => this.linkListeners.delete(listener)
+  }
+
+  _setLink(up: boolean) {
+    if (up === this.linkUp) return
+    this.linkUp = up
+    this.linkListeners.forEach((l) => l(this.link))
+    this.simListeners.forEach((l) => l())
+  }
+
   async connect(): Promise<Snapshot> {
     if (!this.connected) {
       this.connected = true
@@ -1498,7 +1518,17 @@ export class SimControls {
     } else this.api._emitSystem()
   }
 
+  /** The link between this screen and ROOM OS (Wi-Fi drop, service restart). */
+  link(): boolean {
+    return this.api.link === 'online'
+  }
+
+  setLink(up: boolean) {
+    this.api._setLink(up)
+  }
+
   clearFaults() {
+    this.setLink(true)
     for (const id of Object.keys(this.d.faults)) this.setFault(id, NO_FAULT)
     for (const h of this.d.hubs) if (!h.online) this.setHubOnline(h.id, true)
   }

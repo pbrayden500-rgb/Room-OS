@@ -5,7 +5,7 @@
  * the renderer never touches device logic.
  */
 import { create } from 'zustand'
-import type { ApiEvent, RoomApi, Snapshot } from '../contracts/api'
+import type { ApiEvent, LinkState, RoomApi, Snapshot } from '../contracts/api'
 import type { RoomManifest } from '../contracts/room'
 import type {
   ClimateReading,
@@ -36,6 +36,10 @@ export interface ActivityItem {
 export interface RoomData {
   status: ConnStatus
   error: string | null
+  /** Link to the ROOM OS service. While it is down, everything shown is the last known state. */
+  link: LinkState
+  /** When the link last went down (ISO), for "last updated" text. */
+  linkLostAt: string | null
   devices: Device[]
   states: Record<string, DeviceState>
   sensors: Sensor[]
@@ -57,6 +61,8 @@ export interface RoomData {
 interface RoomStore extends RoomData {
   /** Subscribes, loads the snapshot and returns an unsubscribe function. */
   connect: (api: RoomApi) => Promise<() => void>
+  /** Reloads the snapshot after the link returns. Resolves false if ROOM OS is unreachable. */
+  resync: (api: RoomApi) => Promise<boolean>
   applySnapshot: (snapshot: Snapshot) => void
   apply: (event: ApiEvent) => void
   reset: () => void
@@ -65,6 +71,8 @@ interface RoomStore extends RoomData {
 const EMPTY: RoomData = {
   status: 'idle',
   error: null,
+  link: 'online',
+  linkLostAt: null,
   devices: [],
   states: {},
   sensors: [],
@@ -92,14 +100,34 @@ export const useRoom = create<RoomStore>((set, get) => ({
   ...EMPTY,
 
   connect: async (api) => {
-    set({ status: 'connecting', error: null })
+    set({ status: 'connecting', error: null, link: api.link })
     const unsubscribe = api.subscribe((e) => get().apply(e))
+    const unlink = api.onLinkChange((link) => {
+      set((s) => ({
+        link,
+        linkLostAt: link === 'online' ? null : (s.linkLostAt ?? new Date().toISOString()),
+      }))
+      // Events were missed while the link was down: reload everything.
+      if (link === 'online') void get().resync(api)
+    })
     try {
       get().applySnapshot(await api.connect())
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : 'Could not reach ROOM OS.' })
     }
-    return unsubscribe
+    return () => {
+      unsubscribe()
+      unlink()
+    }
+  },
+
+  resync: async (api) => {
+    try {
+      get().applySnapshot(await api.connect())
+      return true
+    } catch {
+      return false
+    }
   },
 
   applySnapshot: (s) =>

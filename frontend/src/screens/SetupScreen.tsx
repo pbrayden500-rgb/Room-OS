@@ -376,7 +376,15 @@ export function SetupScreen() {
     <div className="setup">
       <header className="setup__head">
         <span className="setup__brand">ROOM OS</span>
-        <span className="setup__progress" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+        <span
+          className="setup__progress"
+          role="progressbar"
+          aria-label="Setup progress"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+        >
           {STEPS.map((s, i) => (
             <span key={s} className={`setup__pip${i <= step ? ' is-done' : ''}`} />
           ))}

@@ -131,18 +131,28 @@ function LightsSection() {
 
 function ActivitySection() {
   const [log, setLog] = useState<LogEntry[] | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
+  const link = useRoom((s) => s.link)
   const now = useNow(60_000)
   const clock = useRoom((s) => s.settings?.units.clock ?? '24h')
   useEffect(() => {
     let alive = true
-    void getApi()
+    if (link !== 'online') return
+    getApi()
       .getLog(30)
-      .then((l) => alive && setLog(l))
+      .then((l) => {
+        if (!alive) return
+        setFailed(null)
+        setLog(l)
+      })
+      .catch((e: unknown) => {
+        if (alive) setFailed(e instanceof Error ? e.message : 'Could not load the log.')
+      })
     return () => {
       alive = false
     }
-  }, [tick])
+  }, [tick, link])
   useEffect(() => {
     let timer: number | undefined
     const unsub = getApi().subscribe((e) => {
@@ -170,7 +180,11 @@ function ActivitySection() {
         </button>
       }
     >
-      {log === null ? (
+      {failed && log === null ? (
+        <p className="t-sm t-muted" role="status">
+          Could not load the log. {failed}
+        </p>
+      ) : log === null ? (
         <p className="t-sm t-muted">Loading…</p>
       ) : log.length === 0 ? (
         <p className="t-sm t-muted">Nothing yet.</p>
@@ -207,6 +221,10 @@ function useSimFaults(api: SimApi) {
 
 function SimulatorSection({ api }: { api: SimApi }) {
   const faults = JSON.parse(useSimFaults(api)) as ReturnType<SimApi['sim']['faults']>
+  const link = useSyncExternalStore(
+    (l) => api.sim.onChange(l),
+    () => api.sim.link(),
+  )
   const devices = useRoom((s) => s.devices)
   const system = useRoom((s) => s.system)
   const sensorOnline = useRoom((s) => s.sensors.some((x) => x.online))
@@ -219,6 +237,21 @@ function SimulatorSection({ api }: { api: SimApi }) {
         These change only the simulated room, to show how ROOM OS handles faults. They are not part
         of the real product.
       </p>
+
+      <h3 className="diag__sub">Connection</h3>
+      <Row
+        label="Link to ROOM OS"
+        hint="Turn off to see this screen lose Wi-Fi or the service. The room keeps running."
+      >
+        <Toggle
+          label="Link to ROOM OS"
+          on={link}
+          onChange={(on) => {
+            api.sim.setLink(on)
+            if (!on) notify('info', 'Link dropped (simulated). Turn it back on here to reconnect.')
+          }}
+        />
+      </Row>
 
       <h3 className="diag__sub">Hubs</h3>
       {system.hubs.map((h) => (

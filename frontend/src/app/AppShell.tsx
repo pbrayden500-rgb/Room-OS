@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
 import { SheetHost } from '../devices/SheetHost'
@@ -6,6 +6,7 @@ import { useFailureToasts } from '../devices/useFailureToasts'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { MusicEngine } from '../music/useMusic'
 import { useLayout } from './LayoutContext'
+import { LinkBanner } from './LinkBanner'
 import { NAV_ITEMS, type NavItem } from './nav'
 import { StatusStrip } from './StatusStrip'
 import { useRoom } from '../state/room'
@@ -23,6 +24,7 @@ function NavEntry({ item }: { item: NavItem }) {
 export function AppShell() {
   const { mode, orientation } = useLayout()
   const location = useLocation()
+  const loading = useNavigation().state === 'loading'
   const phonePortrait = mode === 'phone' && orientation === 'portrait'
   const fixedHome = location.pathname === '/' && mode !== 'phone'
   useFailureToasts()
@@ -56,7 +58,13 @@ export function AppShell() {
       ) : null}
       <div className="main">
         {mode !== 'desktop' && !phonePortrait ? <StatusStrip /> : null}
-        <main id="main" className={`content${fixedHome ? ' content--fixed' : ''}`} tabIndex={-1}>
+        <main
+          id="main"
+          className={`content${fixedHome ? ' content--fixed' : ''}`}
+          tabIndex={-1}
+          aria-busy={loading || undefined}
+        >
+          {loading ? <div className="route-progress" aria-hidden="true" /> : null}
           <Outlet />
         </main>
       </div>
@@ -67,6 +75,7 @@ export function AppShell() {
           ))}
         </nav>
       ) : null}
+      <LinkBanner />
       <SheetHost />
       <ConfirmHost />
       <Toaster />

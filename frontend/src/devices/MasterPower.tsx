@@ -119,17 +119,15 @@ export function GroupCard({ group }: { group: Group }) {
       className={`power-card power-card--group power-card--${sum.kind}`}
       aria-label={`Group ${group.name}`}
     >
-      <button
-        type="button"
-        className="power-card__open"
-        onClick={() => openGroup(group.id)}
-        aria-label={`Edit group ${group.name}`}
-      >
+      <button type="button" className="power-card__open" onClick={() => openGroup(group.id)}>
         <span className="power-card__ring" aria-hidden="true">
           <NamedIcon name={group.icon} />
         </span>
         <span className="power-card__text">
-          <span className="power-card__title">{group.name}</span>
+          <span className="power-card__title">
+            <span className="sr-only">Edit group</span> {group.name}
+            <span className="sr-only">.</span>{' '}
+          </span>
           <span className="power-card__summary">
             <SummaryText text={sum.text} />
           </span>

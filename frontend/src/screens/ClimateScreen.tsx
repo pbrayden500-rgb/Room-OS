@@ -97,7 +97,9 @@ export function ClimateScreen() {
   const [failed, setFailed] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const r = RANGES.find((x) => x.key === range)!
-  const key = `${range}:${tick}:${attempt}`
+  // Refetch when the link to ROOM OS comes back.
+  const link = useRoom((s) => s.link)
+  const key = `${range}:${tick}:${attempt}:${link}`
 
   useEffect(() => {
     let live = true

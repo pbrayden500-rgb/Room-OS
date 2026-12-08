@@ -11,6 +11,8 @@ Wireframe codes: **P-** panel (7-inch), **M-** iPhone, **D-** desktop, **S-** po
 
 Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** (layout-matching skeleton), **empty**, **error**, **offline** (client lost the server) and **partial** (some devices offline).
 
+As built in Phase 4 (M9): **loading** is the boot screen ("ROOM OS · Starting…"), "Loading…" in lists that fetch on open, and a static bar while a screen downloads on first visit (skeletons were not needed: the simulator answers in milliseconds; revisit with Phase 5 timings). **Offline** is one app-wide banner (`LinkBanner`: last known state with its time, Try again, requests refused with "Not connected to ROOM OS, so nothing was sent.", a full reload on reconnect) rather than per-screen variants. **Error** is per list where a request can fail (climate history, routine history, Diagnostics log), the boot error with Try again, and a route-level "This screen could not be opened" with Reload and Go to Home. **Partial** is per device (offline cards, sheets and hub outages).
+
 ---
 
 ## 1. Home

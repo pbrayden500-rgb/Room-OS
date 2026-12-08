@@ -69,6 +69,7 @@ All paths are under `/api/v1`. Bodies and responses use the schemas above. Owner
 |---|---|---|---|
 | `connect()` | `GET /snapshot`, then open `WS /ws` | — | `Snapshot` |
 | `subscribe(listener)` | WebSocket messages | — | `ApiEvent` stream |
+| `link`, `onLinkChange(listener)` | WebSocket state (client side) | — | `'online' \| 'reconnecting' \| 'offline'` |
 | `sendCommand(req)` | `POST /commands` | `CommandRequest` | `202 CommandAck`; outcome arrives as a `command` event |
 | `setAllLights(power, source)` | `POST /commands/all` | `{ power, source }` | `CommandAck[]` |
 | `correctState(id, c)` | `PUT /devices/{id}/state` | `StateCorrection` | `DeviceState` |
@@ -106,6 +107,7 @@ Errors use `ApiErrorBody` (`{ code, message }`). The suggested HTTP status for e
 | `not_found` | 404 | Unknown id |
 | `forbidden` | 403 | Wrong PIN, PIN locked or not authorised |
 | `offline`, `hub_offline`, `timeout`, `rejected` | (in a `command` event) | Delivery failures, reported asynchronously |
+| `offline` | (thrown by the client) | ROOM OS itself cannot be reached: the request was not sent |
 
 ## 5. Events (future WebSocket messages)
 
@@ -125,6 +127,10 @@ Errors use `ApiErrorBody` (`{ code, message }`). The suggested HTTP status for e
 | `system` | `system: SystemStatus` | Clock trust, power source, battery, hubs or setup change |
 | `climate` | `reading: ClimateReading \| null` | New reading (`null` when the sensor is offline) |
 | `log` | `entry: LogEntry` | A log entry is written |
+
+### 5.1 Link to ROOM OS (added in M9)
+
+`RoomApi.link` and `onLinkChange` describe the client's own connection to the service, not a server event. While the link is not `online`, every request fails at once with `ApiError` code `offline` ("Not connected to ROOM OS, so nothing was sent.") and no events arrive; the UI keeps showing the last known state under a banner. When the link returns to `online`, the client loads a new snapshot, because events were missed. The Phase 5 WebSocket client sets `reconnecting` while it retries with backoff. The simulator can drop and restore the link (Diagnostics → Simulator controls → Link to ROOM OS); its own room, routines and scheduler keep running, as the Pi would.
 
 The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status` and others) were placeholders; this list replaces them, and the architecture document points here.
 
@@ -147,7 +153,7 @@ The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status
 
 ## 8. Simulation-only surface
 
-`SimApi.sim` (Diagnostics → Simulator) exists only in the simulator and is **not** part of the contract. It sets faults (offline, timeouts, missed IR/RF commands, failed read-backs, latency), takes hubs and the sensor offline, simulates physical-remote presses (drift), restarts, clock trust, NTP availability, a simulated battery and climate offsets. Phase 5 has no equivalent endpoint.
+`SimApi.sim` (Diagnostics → Simulator) exists only in the simulator and is **not** part of the contract. It sets faults (offline, timeouts, missed IR/RF commands, failed read-backs, latency), takes hubs and the sensor offline, drops the link between the screen and ROOM OS, simulates physical-remote presses (drift), restarts, clock trust, NTP availability, a simulated battery and climate offsets. Phase 5 has no equivalent endpoint.
 
 ## 9. Versioning
 

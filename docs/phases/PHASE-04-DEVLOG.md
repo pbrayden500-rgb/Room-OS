@@ -190,3 +190,18 @@ Development-machine build (not a Pi measurement): JS 710.7 KB (213.4 KB gzip; bu
 
 M8 is complete.
 
+
+## M9 part 1 — Code splitting, accessibility sweep, link-lost and error states (2026-12-08)
+
+- **Code splitting** (`app/router.tsx`): Home, Devices and Scenes (core room control) stay in the first bundle; every other screen and first-run setup load on first visit through React Router's route `lazy`. A thin static bar appears in the content area only if a download takes longer than 150 ms (`.route-progress`, no continuous animation). A cold start on a lazy route shows "ROOM OS · Loading…".
+- **Accessibility sweep** (`e2e/a11y.spec.ts`, `@axe-core/playwright` with the WCAG 2.0/2.1/2.2 A and AA rule tags): all 16 routes (including the editors, new-item editors and page-not-found), the kiosk Home, the device sheet, the PIN dialog, first-run setup, the link-lost banner, and high contrast with larger text, at all seven viewports, plus a sideways-overflow check on each. The first run found two rule failures, both fixed:
+  - `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) on scene tiles, group cards, light cards and routine rows: their `aria-label` did not contain the visible text, so a voice-control user saying the words on screen would not reach them. The name now comes from the visible text, with hidden words added for context ("Run", "Edit group", "Open controls", the routine's status).
+  - `aria-prohibited-attr` on the setup progress dots: now a `progressbar` with "Step 2 of 6: Room and PIN".
+- **Link to ROOM OS lost** (`RoomApi.link` and `onLinkChange`, `sim/simLink.ts`, `app/LinkBanner.tsx`; `API_CONTRACT.md` §5.1): a new simulator control drops the link between this screen and ROOM OS. While it is down, a banner explains that the screen shows the last known state (and since when); every request fails at once with "Not connected to ROOM OS, so nothing was sent."; Try again reports that it is still not connected. The simulated room keeps running (routines included). When the link returns, the app reloads a full snapshot, because events were missed, and says so. Climate history, the Diagnostics log and routine history reload too, and the latter two gained error states (they could previously wait forever on a failed request).
+- **Error and not-found screens**: a screen that fails to download or crashes shows "This screen could not be opened" with Reload and Go to Home, inside the normal navigation (`app/RouteError.tsx`), so the rest of ROOM OS stays usable. Unknown addresses show "This page does not exist" with Go to Home (`app/NotFound.tsx`); the development placeholder component is gone.
+
+Checks found and fixed: the five WCAG 2.5.3 failures and the setup progress attribute above; two lists (Diagnostics activity, routine history) without an error state; an e2e locator that matched an error toast as well as the banner (both are alerts).
+
+Results: unit 252/252 passed (34 files; new: requests fail with `offline` while the link is down and work after; events stop and a snapshot reloads on return; simulator controls still work; banner text, Try again and the reconnection notice). End-to-end, full run before the last test fix: 512 passed, 7 failed, 6 skipped; the 7 failures were one routines test at each viewport whose locator expected the old `aria-label` text exactly; after correcting the locator that file passes 28/28. The final full-run numbers are in the M9 report.
+
+Development-machine build (not a Pi measurement): first-load JS 623.9 KB (191.5 KB gzip, was 213.4 KB; budget 250 KB gzip); lazy screens 4–14 KB each; CSS 78.2 KB. What remains in the first bundle is mostly React DOM, React Router and Zod (the contract validation at the API boundary).
