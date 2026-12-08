@@ -17,7 +17,12 @@ import {
   type RoomVersionInfo,
   type Snapshot,
 } from '../contracts/api'
-import { AssistantRequest, type AssistantReply } from '../contracts/assistant'
+import {
+  AssistantRequest,
+  type AssistantAction,
+  type AssistantActionResult,
+  type AssistantReply,
+} from '../contracts/assistant'
 import { RoomManifest } from '../contracts/room'
 import {
   CONTRACT_VERSION,
@@ -51,7 +56,7 @@ import { APP_VERSION, newId } from '../lib/env'
 import { sha256Sync } from '../lib/sha256'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { placeholderManifest } from '../room/placeholderManifest'
-import { parseIntent } from './assistant'
+import { parseIntent, proposalText } from './assistant'
 import { climateAt, climateSeries, type ClimateOffset } from './climate'
 import {
   DEFAULT_ROUTINES,
@@ -1290,14 +1295,131 @@ export class SimApi implements RoomApi {
   async assistant(request: AssistantRequest): Promise<AssistantReply> {
     const parsed = AssistantRequest.safeParse(request)
     if (!parsed.success) throw err('invalid', 'Say something for the assistant to do.')
-    const intent = parseIntent(parsed.data.text)
-    return {
+    const reply = (text: string, results: AssistantActionResult[], suggestions: string[]) => ({
       id: newId('reply'),
       at: this.iso(),
-      text: intent.text,
-      results: [],
-      suggestions: intent.suggestions,
+      text: text.slice(0, 1000),
+      results,
+      suggestions,
       simulated: true,
+    })
+    if (parsed.data.run) {
+      // Previously proposed actions, confirmed by the owner. Routine drafts are never
+      // accepted here: the assistant cannot save a routine.
+      if (parsed.data.run.some((a) => a.type === 'draftRoutine'))
+        throw err('invalid', 'The assistant cannot save routines.')
+      const results: AssistantActionResult[] = []
+      for (const a of parsed.data.run) results.push(await this.runAssistantAction(a))
+      this.log('info', 'assistant', `Assistant ran ${results.length} confirmed action(s).`)
+      return reply('Sent.', results, [])
+    }
+    const s0 = this.data.sensors[0]
+    const intent = parseIntent(parsed.data.text, {
+      devices: this.data.devices,
+      groups: this.data.groups,
+      scenes: this.data.scenes,
+      states: this.data.states,
+      climate: this.climateNow(),
+      sensorOnline: !!s0?.online,
+      unit: this.data.settings.units.temperature,
+      clock: this.data.settings.units.clock,
+      nowMs: this.now(),
+      newId,
+    })
+    const results: AssistantActionResult[] = []
+    for (const a of intent.actions) {
+      if (intent.needsRun)
+        results.push({
+          action: a,
+          status: 'proposed',
+          summary: proposalText(a, this.data.devices),
+          commandIds: [],
+        })
+      else results.push(await this.runAssistantAction(a, intent.text))
+    }
+    if (intent.actions.length)
+      this.log(
+        'info',
+        'assistant',
+        `Assistant: ${intent.actions.map((a) => a.type).join(', ')}${intent.needsRun ? ' (proposed)' : ''}.`,
+      )
+    return reply(intent.text, results, intent.suggestions)
+  }
+
+  /** Executes one whitelisted action through the same methods the UI uses. */
+  private async runAssistantAction(
+    a: AssistantAction,
+    answer = '',
+  ): Promise<AssistantActionResult> {
+    const devName = (id: string) => this.data.devices.find((d) => d.id === id)?.name ?? id
+    const result = (
+      status: AssistantActionResult['status'],
+      summary: string,
+      commandIds: string[] = [],
+    ): AssistantActionResult => ({ action: a, status, summary: summary.slice(0, 240), commandIds })
+    try {
+      switch (a.type) {
+        case 'allLights': {
+          const acks = await this.setAllLights(a.power, 'assistant')
+          const skipped = this.data.devices.length - acks.length
+          return result(
+            acks.length === 0 ? 'failed' : skipped ? 'partial' : 'done',
+            `All lights ${a.power ? 'on' : 'off'}: sent to ${acks.length}${skipped ? ` · ${skipped} skipped (offline or state unknown)` : ''}.`,
+            acks.map((k) => k.commandId),
+          )
+        }
+        case 'activateScene': {
+          const act = await this.activateScene(a.sceneId, 'assistant')
+          const sent = act.results.filter((r) => r.outcome === 'sent')
+          const not = act.results.length - sent.length
+          const name = this.data.scenes.find((x) => x.id === a.sceneId)?.name ?? 'Scene'
+          return result(
+            sent.length === 0 ? 'failed' : not ? 'partial' : 'done',
+            `${name}: sent to ${sent.length}${not ? ` · ${not} not sent` : ''}.`,
+            sent.flatMap((r) => (r.commandId ? [r.commandId] : [])),
+          )
+        }
+        case 'setDevice': {
+          const ack = await this.sendCommand({
+            deviceId: a.deviceId,
+            patch: a.patch,
+            source: 'assistant',
+          })
+          return result('done', `${devName(a.deviceId)}: sent.`, [ack.commandId])
+        }
+        case 'setRoomBrightness': {
+          const ids: string[] = []
+          let skipped = 0
+          for (const d of this.data.devices) {
+            const st = this.data.states[d.id]!
+            if (st.power !== true || !d.capabilities.brightness) continue
+            if (!st.online || !this.hubOnline(d) || this.fault(d.id).offline) {
+              skipped++
+              continue
+            }
+            const ack = await this.sendCommand({
+              deviceId: d.id,
+              patch: { brightness: a.brightness },
+              source: 'assistant',
+            })
+            ids.push(ack.commandId)
+          }
+          if (ids.length === 0 && skipped === 0)
+            return result('answered', 'No lights are on, so there was nothing to dim or brighten.')
+          return result(
+            ids.length === 0 ? 'failed' : skipped ? 'partial' : 'done',
+            `Brightness ${a.brightness} %: sent to ${ids.length}${skipped ? ` · ${skipped} offline` : ''}.`,
+            ids,
+          )
+        }
+        case 'queryClimate':
+        case 'queryLights':
+          return result('answered', answer)
+        case 'draftRoutine':
+          return result('draft', `Draft “${a.routine.name}” is ready to review. It is not saved.`)
+      }
+    } catch (e) {
+      return result('failed', `Not done: ${e instanceof Error ? e.message : 'unknown error'}`)
     }
   }
 

@@ -20,7 +20,11 @@ export const AssistantAction = z.discriminatedUnion('type', [
 
 export const AssistantActionResult = z.strictObject({
   action: AssistantAction,
-  status: z.enum(['done', 'partial', 'failed', 'draft', 'answered']),
+  /**
+   * proposed: not run; it changes more than one light, so the owner must press Run
+   * (AI-04). done / partial / failed describe what was *sent*, never what the lights did.
+   */
+  status: z.enum(['done', 'partial', 'failed', 'draft', 'answered', 'proposed']),
   summary: z.string().max(240),
   commandIds: z.array(EntityId).max(32),
 })
@@ -37,6 +41,11 @@ export const AssistantReply = z.strictObject({
 
 export const AssistantRequest = z.strictObject({
   text: z.string().trim().min(1).max(500),
+  /**
+   * Run these previously proposed actions instead of interpreting `text` again. They
+   * are validated against the same whitelist; a draftRoutine is never accepted here.
+   */
+  run: z.array(AssistantAction).min(1).max(8).optional(),
 })
 
 export type AssistantAction = z.infer<typeof AssistantAction>

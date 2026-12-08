@@ -139,6 +139,7 @@ Dialogs name exactly what will happen ("Turn on 7 lights?"), use verbs on button
 1. The user types (or, in future, speaks) a request.
 2. The assistant replies with a **ProposedActions** card listing every change.
 3. Single-device, reversible actions may run immediately if the owner enabled that; everything else waits for **Run**.
+   **Phase 4 (as built, reconciling this with the Phase 4 directive):** requests the directive says never to confirm run at once: All lights on or off, a scene, a room brightness change, and a change to one light. A change to **several named lights** (for example a group) is shown first and waits for **Run** or **Cancel** (AI-04). A routine is never saved by the assistant: it opens as a draft in the routine editor. Questions (climate, which lights are on) are answered without any action.
 4. After Run, results appear as normal command feedback, and history records origin "assistant".
 5. The assistant cannot reach settings, the room editor, remote access or anything outside the whitelisted action set.
 
@@ -147,6 +148,8 @@ Dialogs name exactly what will happen ("Turn on 7 lights?"), use verbs on button
 - Start: participating lights switch to music mode; non-participating lights keep their state.
 - Stop: participating lights return to their state from before Start.
 - Strobe is capped at 3 flashes per second (WCAG 2.3.1) and is disabled when reduced motion is on.
+- Strobe is never sent to lights whose flash speed ROOM OS does not control (the infrared remotes' own Strobe and Flash effects); the on-screen preview never strobes.
+- **Phase 4 (as built):** no audio is captured; a labelled simulated signal (a steady 112 BPM beat) drives the session. Beat-following lights get a colour update once a second in the simulator; infrared lights run their remote's own Fade or Smooth effect once; RF ceiling lights cannot take part. The session keeps running on every screen until Stop.
 
 ## 15. Room editor
 

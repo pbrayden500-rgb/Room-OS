@@ -93,7 +93,7 @@ All paths are under `/api/v1`. Bodies and responses use the schemas above. Owner
 | `restart(pin)` / `shutdown(pin)` | `POST /system/restart` / `POST /system/shutdown` | — | `202` |
 | `exportConfig()` / `importConfig(json, pin)` | `GET /config` / `PUT /config` | config JSON | JSON / `204` |
 | `resetAll(pin)` | `POST /system/reset` | — | `202` |
-| `assistant(req)` | `POST /assistant` | `AssistantRequest` | `AssistantReply` |
+| `assistant(req)` | `POST /assistant` | `AssistantRequest` (`text`, optional `run`: previously proposed actions to execute; never a routine draft) | `AssistantReply` (results `done`, `partial`, `failed`, `draft`, `answered` or `proposed`; `simulated`) |
 
 Errors use `ApiErrorBody` (`{ code, message }`). The suggested HTTP status for each code is:
 

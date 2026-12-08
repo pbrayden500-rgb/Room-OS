@@ -97,7 +97,7 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 ## 8. Immediate next steps
 
-1. Phase 4 milestones M6–M9 (the M7 room editor and artwork import wait for the owner's Blender model) (`docs/PHASE_4_IMPLEMENTATION_PLAN.md`, progress in `docs/phases/PHASE-04-DEVLOG.md`), ending with the Phase 4 report and a stop for owner review.
+1. Phase 4 milestones M7–M9 (the M7 room editor and artwork import wait for the owner's Blender model) (`docs/PHASE_4_IMPLEMENTATION_PLAN.md`, progress in `docs/phases/PHASE-04-DEVLOG.md`), ending with the Phase 4 report and a stop for owner review.
 2. Owner switches GitHub's default branch to `main` (§6.1).
 3. Owner decision when convenient: Q-30 (should All lights → On restore the last scene?).
 4. Owner: the Blender room model (in progress). When ready, its renders (unlit background, one mask per light) or a GLB are integrated as described in `ROOM_ARTWORK_INTEGRATION.md`; they stay out of Git by default (Q-27).
@@ -112,3 +112,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-07 | Phase 3B design delivered on `phase-3b/design`: design system and tokens, 36 wireframe previews, 12 specifications, earlier docs updated. Awaiting approval |
 | 2026-12-07 | Phase 3B approved with refinements; Phase 4 authorized. `phase-4/prototype` created from `d138498`. M1 (shell, routing, CI) committed. M2 (contract, simulator, room store) committed. M3 (room visualization, placeholder room package, `ROOM_ARTWORK_INTEGRATION.md`) committed. M4 (device sheet, master power, groups, Devices screen) committed. M5 (Home dashboard, scenes library and editor) committed. Owner is building a Blender room model: room-model work paused, M7 room editor and artwork import on hold |
 | 2026-12-08 | M6 part 1 (routines list and editor, Climate screen and chart) committed |
+| 2026-12-08 | M6 part 2 (simulated assistant and music sync) committed. M6 complete |

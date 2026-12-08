@@ -32,7 +32,8 @@
               "partial",
               "failed",
               "draft",
-              "answered"
+              "answered",
+              "proposed"
             ]
           },
           "summary": {

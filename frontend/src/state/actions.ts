@@ -13,6 +13,7 @@ import type {
   SceneAction,
   StateCorrection,
   StatePatch,
+  Settings,
 } from '../contracts/schemas'
 import { useLayout } from '../app/LayoutContext'
 import { getApi } from './api'
@@ -400,5 +401,17 @@ export async function testRunRoutine(routine: Routine): Promise<void> {
     )
   } catch (e) {
     report(e)
+  }
+}
+
+// ---- Settings ---------------------------------------------------------------------
+
+export async function saveSettings(settings: Settings): Promise<boolean> {
+  try {
+    await getApi().saveSettings(settings)
+    return true
+  } catch (e) {
+    report(e)
+    return false
   }
 }

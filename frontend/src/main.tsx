@@ -10,6 +10,8 @@ import './styles/controls.css'
 import './styles/scenes.css'
 import './styles/routines.css'
 import './styles/climate.css'
+import './styles/assistant.css'
+import './styles/music.css'
 import './styles/screens.css'
 import { App } from './app/App'
 

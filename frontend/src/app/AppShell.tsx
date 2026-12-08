@@ -3,6 +3,8 @@ import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
 import { SheetHost } from '../devices/SheetHost'
 import { useFailureToasts } from '../devices/useFailureToasts'
+import { useReducedMotion } from '../lib/useReducedMotion'
+import { MusicEngine } from '../music/useMusic'
 import { useLayout } from './LayoutContext'
 import { NAV_ITEMS, type NavItem } from './nav'
 import { StatusStrip } from './StatusStrip'
@@ -23,6 +25,7 @@ export function AppShell() {
   const phonePortrait = mode === 'phone' && orientation === 'portrait'
   const fixedHome = location.pathname === '/' && mode !== 'phone'
   useFailureToasts()
+  const reducedMotion = useReducedMotion()
   return (
     <div className="app">
       <a className="skip-link" href="#main">
@@ -64,6 +67,7 @@ export function AppShell() {
       <SheetHost />
       <ConfirmHost />
       <Toaster />
+      <MusicEngine reducedMotion={reducedMotion} />
     </div>
   )
 }
