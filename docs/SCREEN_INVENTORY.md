@@ -56,7 +56,7 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 | EN-01 | Climate | Temperature and humidity (large), comfort range, 24 h / 7 d / 30 d chart, source card (HTS2 via RM4 Mini, simulated, NEEDS-TEST), future sensors list | Sensor offline → last value with age; no history yet → empty chart text | P-10 | 4 (sim) / 7 |
 | AI-01 | Assistant | Conversation; suggestions; **proposed-action card** listing each change with its expected confidence, then Run / Save as scene / Cancel; feedback buttons; "What it can do" card; voice marked Future | Off by default → explanation and enable (owner); provider offline → "Assistant unavailable; lights still work" | P-08 | 4 (sim, rule-based) / 9 |
 | MU-01 | Music sync | Source (microphone, device's own music mode, line-in future); live level meter; sensitivity; effect (Pulse, Colour cycle, Ambient, Strobe); per-light participation with honest limits (strip: beat-level, NEEDS-TEST; IR: slow changes only; RF ceiling: not supported); Start/Stop | No audio input → simulated signal labelled | P-09 | 4 (sim) / 9 |
-| MO-01 | More | Menu: Assistant, Music sync, Climate (phone), Room editor, Customize, Settings, Diagnostics, Help; connection card (connected, Wi-Fi or remote, SIM) | — | M-06 | 4 |
+| MO-01 | More | Menu: Assistant, Music sync, Climate (phone), Room editor, Customize, Settings, Diagnostics, Help; connection card (connected, Wi-Fi or remote, SIM) **Phase 4 (as built):** connection card, Climate on phones, Assistant, Music sync, Customize, Settings, Diagnostics; Room editor listed as not available yet (Blender model); Sleep now on the panel; Help in Phase 5. | — | M-06 | 4 |
 | MO-02 | Help | Short how-tos: assumed state, fixing shown state, sleep and wake, remote access; links to the owner docs | — | — | 5 |
 
 ## 6. Room editor and customization
@@ -71,7 +71,7 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 
 | ID | Screen | Purpose and key content | Wireframes | Build |
 |---|---|---|---|---|
-| ST-01 | Display & sleep | Brightness; night dimming schedule; sleep after (wall: 2 min default; battery: 30 s, future); ambient clock before sleep; wake-shield explanation (always on); Sleep now; NEEDS-TEST note | P-13 | 4 (UI) / 6 (real) |
+| ST-01 | Display & sleep | Brightness; night dimming schedule; sleep after (wall: 2 min default; battery: 30 s, future); ambient clock before sleep; wake-shield explanation (always on); Sleep now; NEEDS-TEST note **Phase 4 (as built):** all of it, with the browser shade standing in for the backlight; "Simulate panel sleep on this screen" review aid. | P-13 | 4 (UI) / 6 (real) |
 | ST-02 | Network | Wi-Fi status and signal, IP and hostname (`roomos.local`), Ethernet if used; no credentials shown | — | 6 |
 | ST-03 | Access & PIN | Owner PIN change, users and roles, signed-in sessions with revoke | — | 5 |
 | ST-04 | Remote access | Tailscale status (connected, device name), how to connect an iPhone, Funnel shown as **disabled** and not offered | — | 9 |
@@ -112,10 +112,10 @@ Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** 
 | G-05 | PIN prompt | Number pad, 5 failed attempts → 60 s lockout | — | 4 |
 | G-06 | On-screen keyboard / number pad | Kiosk only, docked bottom | P-16 | 4 |
 | PW-01 | Normal | Active use | S-01 | 4 (UI) / 6 |
-| PW-02 | Dimmed | Backlight lowered after idle; wake-shield armed | S-02 | 4 / 6 |
-| PW-03 | Ambient clock (optional) | Dim clock, no controls | S-03 | 4 / 6 |
+| PW-02 | Dimmed | Backlight lowered after idle; wake-shield armed **Phase 4 (as built):** built (simulated shade). | S-02 | 4 / 6 |
+| PW-03 | Ambient clock (optional) | Dim clock, no controls **Phase 4 (as built):** built. | S-03 | 4 / 6 |
 | PW-04 | Asleep | Backlight off; services continue | S-04 | 6 |
-| PW-05 | Wake transition | First touch swallowed; fade-in | S-05 | 4 / 6 |
+| PW-05 | Wake transition | First touch swallowed; fade-in **Phase 4 (as built):** built: shield lifts 300 ms after the finger is up and ≥ 450 ms after the wake. | S-05 | 4 / 6 |
 | PW-06 | Low battery (future) | Banner, saver profile | S-06 | 9 |
 | PW-07 | Charging (future) | Toast, normal timers | S-07 | 9 |
 | PW-08 | Critical battery (future) | Safe-shutdown countdown dialog | S-08 | 9 |

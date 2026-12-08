@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { RouterProvider } from 'react-router'
+import { PinHost } from '../components/PinHost'
+import { BatteryWatcher } from '../power/BatteryWatcher'
+import { DisplayManager } from '../power/DisplayManager'
 import { Boot } from './Boot'
 import { createAppRouter } from './router'
 import { Viewport } from './Viewport'
@@ -10,6 +13,9 @@ export function App() {
     <Viewport>
       <Boot>
         <RouterProvider router={router} />
+        <PinHost />
+        <BatteryWatcher />
+        <DisplayManager />
       </Boot>
     </Viewport>
   )

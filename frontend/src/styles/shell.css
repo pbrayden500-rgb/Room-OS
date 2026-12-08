@@ -241,6 +241,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.strip__item--warn {
+  color: var(--c-warn);
+}
+
 .strip__item svg {
   width: 16px;
   height: 16px;

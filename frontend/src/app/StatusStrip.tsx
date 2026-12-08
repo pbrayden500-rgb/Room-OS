@@ -3,16 +3,25 @@ import { SimBadge } from '../components/Badges'
 import { formatClock, formatTemp } from '../lib/format'
 import { useNow } from '../lib/useNow'
 import { useChrome } from '../state/chrome'
+import { LOW_BATTERY_PERCENT } from '../power/displayModel'
 import { useRoom } from '../state/room'
 
 function Battery() {
   const power = useRoom((s) => s.system?.power)
   if (!power || power.provider !== 'simulated_battery' || power.batteryPercent === null) return null
   const pct = power.batteryPercent
-  const Icon = power.charging ? BatteryCharging : pct <= 20 ? BatteryLow : BatteryMedium
+  const Icon = power.charging
+    ? BatteryCharging
+    : pct <= LOW_BATTERY_PERCENT
+      ? BatteryLow
+      : BatteryMedium
   const label = `Simulated battery ${pct}%${power.charging ? ', charging' : power.source === 'battery' ? ', on battery' : ''}`
   return (
-    <span className="strip__item" title={label} aria-label={label}>
+    <span
+      className={`strip__item${pct <= LOW_BATTERY_PERCENT && !power.charging ? ' strip__item--warn' : ''}`}
+      title={label}
+      aria-label={label}
+    >
       <Icon aria-hidden="true" />
       {pct}%
     </span>

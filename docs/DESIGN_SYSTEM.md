@@ -45,6 +45,8 @@
 | `--c-text` | `#F1EFEA` Ivory | Primary text |
 | `--c-text-muted` | `#A8A398` | Secondary text, labels, timestamps |
 | `--c-text-faint` | `#77736B` | **Decorative or disabled only** (drag grips, watermarks). Never for information |
+| `--c-black` | `#000000` | Asleep screen and ambient clock background (`POWER_MANAGEMENT_UI.md` §2) |
+| `--c-ambient-ink` | `#B8956A` | Ambient clock text: warm, 7.5 : 1 on black `[VERIFIED by calculation, 2026-12-08]`; readability at night `[NEEDS-TEST]` |
 
 ### 2.2 Accent and status
 

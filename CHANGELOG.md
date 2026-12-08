@@ -15,6 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - M6 (part 1): Routines list and editor (time, sun, climate and manual triggers; conditions; actions; skip next, pause all 1 h, catch-up; held while the clock is not set; test run; history); Climate screen with current values, comfort ranges, a source card and a 24 h / 7 d / 30 d history (two single-axis SVG charts with a shared crosshair, keyboard reading and a table view).
 - M6 (part 2): simulated rule-based Assistant (the six example requests, refusals outside the whitelist, Run for multi-light changes, routine drafts opened in the editor and never saved, results that say what was sent) and simulated Music sync (honest per-light support, Pulse/Colour cycle/Ambient/Strobe, sensitivity, level meter, Start/Stop restoring previous states, strobe ≤ 3 flashes per second and disabled with reduced motion, no flashing preview); Home music widget.
 - M7: Customize screen (accent, motion, larger text, new high-contrast outlines, light markers, Home greeting, widget and chosen/ordered scenes, room-view preferences, room-wide units and clock, reset with confirmation). The room editor and artwork import remain on hold for the owner's Blender model.
+- M8 (part 1): screen sleep and wake (idle timers, simulated backlight, ambient clock, wake-shield that never passes the waking touch on), simulated battery toasts and critical countdown, owner PIN pad, Settings (display and sleep, room and time with Set time, owner PIN, assistant, simulated updates, configuration backup and restore, simulated restart, shutdown and erase, about) and the More screen.
 
 ### Changed — Phase 4
 
@@ -25,6 +26,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 - Assistant contract: `AssistantRequest.run` and result status `proposed`; `INTERACTION_SPECIFICATION.md` §13–14 and `SCREEN_INVENTORY.md` (AI-01, MU-01 built simulated in Phase 4).
 - `ROOM_ARTWORK_INTEGRATION.md` §5.1: suggested export from the owner's Blender model. Room-model work paused at the owner's request; the M7 room editor and artwork import wait for the Blender output.
 - Tokens: `[data-contrast="high"]` overrides (`--c-line`, `--c-line-strong`, `--c-text-muted`, contrast verified by calculation) and an explicit `[data-accent="amber"]` scope; `DESIGN_SYSTEM.md` §2.4 and `ACCESSIBILITY_SPECIFICATION.md` §1.1 updated; `SCREEN_INVENTORY.md` CU-01 as built.
+- M8: `POWER_MANAGEMENT_UI.md` §10 (as built), tokens `--c-black` and `--c-ambient-ink`, `SCREEN_INVENTORY.md` MO-01, ST-01 and PW-02/03/05 as built, `OPEN_QUESTIONS.md` Q-32 (settings unlock time).
 
 ### Added — Phase 3B: Design (2026-12-07, branch `phase-3b/design`)
 

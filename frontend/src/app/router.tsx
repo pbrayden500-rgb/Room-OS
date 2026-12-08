@@ -1,4 +1,4 @@
-import { createHashRouter, createMemoryRouter, Link, type RouteObject } from 'react-router'
+import { createHashRouter, createMemoryRouter, type RouteObject } from 'react-router'
 import { BUILD_TARGET } from '../lib/env'
 import { DevicesScreen } from '../screens/DevicesScreen'
 import { HomeScreen } from '../screens/HomeScreen'
@@ -11,6 +11,8 @@ import { AssistantScreen } from '../screens/AssistantScreen'
 import { ClimateScreen } from '../screens/ClimateScreen'
 import { MusicScreen } from '../screens/MusicScreen'
 import { CustomizeScreen } from '../screens/CustomizeScreen'
+import { MoreScreen } from '../screens/MoreScreen'
+import { SettingsScreen } from '../screens/SettingsScreen'
 import { Planned } from './Planned'
 
 const p = (title: string, milestone: string) => <Planned title={title} milestone={milestone} />
@@ -30,24 +32,9 @@ export const routes: RouteObject[] = [
       { path: 'climate', element: <ClimateScreen /> },
       { path: 'music', element: <MusicScreen /> },
       { path: 'customize', element: <CustomizeScreen /> },
-      {
-        path: 'more',
-        element: (
-          <Planned title="More" milestone="M8">
-            <nav className="chips" aria-label="Available now">
-              <Link className="chip" to="/assistant">
-                Assistant
-              </Link>
-              <Link className="chip" to="/music">
-                Music sync
-              </Link>
-              <Link className="chip" to="/customize">
-                Customize
-              </Link>
-            </nav>
-          </Planned>
-        ),
-      },
+      { path: 'more', element: <MoreScreen /> },
+      { path: 'settings', element: <SettingsScreen /> },
+      { path: 'diagnostics', element: p('Diagnostics', 'M8 part 2') },
       { path: '*', element: p('Not found', '—') },
     ],
   },

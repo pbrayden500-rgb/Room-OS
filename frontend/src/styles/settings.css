@@ -1,0 +1,142 @@
+/* Settings (ST-xx) and More (MO-01). */
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.settings__actions--start {
+  justify-content: flex-start;
+}
+
+.settings__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.settings__set-time {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.settings__about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1) var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.settings__about dt {
+  color: var(--c-text-muted);
+}
+
+.settings__locked svg {
+  width: 32px;
+  height: 32px;
+  color: var(--c-text-muted);
+}
+
+/* ---- More ------------------------------------------------------------------------ */
+.more {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+  max-width: 760px;
+}
+
+.more__card {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+
+.more__card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.more__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-warn);
+}
+
+.more__dot[data-ok='true'] {
+  background: var(--c-ok);
+}
+
+.more__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  overflow: hidden;
+}
+
+.more__list > li + li {
+  border-top: 1px solid var(--c-line);
+}
+
+.more__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--touch-primary);
+  padding: var(--sp-2) var(--sp-4);
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+a.more__item:active {
+  background: var(--c-raised);
+}
+
+.more__item--off .more__label {
+  color: var(--c-text-muted);
+}
+
+.more__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--c-sunken);
+  color: var(--c-accent-soft);
+}
+
+.more__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.more__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.more__label {
+  font-weight: var(--fw-medium);
+}
+
+.more__chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--c-text-muted);
+}
+
+.more__sleep {
+  justify-self: start;
+}

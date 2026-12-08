@@ -4,9 +4,9 @@
  * The room artwork editor waits for the owner's Blender model (M7 note in the devlog).
  */
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Screen } from '../app/Screen'
 import { Tag } from '../components/Badges'
+import { Choice, Row, Section, Toggle } from '../components/Form'
 import { saveSettings } from '../state/actions'
 import {
   DEFAULT_PREFS,
@@ -34,95 +34,6 @@ export const ACCENTS: Array<{ id: Accent; name: string }> = [
 ]
 
 const HOME_SCENES_MAX = 4
-
-function Section({
-  title,
-  aside,
-  children,
-}: {
-  title: string
-  aside?: ReactNode
-  children: ReactNode
-}) {
-  const id = `cu-${title.replace(/\W+/g, '-').toLowerCase()}`
-  return (
-    <section className="cu-section" aria-labelledby={id}>
-      <div className="cu-section__head">
-        <h2 className="cu-section__title" id={id}>
-          {title}
-        </h2>
-        {aside}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="cu-row">
-      <div className="cu-row__text">
-        <span className="cu-row__label">{label}</span>
-        {hint ? <span className="t-xs t-muted">{hint}</span> : null}
-      </div>
-      <div className="cu-row__control">{children}</div>
-    </div>
-  )
-}
-
-function Choice<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  wrap = false,
-}: {
-  label: string
-  value: T
-  options: Array<{ value: T; label: string }>
-  onChange: (v: T) => void
-  /** Chips that wrap, for choices with more options than fit in one row. */
-  wrap?: boolean
-}) {
-  return (
-    <div className={wrap ? 'chips' : 'segmented cu-choice'} role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          className={wrap ? 'chip' : 'segmented__item'}
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function Toggle({
-  label,
-  on,
-  onChange,
-}: {
-  label: string
-  on: boolean
-  onChange: (v: boolean) => void
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      className={`switch${on ? ' is-on' : ''}`}
-      onClick={() => onChange(!on)}
-    >
-      <span className="switch__knob" />
-    </button>
-  )
-}
 
 function HomeScenesEditor() {
   const scenes = useRoom((s) => s.scenes)
@@ -233,13 +144,13 @@ export function CustomizeScreen() {
   }
 
   return (
-    <Screen title="Customize" className="customize">
-      <p className="cu-intro t-sm t-muted">
+    <Screen title="Customize" className="customize form-screen">
+      <p className="form-intro t-sm t-muted">
         Changes apply at once. Most choices are kept on this screen only; units and clock format
         apply to the whole room.
       </p>
-      <div className="cu-grid">
-        <div className="cu-col">
+      <div className="form-grid">
+        <div className="form-col">
           <Section title="Look">
             <div className="cu-accents" role="radiogroup" aria-label="Accent colour">
               {ACCENTS.map((a) => (
@@ -359,7 +270,7 @@ export function CustomizeScreen() {
             </p>
           </Section>
         </div>
-        <div className="cu-col">
+        <div className="form-col">
           <Section title="Home">
             <Row label="Greeting" hint="Off shows the room’s name instead">
               <Toggle

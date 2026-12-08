@@ -733,3 +733,88 @@
 [data-mode='panel'] .toast__action {
   min-height: var(--touch-min);
 }
+
+/* ---- Owner PIN pad -------------------------------------------------------------- */
+.pin {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.pin__dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  min-height: 20px;
+  outline: none;
+}
+
+.pin__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--c-line-strong);
+}
+
+.pin__dot.is-filled {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+.pin__error {
+  min-height: 1.5em;
+  margin-top: var(--sp-2);
+  text-align: center;
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+}
+
+.pin__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.pin__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+
+.pin__key {
+  min-height: var(--touch-primary);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.pin__key:active {
+  background: var(--c-sunken);
+}
+
+.pin__key--quiet {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border-color: transparent;
+}
+
+.pin__key:disabled {
+  opacity: 0.4;
+}
+
+/* Short landscape screens (the panel): information beside the pad. */
+@media (orientation: landscape) and (max-height: 640px) {
+  .pin {
+    width: min(720px, 100%);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .pin__key {
+    min-height: var(--touch-min);
+  }
+}

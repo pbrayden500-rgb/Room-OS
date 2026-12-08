@@ -6,7 +6,7 @@
 | Status | **PROPOSED, pending owner approval.** All display behaviour is `[NEEDS-TEST]` on the Pi and Touch Display 2 (Phase 6). Battery states are a **future** feature; no battery purchase is approved |
 | Related | `SYSTEM_ARCHITECTURE.md` §8–10, `RASPBERRY_PI_DEPLOYMENT_PLAN.md` §5 and §7, `PRODUCT_REQUIREMENTS.md` DSP-01…09, PWR-01…07 |
 | Wireframes | `design/previews/power-01-normal.png` … `power-08-critical.png`, `panel-13-settings-display.png` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 
 ---
 
@@ -120,3 +120,15 @@ Backend service, adapters and command queues, routine engine, WebSocket server f
 | Services during sleep | Phone commands and a routine work while the panel sleeps |
 | 8-hour overnight | No memory growth, no stuck states, ambient clock readable |
 | Battery (Phase 9 only) | Simulated provider passes all battery UI tests; real board tested separately after approval |
+
+## 10. Phase 4 prototype (as built, M8)
+
+Built in the browser prototype (`frontend/src/power/`), simulated only:
+
+- **Display states** Active, Dimmed, Ambient and Asleep with the timers in §2: sleep after 2 min on wall power and 30 s on battery (both settable in Settings → Display and sleep), dim at 75 % of the sleep time, ambient clock 1 min (not on battery). Idle sleep runs on the kiosk (`?kiosk=1`) and, as a review aid, wherever **Simulate panel sleep on this screen** is on. **Sleep now** (Settings, and More on the panel) works everywhere.
+- **Wake-shield** exactly as §4: every pointer, mouse, touch, key, click, context-menu and wheel event is captured and cancelled on the window's capture phase; the shield lifts only after the finger (or key) is up for 300 ms and at least 450 ms after the wake. Dimmed is shielded too. Focus is moved off any control when the shield goes up. Verified by unit tests (taps, a second tap during the fade, a held finger, a key press) and an end-to-end test that taps exactly on **All lights → Off** while the ambient clock shows: no command is sent, then the next tap works.
+- **Backlight**: the browser cannot set the panel backlight, so the prototype darkens the page relative to the owner's brightness (dimmed 20 % of 70 % → 71 % darker; asleep → black). On the Pi (Phase 6) the backend sets the real backlight instead and this shade is not used. Night dimming lowers Active to the night level only where idle sleep is simulated.
+- **Ambient clock**: pure black, warm text (`--c-ambient-ink`), time (`--:--` while the clock is not set), date, temperature and lights on; shifts a few pixels each minute; animations pause while asleep or ambient.
+- **Battery** (simulated provider only): toasts on switching to battery, at the low threshold (20 %) and when wall power returns; the status strip battery turns warn-coloured when low; the critical dialog (≤ 5 %) counts down 60 s, keeps counting when hidden, is cancelled by wall power, and ends in a logged **simulated** safe shutdown (nothing is powered off). Deviations, by decision: the low-battery warning is a toast and the status-strip colour instead of a Home banner (the panel Home has no room for one without scrolling), and the battery saver's 40 % brightness is not applied (battery hardware is a Phase 9 decision).
+
+Not built in Phase 4: real backlight control, the backend `evdev` wake fallback and the motion-sensor wake (Phases 6 and 9).

@@ -1,0 +1,85 @@
+/* Display power states (POWER_MANAGEMENT_UI.md). Above everything, dialogs included. */
+.display-shade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wake-shield);
+  background: var(--c-black);
+  pointer-events: none;
+  transition: opacity 1s var(--ease-in-out);
+}
+
+.display-shade.is-waking {
+  transition-duration: var(--dur-wake);
+}
+
+[data-motion='off'] .display-shade {
+  transition: none;
+}
+
+.wake-shield {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-wake-shield) + 2);
+  background: transparent;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wake-ring {
+  position: fixed;
+  z-index: calc(var(--z-wake-shield) + 3);
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  border: 2px solid var(--c-accent-line);
+  pointer-events: none;
+  animation: wake-ring var(--dur-wake) var(--ease-out) forwards;
+}
+
+@keyframes wake-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Ambient clock (PW-03): pure black, dim warm text, no controls. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-wake-shield) + 1);
+  display: grid;
+  place-items: center;
+  background: var(--c-black);
+  color: var(--c-ambient-ink);
+  pointer-events: none;
+  text-align: center;
+}
+
+.ambient__time {
+  font-family: var(--font-display);
+  font-size: var(--fs-4xl);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient__date {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-lg);
+}
+
+.ambient__meta {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-md);
+}
+
+/* Pause animations while nobody can see them (§2, Asleep and Ambient). */
+[data-display='asleep'] .app *,
+[data-display='ambient'] .app * {
+  animation-play-state: paused !important;
+}

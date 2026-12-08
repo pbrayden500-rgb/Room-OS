@@ -39,7 +39,7 @@ test.describe('customize', () => {
     await openApp(page, '/customize')
     const min = MIN_TARGET[await layoutMode(page)]!
     for (const b of await page
-      .locator('.cu-accent, .cu-row .switch, .cu-choice .segmented__item, .customize .chip')
+      .locator('.cu-accent, .form-row .switch, .form-choice .segmented__item, .customize .chip')
       .all()) {
       const r = (await b.boundingBox())!
       expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(min - 0.5)

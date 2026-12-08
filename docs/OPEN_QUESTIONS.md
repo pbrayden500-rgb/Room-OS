@@ -37,6 +37,7 @@
 | ~~Q-29~~ | ~~Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9?~~ | — | — | **Resolved (Phase 4):** Included in Phase 4 as a rule-based, simulated assistant that only calls validated application actions |
 | Q-30 | Should **All lights → On** restore the last scene, or simply turn every light on at its own last level? | Phase 4 (M5) | Owner | Turn on at last level (built in M4); scenes stay one tap away on Home |
 | Q-31 | What **comfort ranges** should the Climate screen use? | Phase 4 (M6) | Owner | `[PROPOSED]` 19–24 °C and 40–60 % humidity (built as defaults); make them editable in Settings later |
+| Q-32 | How long should Settings stay **unlocked** after the owner PIN? | Phase 4 (M8) | Owner | `[PROPOSED]` 5 minutes from the last change, on that screen only; Phase 5 replaces it with signed sessions |
 
 ## B. Needed before Phase 5/6
 

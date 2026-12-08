@@ -1598,6 +1598,15 @@ export class SimControls {
     this.api._emit({ type: 'climate', reading: this.api.climateNow() })
   }
 
+  /** Safe shutdown at critical battery (POWER_MANAGEMENT_UI.md §6). Nothing is powered off. */
+  criticalShutdown() {
+    this.api.log(
+      'warn',
+      'system',
+      'Safe shutdown at critical battery (simulated; nothing was powered off).',
+    )
+  }
+
   /** Demo setup used by "Use demo setup" and `?setup=skip`. Demo PIN: 1234. */
   completeDemoSetup() {
     const d = this.d

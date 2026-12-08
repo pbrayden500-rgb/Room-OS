@@ -1,0 +1,95 @@
+/* Settings-style screens (components/Form.tsx). */
+.form-screen {
+  container: form / inline-size;
+}
+
+.form-intro {
+  margin-bottom: var(--sp-4);
+  max-width: 70ch;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--sp-4);
+}
+
+.form-col {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+@container form (max-width: 760px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-section {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+
+.form-section__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.form-section__title {
+  flex: 1;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+}
+
+/* A row: label and hint on the left, the control on the right; the control drops
+   below the label when both do not fit. */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: var(--touch-min);
+}
+
+.form-row__text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.form-row__label {
+  font-weight: var(--fw-medium);
+}
+
+.form-row__control {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+/* Full-size targets here (this screen is mostly choices), so no inner padding. */
+.form-choice {
+  flex-wrap: wrap;
+  padding: 0;
+  border-radius: var(--r-md);
+}
+
+.form-choice .segmented__item {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  border-radius: calc(var(--r-md) - 1px);
+}
+
+.form-field {
+  display: grid;
+  gap: var(--sp-2);
+}

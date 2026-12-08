@@ -30,6 +30,10 @@
   --c-accent-line: rgba(232, 154, 66, 0.45);
   --c-accent-glow: rgba(232, 154, 66, 0.30);
 
+  /* ---- Colour: power states (POWER_MANAGEMENT_UI.md §2, §5) -------------- */
+  --c-black: #000000;           /* Asleep, ambient clock background          */
+  --c-ambient-ink: #b8956a;     /* Ambient clock text: warm, 7.5 : 1 on black */
+
   /* ---- Colour: status --------------------------------------------------- */
   --c-ok: #9dbf8f;              /* Connected / healthy                      */
   --c-warn: #e3b341;            /* Assumed-stale, time not synced, low batt */
