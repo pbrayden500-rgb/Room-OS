@@ -111,7 +111,7 @@ def test_restart_closes_sockets_for_resync(ready_panel: TestClient) -> None:
         c.post(f"{API}/system/restart", json={"pin": "2468"})
         with pytest.raises(WebSocketDisconnect) as exc:
             drain(ws)
-        assert exc.value.code in (4503, 4408)
+        assert exc.value.code == 4503
     # Reconnecting (as the client does, retrying while the service restarts) gives a fresh
     # snapshot: every one-way light is unknown after the restart.
     snap: dict[str, Any] | None = None

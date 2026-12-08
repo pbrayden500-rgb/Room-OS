@@ -1332,7 +1332,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Group-Input"
+                "$ref": "#/components/schemas/Group"
               }
             }
           }
@@ -1343,7 +1343,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Group-Output"
+                  "$ref": "#/components/schemas/Group"
                 }
               }
             }
@@ -1519,7 +1519,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Scene-Input"
+                "$ref": "#/components/schemas/Scene"
               }
             }
           }
@@ -1530,7 +1530,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Scene-Output"
+                  "$ref": "#/components/schemas/Scene"
                 }
               }
             }
@@ -1908,7 +1908,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Routine-Input"
+                "$ref": "#/components/schemas/Routine"
               }
             }
           }
@@ -1919,7 +1919,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Routine-Output"
+                  "$ref": "#/components/schemas/Routine"
                 }
               }
             }
@@ -2275,7 +2275,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RoomManifest-Input"
+                "$ref": "#/components/schemas/RoomManifest"
               }
             }
           },
@@ -2287,7 +2287,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoomManifest-Output"
+                  "$ref": "#/components/schemas/RoomManifest"
                 }
               }
             }
@@ -2466,7 +2466,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoomManifest-Output"
+                  "$ref": "#/components/schemas/RoomManifest"
                 }
               }
             }
@@ -2545,7 +2545,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Settings-Input"
+                "$ref": "#/components/schemas/Settings"
               }
             }
           },
@@ -2557,7 +2557,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Settings-Output"
+                  "$ref": "#/components/schemas/Settings"
                 }
               }
             }
@@ -3449,7 +3449,7 @@
         ],
         "title": "AllLightsRequest"
       },
-      "AllOffAction-Input": {
+      "AllOffAction": {
         "properties": {
           "type": {
             "type": "string",
@@ -3464,8 +3464,7 @@
         ],
         "title": "AllOffAction"
       },
-      "AllOffAction-Output": {},
-      "AllOnAction-Input": {
+      "AllOnAction": {
         "properties": {
           "type": {
             "type": "string",
@@ -3480,8 +3479,7 @@
         ],
         "title": "AllOnAction"
       },
-      "AllOnAction-Output": {},
-      "AnyLightOnCondition-Input": {
+      "AnyLightOnCondition": {
         "properties": {
           "type": {
             "type": "string",
@@ -3501,9 +3499,41 @@
         ],
         "title": "AnyLightOnCondition"
       },
-      "AnyLightOnCondition-Output": {},
-      "ApiErrorBody": {},
-      "Artwork-Input": {
+      "ApiErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "hub_offline",
+              "timeout",
+              "rejected",
+              "unsupported",
+              "invalid",
+              "state_unknown",
+              "not_found",
+              "forbidden",
+              "conflict",
+              "unauthenticated",
+              "rate_limited"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiErrorBody"
+      },
+      "Artwork": {
         "properties": {
           "kind": {
             "type": "string",
@@ -3516,13 +3546,13 @@
             "title": "Kind"
           },
           "aspect": {
-            "$ref": "#/components/schemas/Aspect-Input"
+            "$ref": "#/components/schemas/Aspect"
           },
           "focal": {
-            "$ref": "#/components/schemas/NormPoint-Input"
+            "$ref": "#/components/schemas/NormPoint"
           },
           "safeArea": {
-            "$ref": "#/components/schemas/NormRect-Input"
+            "$ref": "#/components/schemas/NormRect"
           },
           "background": {
             "type": "string",
@@ -3539,7 +3569,7 @@
             "title": "Edgefade"
           },
           "variants": {
-            "$ref": "#/components/schemas/Variants-Input"
+            "$ref": "#/components/schemas/Variants"
           }
         },
         "additionalProperties": false,
@@ -3555,8 +3585,7 @@
         ],
         "title": "Artwork"
       },
-      "Artwork-Output": {},
-      "Aspect-Input": {
+      "Aspect": {
         "properties": {
           "w": {
             "type": "number",
@@ -3579,8 +3608,7 @@
         ],
         "title": "Aspect"
       },
-      "Aspect-Output": {},
-      "AssetRef-Input": {
+      "AssetRef": {
         "properties": {
           "src": {
             "type": "string",
@@ -3612,10 +3640,122 @@
         ],
         "title": "AssetRef"
       },
-      "AssetRef-Output": {},
-      "AuthStatus": {},
-      "BrightnessCapability": {},
-      "Capabilities": {},
+      "AuthStatus": {
+        "properties": {
+          "setupComplete": {
+            "type": "boolean",
+            "title": "Setupcomplete"
+          },
+          "authenticated": {
+            "type": "boolean",
+            "title": "Authenticated"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "panel",
+                  "personal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "ownerUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owneruntil"
+          },
+          "contractVersion": {
+            "type": "string",
+            "title": "Contractversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "setupComplete",
+          "authenticated",
+          "kind",
+          "ownerUntil",
+          "contractVersion"
+        ],
+        "title": "AuthStatus"
+      },
+      "BrightnessCapability": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "stepped"
+            ],
+            "title": "Mode"
+          },
+          "min": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Min"
+          },
+          "max": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max"
+          },
+          "steps": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 2.0,
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "min",
+          "max"
+        ],
+        "title": "BrightnessCapability"
+      },
+      "Capabilities": {
+        "properties": {
+          "power": {
+            "$ref": "#/components/schemas/PowerCapability"
+          },
+          "brightness": {
+            "$ref": "#/components/schemas/BrightnessCapability"
+          },
+          "color": {
+            "$ref": "#/components/schemas/ColorCapability"
+          },
+          "colorTemp": {
+            "$ref": "#/components/schemas/ColorTempCapability"
+          },
+          "effects": {
+            "$ref": "#/components/schemas/EffectsCapability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "power"
+        ],
+        "title": "Capabilities"
+      },
       "ChangePinRequest": {
         "properties": {
           "currentPin": {
@@ -3638,7 +3778,46 @@
         ],
         "title": "ChangePinRequest"
       },
-      "ClimateReading": {},
+      "ClimateReading": {
+        "properties": {
+          "sensorId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Sensorid"
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "At"
+          },
+          "temperatureC": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": -20.0,
+            "title": "Temperaturec"
+          },
+          "humidity": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Humidity"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sensorId",
+          "at",
+          "temperatureC",
+          "humidity",
+          "simulated"
+        ],
+        "title": "ClimateReading"
+      },
       "ClockRequest": {
         "properties": {
           "time": {
@@ -3661,10 +3840,132 @@
         ],
         "title": "ClockRequest"
       },
-      "ClockStatus": {},
-      "ColorCapability": {},
-      "ColorTempCapability": {},
-      "CommandAck": {},
+      "ClockStatus": {
+        "properties": {
+          "trusted": {
+            "type": "boolean",
+            "title": "Trusted"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ntp",
+              "rtc",
+              "manual",
+              "host",
+              "none"
+            ],
+            "title": "Source"
+          },
+          "offsetMs": {
+            "type": "integer",
+            "title": "Offsetms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trusted",
+          "source",
+          "offsetMs"
+        ],
+        "title": "ClockStatus"
+      },
+      "ColorCapability": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "rgb",
+              "presets"
+            ],
+            "title": "Mode"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/NamedColor"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Presets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "ColorCapability"
+      },
+      "ColorTempCapability": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "presets"
+            ],
+            "title": "Mode"
+          },
+          "minK": {
+            "type": "integer",
+            "maximum": 9000.0,
+            "minimum": 1500.0,
+            "title": "Mink"
+          },
+          "maxK": {
+            "type": "integer",
+            "maximum": 9000.0,
+            "minimum": 1500.0,
+            "title": "Maxk"
+          },
+          "presets": {
+            "items": {
+              "type": "integer",
+              "maximum": 9000.0,
+              "minimum": 1500.0
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Presets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "minK",
+          "maxK"
+        ],
+        "title": "ColorTempCapability"
+      },
+      "CommandAck": {
+        "properties": {
+          "commandId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Commandid"
+          },
+          "deviceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Deviceid"
+          },
+          "status": {
+            "type": "string",
+            "const": "pending",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "commandId",
+          "deviceId",
+          "status"
+        ],
+        "title": "CommandAck"
+      },
       "CommandRequest": {
         "properties": {
           "deviceId": {
@@ -3673,7 +3974,7 @@
             "title": "Deviceid"
           },
           "patch": {
-            "$ref": "#/components/schemas/StatePatch-Input"
+            "$ref": "#/components/schemas/StatePatch"
           },
           "source": {
             "type": "string",
@@ -3699,8 +4000,133 @@
         ],
         "title": "CommandRequest"
       },
-      "Device": {},
-      "DeviceRoutineAction-Input": {
+      "Device": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Location"
+          },
+          "kind": {
+            "type": "string",
+            "const": "light",
+            "title": "Kind"
+          },
+          "controller": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Controller"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Model"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "ir",
+              "ble",
+              "rf",
+              "wifi",
+              "wired"
+            ],
+            "title": "Transport"
+          },
+          "hubId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hubid"
+          },
+          "feedback": {
+            "type": "string",
+            "enum": [
+              "none",
+              "readback"
+            ],
+            "title": "Feedback"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "profileStatus": {
+            "type": "string",
+            "enum": [
+              "provisional",
+              "verified"
+            ],
+            "title": "Profilestatus"
+          },
+          "aliases": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Aliases"
+          },
+          "groupIds": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Groupids"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 280,
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "location",
+          "kind",
+          "controller",
+          "model",
+          "transport",
+          "hubId",
+          "feedback",
+          "capabilities",
+          "profileStatus",
+          "aliases",
+          "groupIds",
+          "simulated",
+          "notes"
+        ],
+        "title": "Device"
+      },
+      "DeviceRoutineAction": {
         "properties": {
           "type": {
             "type": "string",
@@ -3713,7 +4139,7 @@
             "title": "Deviceid"
           },
           "patch": {
-            "$ref": "#/components/schemas/StatePatch-Input"
+            "$ref": "#/components/schemas/StatePatch"
           }
         },
         "additionalProperties": false,
@@ -3725,8 +4151,165 @@
         ],
         "title": "DeviceRoutineAction"
       },
-      "DeviceRoutineAction-Output": {},
-      "DeviceState": {},
+      "DeviceState": {
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Deviceid"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online"
+          },
+          "power": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power"
+          },
+          "brightness": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "white",
+                  "color",
+                  "effect"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rgb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "colorTemp": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9000.0,
+                "minimum": 1500.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colortemp"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "assumed",
+              "unknown"
+            ],
+            "title": "Confidence"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "phone",
+              "tablet",
+              "desktop",
+              "scene",
+              "routine",
+              "master",
+              "system",
+              "initial",
+              "restart",
+              "readback",
+              "correction"
+            ],
+            "title": "Source"
+          },
+          "updatedAt": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Updatedat"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingCommand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StateError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deviceId",
+          "online",
+          "power",
+          "brightness",
+          "mode",
+          "color",
+          "colorTemp",
+          "effect",
+          "confidence",
+          "source",
+          "updatedAt",
+          "pending",
+          "lastError"
+        ],
+        "title": "DeviceState",
+        "description": "What ROOM OS believes about a light, and how it knows: confirmed (read back), assumed (sent,\none-way or not read back) or unknown (no information, e.g. after a restart)."
+      },
       "DeviceUpdate": {
         "properties": {
           "name": {
@@ -3755,7 +4338,7 @@
         "type": "object",
         "title": "DeviceUpdate"
       },
-      "DisplaySettings-Input": {
+      "DisplaySettings": {
         "properties": {
           "brightness": {
             "type": "integer",
@@ -3796,7 +4379,7 @@
             "title": "Ambientminutes"
           },
           "nightDim": {
-            "$ref": "#/components/schemas/NightDim-Input"
+            "$ref": "#/components/schemas/NightDim"
           }
         },
         "additionalProperties": false,
@@ -3813,10 +4396,53 @@
         ],
         "title": "DisplaySettings"
       },
-      "DisplaySettings-Output": {},
-      "Effect": {},
-      "EffectsCapability": {},
-      "ElementLayer-Input": {
+      "Effect": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,32}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "animated": {
+            "type": "boolean",
+            "title": "Animated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "animated"
+        ],
+        "title": "Effect"
+      },
+      "EffectsCapability": {
+        "properties": {
+          "list": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "List"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "list"
+        ],
+        "title": "EffectsCapability"
+      },
+      "ElementLayer": {
         "properties": {
           "elementId": {
             "type": "string",
@@ -3827,17 +4453,17 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/MaskOverlay-Input"
+                  "$ref": "#/components/schemas/MaskOverlay"
                 },
                 {
-                  "$ref": "#/components/schemas/RadialOverlay-Input"
+                  "$ref": "#/components/schemas/RadialOverlay"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
-                  "mask": "#/components/schemas/MaskOverlay-Input",
-                  "radial": "#/components/schemas/RadialOverlay-Input"
+                  "mask": "#/components/schemas/MaskOverlay",
+                  "radial": "#/components/schemas/RadialOverlay"
                 }
               }
             },
@@ -3854,8 +4480,7 @@
         ],
         "title": "ElementLayer"
       },
-      "ElementLayer-Output": {},
-      "Group-Input": {
+      "Group": {
         "properties": {
           "id": {
             "type": "string",
@@ -3894,9 +4519,41 @@
         ],
         "title": "Group"
       },
-      "Group-Output": {},
-      "Health": {},
-      "Hotspot-Input": {
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "contractVersion": {
+            "type": "string",
+            "title": "Contractversion"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "simulation",
+              "hardware"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "contractVersion",
+          "mode"
+        ],
+        "title": "Health"
+      },
+      "Hotspot": {
         "properties": {
           "id": {
             "type": "string",
@@ -3956,8 +4613,55 @@
         ],
         "title": "Hotspot"
       },
-      "Hotspot-Output": {},
-      "Hub": {},
+      "Hub": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Name"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "ir",
+              "ble",
+              "rf",
+              "wifi",
+              "wired"
+            ],
+            "title": "Transport"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "transport",
+          "online",
+          "simulated",
+          "note"
+        ],
+        "title": "Hub"
+      },
       "ImportRequest": {
         "properties": {
           "pin": {
@@ -3980,7 +4684,7 @@
         ],
         "title": "ImportRequest"
       },
-      "LightElement-Input": {
+      "LightElement": {
         "properties": {
           "id": {
             "type": "string",
@@ -4026,9 +4730,71 @@
         ],
         "title": "LightElement"
       },
-      "LightElement-Output": {},
-      "LogEntry": {},
-      "ManualTrigger-Input": {
+      "LogEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "At"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warn",
+              "error"
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "command",
+              "scene",
+              "routine",
+              "system",
+              "drift",
+              "device",
+              "security"
+            ],
+            "title": "Category"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Message"
+          },
+          "deviceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deviceid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "level",
+          "category",
+          "message",
+          "deviceId"
+        ],
+        "title": "LogEntry"
+      },
+      "ManualTrigger": {
         "properties": {
           "type": {
             "type": "string",
@@ -4043,8 +4809,7 @@
         ],
         "title": "ManualTrigger"
       },
-      "ManualTrigger-Output": {},
-      "MaskOverlay-Input": {
+      "MaskOverlay": {
         "properties": {
           "type": {
             "type": "string",
@@ -4065,7 +4830,7 @@
             "description": "Relative path inside the room package, or local:<id>. No URLs."
           },
           "box": {
-            "$ref": "#/components/schemas/NormRect-Input"
+            "$ref": "#/components/schemas/NormRect"
           },
           "weight": {
             "type": "number",
@@ -4103,8 +4868,7 @@
         ],
         "title": "MaskOverlay"
       },
-      "MaskOverlay-Output": {},
-      "Model3d-Input": {
+      "Model3d": {
         "properties": {
           "src": {
             "type": "string",
@@ -4130,7 +4894,7 @@
           },
           "cameras": {
             "items": {
-              "$ref": "#/components/schemas/Model3dCamera-Input"
+              "$ref": "#/components/schemas/Model3dCamera"
             },
             "type": "array",
             "maxItems": 8,
@@ -4138,7 +4902,7 @@
           },
           "lightBindings": {
             "items": {
-              "$ref": "#/components/schemas/Model3dBinding-Input"
+              "$ref": "#/components/schemas/Model3dBinding"
             },
             "type": "array",
             "maxItems": 64,
@@ -4156,8 +4920,7 @@
         ],
         "title": "Model3d"
       },
-      "Model3d-Output": {},
-      "Model3dBinding-Input": {
+      "Model3dBinding": {
         "properties": {
           "elementId": {
             "type": "string",
@@ -4184,8 +4947,7 @@
         ],
         "title": "Model3dBinding"
       },
-      "Model3dBinding-Output": {},
-      "Model3dCamera-Input": {
+      "Model3dCamera": {
         "properties": {
           "viewpointId": {
             "type": "string",
@@ -4243,9 +5005,27 @@
         ],
         "title": "Model3dCamera"
       },
-      "Model3dCamera-Output": {},
-      "NamedColor": {},
-      "NightDim-Input": {
+      "NamedColor": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "rgb": {
+            "$ref": "#/components/schemas/Rgb"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "rgb"
+        ],
+        "title": "NamedColor"
+      },
+      "NightDim": {
         "properties": {
           "enabled": {
             "type": "boolean",
@@ -4278,8 +5058,7 @@
         ],
         "title": "NightDim"
       },
-      "NightDim-Output": {},
-      "NormPoint-Input": {
+      "NormPoint": {
         "properties": {
           "x": {
             "type": "number",
@@ -4302,8 +5081,7 @@
         ],
         "title": "NormPoint"
       },
-      "NormPoint-Output": {},
-      "NormRect-Input": {
+      "NormRect": {
         "properties": {
           "x": {
             "type": "number",
@@ -4340,8 +5118,41 @@
         ],
         "title": "NormRect"
       },
-      "NormRect-Output": {},
-      "PendingCommand": {},
+      "PendingCommand": {
+        "properties": {
+          "commandId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Commandid"
+          },
+          "requested": {
+            "$ref": "#/components/schemas/StatePatch"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sending",
+              "verifying"
+            ],
+            "title": "Stage"
+          },
+          "since": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Since"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "commandId",
+          "requested",
+          "stage",
+          "since"
+        ],
+        "title": "PendingCommand"
+      },
       "PinRequest": {
         "properties": {
           "pin": {
@@ -4358,10 +5169,98 @@
         ],
         "title": "PinRequest"
       },
-      "PinResult": {},
-      "PowerCapability": {},
-      "PowerStatus": {},
-      "RadialOverlay-Input": {
+      "PinResult": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "PinResult"
+      },
+      "PowerCapability": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "discrete",
+              "toggle"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "PowerCapability"
+      },
+      "PowerStatus": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "wall",
+              "simulated_battery"
+            ],
+            "title": "Provider"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "wall",
+              "battery"
+            ],
+            "title": "Source"
+          },
+          "batteryPercent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batterypercent"
+          },
+          "charging": {
+            "type": "boolean",
+            "title": "Charging"
+          },
+          "minutesRemaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutesremaining"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider",
+          "source",
+          "batteryPercent",
+          "charging",
+          "minutesRemaining"
+        ],
+        "title": "PowerStatus"
+      },
+      "RadialOverlay": {
         "properties": {
           "type": {
             "type": "string",
@@ -4452,8 +5351,7 @@
         ],
         "title": "RadialOverlay"
       },
-      "RadialOverlay-Output": {},
-      "Rgb-Input": {
+      "Rgb": {
         "properties": {
           "r": {
             "type": "integer",
@@ -4483,8 +5381,7 @@
         ],
         "title": "Rgb"
       },
-      "Rgb-Output": {},
-      "RoomManifest-Input": {
+      "RoomManifest": {
         "properties": {
           "schema": {
             "type": "integer",
@@ -4513,7 +5410,7 @@
           },
           "viewpoints": {
             "items": {
-              "$ref": "#/components/schemas/Viewpoint-Input"
+              "$ref": "#/components/schemas/Viewpoint"
             },
             "type": "array",
             "maxItems": 8,
@@ -4522,7 +5419,7 @@
           },
           "elements": {
             "items": {
-              "$ref": "#/components/schemas/LightElement-Input"
+              "$ref": "#/components/schemas/LightElement"
             },
             "type": "array",
             "maxItems": 64,
@@ -4531,7 +5428,7 @@
           "model3d": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Model3d-Input"
+                "$ref": "#/components/schemas/Model3d"
               },
               {
                 "type": "null"
@@ -4539,7 +5436,7 @@
             ]
           },
           "version": {
-            "$ref": "#/components/schemas/RoomVersion-Input"
+            "$ref": "#/components/schemas/RoomVersion"
           }
         },
         "additionalProperties": false,
@@ -4557,8 +5454,7 @@
         ],
         "title": "RoomManifest"
       },
-      "RoomManifest-Output": {},
-      "RoomVersion-Input": {
+      "RoomVersion": {
         "properties": {
           "n": {
             "type": "integer",
@@ -4585,9 +5481,34 @@
         ],
         "title": "RoomVersion"
       },
-      "RoomVersion-Output": {},
-      "RoomVersionInfo": {},
-      "Routine-Input": {
+      "RoomVersionInfo": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N"
+          },
+          "savedAt": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Savedat"
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n",
+          "savedAt",
+          "by"
+        ],
+        "title": "RoomVersionInfo"
+      },
+      "Routine": {
         "properties": {
           "id": {
             "type": "string",
@@ -4607,26 +5528,26 @@
           "trigger": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/TimeTrigger-Input"
+                "$ref": "#/components/schemas/TimeTrigger"
               },
               {
-                "$ref": "#/components/schemas/SunTrigger-Input"
+                "$ref": "#/components/schemas/SunTrigger"
               },
               {
-                "$ref": "#/components/schemas/SensorTrigger-Input"
+                "$ref": "#/components/schemas/SensorTrigger"
               },
               {
-                "$ref": "#/components/schemas/ManualTrigger-Input"
+                "$ref": "#/components/schemas/ManualTrigger"
               }
             ],
             "title": "Trigger",
             "discriminator": {
               "propertyName": "type",
               "mapping": {
-                "manual": "#/components/schemas/ManualTrigger-Input",
-                "sensor": "#/components/schemas/SensorTrigger-Input",
-                "sun": "#/components/schemas/SunTrigger-Input",
-                "time": "#/components/schemas/TimeTrigger-Input"
+                "manual": "#/components/schemas/ManualTrigger",
+                "sensor": "#/components/schemas/SensorTrigger",
+                "sun": "#/components/schemas/SunTrigger",
+                "time": "#/components/schemas/TimeTrigger"
               }
             }
           },
@@ -4634,21 +5555,21 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TimeWindowCondition-Input"
+                  "$ref": "#/components/schemas/TimeWindowCondition"
                 },
                 {
-                  "$ref": "#/components/schemas/AnyLightOnCondition-Input"
+                  "$ref": "#/components/schemas/AnyLightOnCondition"
                 },
                 {
-                  "$ref": "#/components/schemas/TemperatureCondition-Input"
+                  "$ref": "#/components/schemas/TemperatureCondition"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
-                  "anyLightOn": "#/components/schemas/AnyLightOnCondition-Input",
-                  "temperature": "#/components/schemas/TemperatureCondition-Input",
-                  "timeWindow": "#/components/schemas/TimeWindowCondition-Input"
+                  "anyLightOn": "#/components/schemas/AnyLightOnCondition",
+                  "temperature": "#/components/schemas/TemperatureCondition",
+                  "timeWindow": "#/components/schemas/TimeWindowCondition"
                 }
               }
             },
@@ -4660,25 +5581,25 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/SceneRoutineAction-Input"
+                  "$ref": "#/components/schemas/SceneRoutineAction"
                 },
                 {
-                  "$ref": "#/components/schemas/DeviceRoutineAction-Input"
+                  "$ref": "#/components/schemas/DeviceRoutineAction"
                 },
                 {
-                  "$ref": "#/components/schemas/AllOffAction-Input"
+                  "$ref": "#/components/schemas/AllOffAction"
                 },
                 {
-                  "$ref": "#/components/schemas/AllOnAction-Input"
+                  "$ref": "#/components/schemas/AllOnAction"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
-                  "allOff": "#/components/schemas/AllOffAction-Input",
-                  "allOn": "#/components/schemas/AllOnAction-Input",
-                  "device": "#/components/schemas/DeviceRoutineAction-Input",
-                  "scene": "#/components/schemas/SceneRoutineAction-Input"
+                  "allOff": "#/components/schemas/AllOffAction",
+                  "allOn": "#/components/schemas/AllOnAction",
+                  "device": "#/components/schemas/DeviceRoutineAction",
+                  "scene": "#/components/schemas/SceneRoutineAction"
                 }
               }
             },
@@ -4688,7 +5609,7 @@
             "title": "Actions"
           },
           "options": {
-            "$ref": "#/components/schemas/RoutineOptions-Input"
+            "$ref": "#/components/schemas/RoutineOptions"
           },
           "createdAt": {
             "type": "string",
@@ -4716,8 +5637,7 @@
         ],
         "title": "Routine"
       },
-      "Routine-Output": {},
-      "RoutineOptions-Input": {
+      "RoutineOptions": {
         "properties": {
           "catchUpMin": {
             "type": "integer",
@@ -4751,9 +5671,90 @@
         ],
         "title": "RoutineOptions"
       },
-      "RoutineOptions-Output": {},
-      "RoutineRun": {},
-      "Scene-Input": {
+      "RoutineRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Id"
+          },
+          "routineId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Routineid"
+          },
+          "routineName": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Routinename"
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "At"
+          },
+          "scheduledFor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduledfor"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ran",
+              "skipped",
+              "missed",
+              "held",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "schedule",
+              "sensor",
+              "manual",
+              "catch-up"
+            ],
+            "title": "Trigger"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "routineId",
+          "routineName",
+          "at",
+          "scheduledFor",
+          "status",
+          "trigger",
+          "reason"
+        ],
+        "title": "RoutineRun"
+      },
+      "Scene": {
         "properties": {
           "id": {
             "type": "string",
@@ -4781,7 +5782,7 @@
           },
           "actions": {
             "items": {
-              "$ref": "#/components/schemas/SceneAction-Input"
+              "$ref": "#/components/schemas/SceneAction"
             },
             "type": "array",
             "maxItems": 32,
@@ -4820,8 +5821,7 @@
         ],
         "title": "Scene"
       },
-      "Scene-Output": {},
-      "SceneAction-Input": {
+      "SceneAction": {
         "properties": {
           "deviceId": {
             "type": "string",
@@ -4829,7 +5829,7 @@
             "title": "Deviceid"
           },
           "patch": {
-            "$ref": "#/components/schemas/StatePatch-Input"
+            "$ref": "#/components/schemas/StatePatch"
           }
         },
         "additionalProperties": false,
@@ -4840,10 +5840,102 @@
         ],
         "title": "SceneAction"
       },
-      "SceneAction-Output": {},
-      "SceneActivation": {},
-      "SceneResult": {},
-      "SceneRoutineAction-Input": {
+      "SceneActivation": {
+        "properties": {
+          "sceneId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Sceneid"
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "At"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "phone",
+              "tablet",
+              "desktop",
+              "scene",
+              "routine",
+              "master",
+              "system"
+            ],
+            "title": "Source"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SceneResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sceneId",
+          "at",
+          "source",
+          "results"
+        ],
+        "title": "SceneActivation"
+      },
+      "SceneResult": {
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Deviceid"
+          },
+          "commandId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commandid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "skipped",
+              "failed"
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deviceId",
+          "commandId",
+          "outcome",
+          "reason"
+        ],
+        "title": "SceneResult"
+      },
+      "SceneRoutineAction": {
         "properties": {
           "type": {
             "type": "string",
@@ -4864,9 +5956,71 @@
         ],
         "title": "SceneRoutineAction"
       },
-      "SceneRoutineAction-Output": {},
-      "Sensor": {},
-      "SensorTrigger-Input": {
+      "Sensor": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Model"
+          },
+          "hubId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hubid"
+          },
+          "metrics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "temperature",
+                "humidity"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Metrics"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "model",
+          "hubId",
+          "metrics",
+          "online",
+          "simulated"
+        ],
+        "title": "Sensor"
+      },
+      "SensorTrigger": {
         "properties": {
           "type": {
             "type": "string",
@@ -4906,9 +6060,48 @@
         ],
         "title": "SensorTrigger"
       },
-      "SensorTrigger-Output": {},
-      "SessionInfo": {},
-      "Settings-Input": {
+      "SessionInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "personal"
+            ],
+            "title": "Kind"
+          },
+          "createdAt": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Createdat"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Lastseenat"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "createdAt",
+          "lastSeenAt",
+          "current"
+        ],
+        "title": "SessionInfo"
+      },
+      "Settings": {
         "properties": {
           "homeName": {
             "type": "string",
@@ -4917,17 +6110,17 @@
             "title": "Homename"
           },
           "display": {
-            "$ref": "#/components/schemas/DisplaySettings-Input"
+            "$ref": "#/components/schemas/DisplaySettings"
           },
           "units": {
-            "$ref": "#/components/schemas/Units-Input"
+            "$ref": "#/components/schemas/Units"
           },
           "pinOnPanel": {
             "type": "boolean",
             "title": "Pinonpanel"
           },
           "sun": {
-            "$ref": "#/components/schemas/SunSettings-Input"
+            "$ref": "#/components/schemas/SunSettings"
           }
         },
         "additionalProperties": false,
@@ -4941,7 +6134,6 @@
         ],
         "title": "Settings"
       },
-      "Settings-Output": {},
       "SetupData": {
         "properties": {
           "homeName": {
@@ -5025,7 +6217,91 @@
         ],
         "title": "SignInRequest"
       },
-      "Snapshot": {},
+      "Snapshot": {
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "title": "Contractversion"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            },
+            "type": "array",
+            "title": "Devices"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceState"
+            },
+            "type": "array",
+            "title": "States"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/Sensor"
+            },
+            "type": "array",
+            "title": "Sensors"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/Scene"
+            },
+            "type": "array",
+            "title": "Scenes"
+          },
+          "routines": {
+            "items": {
+              "$ref": "#/components/schemas/Routine"
+            },
+            "type": "array",
+            "title": "Routines"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomManifest"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "system": {
+            "$ref": "#/components/schemas/SystemStatus"
+          },
+          "climate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimateReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contractVersion",
+          "devices",
+          "states",
+          "sensors",
+          "groups",
+          "scenes",
+          "routines",
+          "room",
+          "settings",
+          "system",
+          "climate"
+        ],
+        "title": "Snapshot"
+      },
       "SourceRequest": {
         "properties": {
           "source": {
@@ -5063,7 +6339,7 @@
             "title": "Brightness"
           },
           "color": {
-            "$ref": "#/components/schemas/Rgb-Input"
+            "$ref": "#/components/schemas/Rgb"
           },
           "colorTemp": {
             "type": "integer",
@@ -5080,8 +6356,47 @@
         "title": "StateCorrection",
         "description": "\"Set state\" for one-way devices: corrects what ROOM OS believes; sends nothing."
       },
-      "StateError": {},
-      "StatePatch-Input": {
+      "StateError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "hub_offline",
+              "timeout",
+              "rejected",
+              "unsupported",
+              "invalid",
+              "state_unknown",
+              "not_found",
+              "forbidden",
+              "conflict",
+              "unauthenticated",
+              "rate_limited"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Message"
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "at"
+        ],
+        "title": "StateError"
+      },
+      "StatePatch": {
         "properties": {
           "power": {
             "type": "boolean",
@@ -5094,7 +6409,7 @@
             "title": "Brightness"
           },
           "color": {
-            "$ref": "#/components/schemas/Rgb-Input"
+            "$ref": "#/components/schemas/Rgb"
           },
           "colorTemp": {
             "type": "integer",
@@ -5120,8 +6435,7 @@
         "title": "StatePatch",
         "description": "A requested change. Setting brightness, colour, white or an effect implies power on."
       },
-      "StatePatch-Output": {},
-      "SunSettings-Input": {
+      "SunSettings": {
         "properties": {
           "sunrise": {
             "type": "string",
@@ -5151,8 +6465,7 @@
         ],
         "title": "SunSettings"
       },
-      "SunSettings-Output": {},
-      "SunTrigger-Input": {
+      "SunTrigger": {
         "properties": {
           "type": {
             "type": "string",
@@ -5195,9 +6508,74 @@
         ],
         "title": "SunTrigger"
       },
-      "SunTrigger-Output": {},
-      "SystemStatus": {},
-      "TemperatureCondition-Input": {
+      "SystemStatus": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "simulation",
+              "hardware"
+            ],
+            "title": "Mode"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Version"
+          },
+          "contractVersion": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Contractversion"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/ClockStatus"
+          },
+          "power": {
+            "$ref": "#/components/schemas/PowerStatus"
+          },
+          "hubs": {
+            "items": {
+              "$ref": "#/components/schemas/Hub"
+            },
+            "type": "array",
+            "title": "Hubs"
+          },
+          "setupComplete": {
+            "type": "boolean",
+            "title": "Setupcomplete"
+          },
+          "pinSet": {
+            "type": "boolean",
+            "title": "Pinset"
+          },
+          "routinesHeld": {
+            "type": "boolean",
+            "title": "Routinesheld"
+          },
+          "startedAt": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Startedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "version",
+          "contractVersion",
+          "clock",
+          "power",
+          "hubs",
+          "setupComplete",
+          "pinSet",
+          "routinesHeld",
+          "startedAt"
+        ],
+        "title": "SystemStatus"
+      },
+      "TemperatureCondition": {
         "properties": {
           "type": {
             "type": "string",
@@ -5228,8 +6606,7 @@
         ],
         "title": "TemperatureCondition"
       },
-      "TemperatureCondition-Output": {},
-      "TimeTrigger-Input": {
+      "TimeTrigger": {
         "properties": {
           "type": {
             "type": "string",
@@ -5262,8 +6639,7 @@
         ],
         "title": "TimeTrigger"
       },
-      "TimeTrigger-Output": {},
-      "TimeWindowCondition-Input": {
+      "TimeWindowCondition": {
         "properties": {
           "type": {
             "type": "string",
@@ -5290,8 +6666,7 @@
         ],
         "title": "TimeWindowCondition"
       },
-      "TimeWindowCondition-Output": {},
-      "Units-Input": {
+      "Units": {
         "properties": {
           "temperature": {
             "type": "string",
@@ -5318,15 +6693,52 @@
         ],
         "title": "Units"
       },
-      "Units-Output": {},
-      "UpdateInfo": {},
-      "Variants-Input": {
+      "UpdateInfo": {
+        "properties": {
+          "current": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Current"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current",
+          "available",
+          "notes",
+          "simulated"
+        ],
+        "title": "UpdateInfo"
+      },
+      "Variants": {
         "properties": {
           "night": {
-            "$ref": "#/components/schemas/AssetRef-Input"
+            "$ref": "#/components/schemas/AssetRef"
           },
           "day": {
-            "$ref": "#/components/schemas/AssetRef-Input"
+            "$ref": "#/components/schemas/AssetRef"
           }
         },
         "additionalProperties": false,
@@ -5336,8 +6748,7 @@
         ],
         "title": "Variants"
       },
-      "Variants-Output": {},
-      "Viewpoint-Input": {
+      "Viewpoint": {
         "properties": {
           "id": {
             "type": "string",
@@ -5351,11 +6762,11 @@
             "title": "Name"
           },
           "artwork": {
-            "$ref": "#/components/schemas/Artwork-Input"
+            "$ref": "#/components/schemas/Artwork"
           },
           "hotspots": {
             "items": {
-              "$ref": "#/components/schemas/Hotspot-Input"
+              "$ref": "#/components/schemas/Hotspot"
             },
             "type": "array",
             "maxItems": 64,
@@ -5363,7 +6774,7 @@
           },
           "layers": {
             "items": {
-              "$ref": "#/components/schemas/ElementLayer-Input"
+              "$ref": "#/components/schemas/ElementLayer"
             },
             "type": "array",
             "maxItems": 64,
@@ -5380,1589 +6791,6 @@
           "layers"
         ],
         "title": "Viewpoint"
-      },
-      "Viewpoint-Output": {},
-      "AllOffAction": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "allOff",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "title": "AllOffAction",
-        "type": "object"
-      },
-      "AllOnAction": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "allOn",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "title": "AllOnAction",
-        "type": "object"
-      },
-      "AnyLightOnCondition": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "anyLightOn",
-            "title": "Type",
-            "type": "string"
-          },
-          "value": {
-            "title": "Value",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "type",
-          "value"
-        ],
-        "title": "AnyLightOnCondition",
-        "type": "object"
-      },
-      "Artwork": {
-        "additionalProperties": false,
-        "properties": {
-          "kind": {
-            "enum": [
-              "placeholder",
-              "render",
-              "photo",
-              "transparent-render"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "aspect": {
-            "$ref": "#/components/schemas/Aspect"
-          },
-          "focal": {
-            "$ref": "#/components/schemas/NormPoint"
-          },
-          "safeArea": {
-            "$ref": "#/components/schemas/NormRect"
-          },
-          "background": {
-            "enum": [
-              "opaque",
-              "transparent"
-            ],
-            "title": "Background",
-            "type": "string"
-          },
-          "edgeFade": {
-            "maximum": 0.3,
-            "minimum": 0,
-            "title": "Edgefade",
-            "type": "number"
-          },
-          "variants": {
-            "$ref": "#/components/schemas/Variants"
-          }
-        },
-        "required": [
-          "kind",
-          "aspect",
-          "focal",
-          "safeArea",
-          "background",
-          "edgeFade",
-          "variants"
-        ],
-        "title": "Artwork",
-        "type": "object"
-      },
-      "Aspect": {
-        "additionalProperties": false,
-        "properties": {
-          "w": {
-            "exclusiveMinimum": 0,
-            "maximum": 10,
-            "title": "W",
-            "type": "number"
-          },
-          "h": {
-            "exclusiveMinimum": 0,
-            "maximum": 10,
-            "title": "H",
-            "type": "number"
-          }
-        },
-        "required": [
-          "w",
-          "h"
-        ],
-        "title": "Aspect",
-        "type": "object"
-      },
-      "AssetRef": {
-        "additionalProperties": false,
-        "properties": {
-          "src": {
-            "description": "Relative path inside the room package, or local:<id>. No URLs.",
-            "maxLength": 400,
-            "minLength": 1,
-            "pattern": "^(local:[A-Za-z0-9_-]{1,64}|[A-Za-z0-9_][A-Za-z0-9_./-]{0,399})$",
-            "title": "Src",
-            "type": "string"
-          },
-          "width": {
-            "maximum": 16384,
-            "minimum": 1,
-            "title": "Width",
-            "type": "integer"
-          },
-          "height": {
-            "maximum": 16384,
-            "minimum": 1,
-            "title": "Height",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "src",
-          "width",
-          "height"
-        ],
-        "title": "AssetRef",
-        "type": "object"
-      },
-      "DeviceRoutineAction": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "device",
-            "title": "Type",
-            "type": "string"
-          },
-          "deviceId": {
-            "pattern": "^[A-Za-z0-9_-]{1,40}$",
-            "title": "Deviceid",
-            "type": "string"
-          },
-          "patch": {
-            "$ref": "#/components/schemas/StatePatch"
-          }
-        },
-        "required": [
-          "type",
-          "deviceId",
-          "patch"
-        ],
-        "title": "DeviceRoutineAction",
-        "type": "object"
-      },
-      "DisplaySettings": {
-        "additionalProperties": false,
-        "properties": {
-          "brightness": {
-            "maximum": 100,
-            "minimum": 5,
-            "title": "Brightness",
-            "type": "integer"
-          },
-          "sleepAfterWallSec": {
-            "maximum": 3600,
-            "minimum": 0,
-            "title": "Sleepafterwallsec",
-            "type": "integer"
-          },
-          "sleepAfterBatterySec": {
-            "maximum": 600,
-            "minimum": 0,
-            "title": "Sleepafterbatterysec",
-            "type": "integer"
-          },
-          "dimBeforeSleep": {
-            "title": "Dimbeforesleep",
-            "type": "boolean"
-          },
-          "dimLevel": {
-            "maximum": 60,
-            "minimum": 5,
-            "title": "Dimlevel",
-            "type": "integer"
-          },
-          "ambientClock": {
-            "title": "Ambientclock",
-            "type": "boolean"
-          },
-          "ambientMinutes": {
-            "maximum": 60,
-            "minimum": 0,
-            "title": "Ambientminutes",
-            "type": "integer"
-          },
-          "nightDim": {
-            "$ref": "#/components/schemas/NightDim"
-          }
-        },
-        "required": [
-          "brightness",
-          "sleepAfterWallSec",
-          "sleepAfterBatterySec",
-          "dimBeforeSleep",
-          "dimLevel",
-          "ambientClock",
-          "ambientMinutes",
-          "nightDim"
-        ],
-        "title": "DisplaySettings",
-        "type": "object"
-      },
-      "ElementLayer": {
-        "additionalProperties": false,
-        "properties": {
-          "elementId": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Elementid",
-            "type": "string"
-          },
-          "overlays": {
-            "items": {
-              "discriminator": {
-                "mapping": {
-                  "mask": "#/components/schemas/MaskOverlay",
-                  "radial": "#/components/schemas/RadialOverlay"
-                },
-                "propertyName": "type"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/MaskOverlay"
-                },
-                {
-                  "$ref": "#/components/schemas/RadialOverlay"
-                }
-              ]
-            },
-            "maxItems": 4,
-            "title": "Overlays",
-            "type": "array"
-          }
-        },
-        "required": [
-          "elementId",
-          "overlays"
-        ],
-        "title": "ElementLayer",
-        "type": "object"
-      },
-      "Group": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "icon": {
-            "pattern": "^[a-z0-9-]{1,32}$",
-            "title": "Icon",
-            "type": "string"
-          },
-          "deviceIds": {
-            "items": {
-              "pattern": "^[A-Za-z0-9_-]{1,40}$",
-              "type": "string"
-            },
-            "maxItems": 32,
-            "minItems": 1,
-            "title": "Deviceids",
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "icon",
-          "deviceIds"
-        ],
-        "title": "Group",
-        "type": "object"
-      },
-      "Hotspot": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "deviceId": {
-            "pattern": "^[A-Za-z0-9_-]{1,40}$",
-            "title": "Deviceid",
-            "type": "string"
-          },
-          "elementId": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Elementid"
-          },
-          "x": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "X",
-            "type": "number"
-          },
-          "y": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Y",
-            "type": "number"
-          },
-          "labelSide": {
-            "enum": [
-              "auto",
-              "above",
-              "below",
-              "left",
-              "right"
-            ],
-            "title": "Labelside",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "deviceId",
-          "elementId",
-          "x",
-          "y",
-          "labelSide"
-        ],
-        "title": "Hotspot",
-        "type": "object"
-      },
-      "LightElement": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "deviceId": {
-            "pattern": "^[A-Za-z0-9_-]{1,40}$",
-            "title": "Deviceid",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "ceiling-fixture",
-              "strip",
-              "bar",
-              "picture-light",
-              "lamp",
-              "other"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "placeholder": {
-            "title": "Placeholder",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "deviceId",
-          "name",
-          "kind",
-          "placeholder"
-        ],
-        "title": "LightElement",
-        "type": "object"
-      },
-      "ManualTrigger": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "manual",
-            "title": "Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "title": "ManualTrigger",
-        "type": "object"
-      },
-      "MaskOverlay": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "mask",
-            "title": "Type",
-            "type": "string"
-          },
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "src": {
-            "description": "Relative path inside the room package, or local:<id>. No URLs.",
-            "maxLength": 400,
-            "minLength": 1,
-            "pattern": "^(local:[A-Za-z0-9_-]{1,64}|[A-Za-z0-9_][A-Za-z0-9_./-]{0,399})$",
-            "title": "Src",
-            "type": "string"
-          },
-          "box": {
-            "$ref": "#/components/schemas/NormRect"
-          },
-          "weight": {
-            "maximum": 2,
-            "minimum": 0,
-            "title": "Weight",
-            "type": "number"
-          },
-          "surface": {
-            "enum": [
-              "ceiling",
-              "wall",
-              "floor",
-              "furniture",
-              "fixture",
-              "other"
-            ],
-            "title": "Surface",
-            "type": "string"
-          },
-          "placeholder": {
-            "title": "Placeholder",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "type",
-          "id",
-          "src",
-          "box",
-          "weight",
-          "surface",
-          "placeholder"
-        ],
-        "title": "MaskOverlay",
-        "type": "object"
-      },
-      "Model3d": {
-        "additionalProperties": false,
-        "properties": {
-          "src": {
-            "description": "Relative path inside the room package, or local:<id>. No URLs.",
-            "maxLength": 400,
-            "minLength": 1,
-            "pattern": "^(local:[A-Za-z0-9_-]{1,64}|[A-Za-z0-9_][A-Za-z0-9_./-]{0,399})$",
-            "title": "Src",
-            "type": "string"
-          },
-          "format": {
-            "enum": [
-              "glb",
-              "gltf"
-            ],
-            "title": "Format",
-            "type": "string"
-          },
-          "scaleToMeters": {
-            "exclusiveMinimum": 0,
-            "maximum": 1000,
-            "title": "Scaletometers",
-            "type": "number"
-          },
-          "cameras": {
-            "items": {
-              "$ref": "#/components/schemas/Model3dCamera"
-            },
-            "maxItems": 8,
-            "title": "Cameras",
-            "type": "array"
-          },
-          "lightBindings": {
-            "items": {
-              "$ref": "#/components/schemas/Model3dBinding"
-            },
-            "maxItems": 64,
-            "title": "Lightbindings",
-            "type": "array"
-          }
-        },
-        "required": [
-          "src",
-          "format",
-          "scaleToMeters",
-          "cameras",
-          "lightBindings"
-        ],
-        "title": "Model3d",
-        "type": "object"
-      },
-      "Model3dBinding": {
-        "additionalProperties": false,
-        "properties": {
-          "elementId": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Elementid",
-            "type": "string"
-          },
-          "nodeNames": {
-            "items": {
-              "maxLength": 64,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 16,
-            "minItems": 1,
-            "title": "Nodenames",
-            "type": "array"
-          }
-        },
-        "required": [
-          "elementId",
-          "nodeNames"
-        ],
-        "title": "Model3dBinding",
-        "type": "object"
-      },
-      "Model3dCamera": {
-        "additionalProperties": false,
-        "properties": {
-          "viewpointId": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Viewpointid",
-            "type": "string"
-          },
-          "position": {
-            "maxItems": 3,
-            "minItems": 3,
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Position",
-            "type": "array"
-          },
-          "target": {
-            "maxItems": 3,
-            "minItems": 3,
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Target",
-            "type": "array"
-          },
-          "fovDeg": {
-            "maximum": 120,
-            "minimum": 10,
-            "title": "Fovdeg",
-            "type": "number"
-          }
-        },
-        "required": [
-          "viewpointId",
-          "position",
-          "target",
-          "fovDeg"
-        ],
-        "title": "Model3dCamera",
-        "type": "object"
-      },
-      "NightDim": {
-        "additionalProperties": false,
-        "properties": {
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          },
-          "from": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "From",
-            "type": "string"
-          },
-          "to": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "To",
-            "type": "string"
-          },
-          "level": {
-            "maximum": 100,
-            "minimum": 5,
-            "title": "Level",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "enabled",
-          "from",
-          "to",
-          "level"
-        ],
-        "title": "NightDim",
-        "type": "object"
-      },
-      "NormPoint": {
-        "additionalProperties": false,
-        "properties": {
-          "x": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "X",
-            "type": "number"
-          },
-          "y": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Y",
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y"
-        ],
-        "title": "NormPoint",
-        "type": "object"
-      },
-      "NormRect": {
-        "additionalProperties": false,
-        "properties": {
-          "x": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "X",
-            "type": "number"
-          },
-          "y": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Y",
-            "type": "number"
-          },
-          "w": {
-            "exclusiveMinimum": 0,
-            "maximum": 1,
-            "title": "W",
-            "type": "number"
-          },
-          "h": {
-            "exclusiveMinimum": 0,
-            "maximum": 1,
-            "title": "H",
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y",
-          "w",
-          "h"
-        ],
-        "title": "NormRect",
-        "type": "object"
-      },
-      "RadialOverlay": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "radial",
-            "title": "Type",
-            "type": "string"
-          },
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "cx": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Cx",
-            "type": "number"
-          },
-          "cy": {
-            "maximum": 1,
-            "minimum": 0,
-            "title": "Cy",
-            "type": "number"
-          },
-          "rx": {
-            "exclusiveMinimum": 0,
-            "maximum": 2,
-            "title": "Rx",
-            "type": "number"
-          },
-          "ry": {
-            "exclusiveMinimum": 0,
-            "maximum": 2,
-            "title": "Ry",
-            "type": "number"
-          },
-          "rotDeg": {
-            "maximum": 180,
-            "minimum": -180,
-            "title": "Rotdeg",
-            "type": "number"
-          },
-          "falloff": {
-            "enum": [
-              "soft",
-              "medium",
-              "hard"
-            ],
-            "title": "Falloff",
-            "type": "string"
-          },
-          "weight": {
-            "maximum": 2,
-            "minimum": 0,
-            "title": "Weight",
-            "type": "number"
-          },
-          "surface": {
-            "enum": [
-              "ceiling",
-              "wall",
-              "floor",
-              "furniture",
-              "fixture",
-              "other"
-            ],
-            "title": "Surface",
-            "type": "string"
-          },
-          "placeholder": {
-            "title": "Placeholder",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "type",
-          "id",
-          "cx",
-          "cy",
-          "rx",
-          "ry",
-          "rotDeg",
-          "falloff",
-          "weight",
-          "surface",
-          "placeholder"
-        ],
-        "title": "RadialOverlay",
-        "type": "object"
-      },
-      "Rgb": {
-        "additionalProperties": false,
-        "properties": {
-          "r": {
-            "maximum": 255,
-            "minimum": 0,
-            "title": "R",
-            "type": "integer"
-          },
-          "g": {
-            "maximum": 255,
-            "minimum": 0,
-            "title": "G",
-            "type": "integer"
-          },
-          "b": {
-            "maximum": 255,
-            "minimum": 0,
-            "title": "B",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "r",
-          "g",
-          "b"
-        ],
-        "title": "Rgb",
-        "type": "object"
-      },
-      "RoomManifest": {
-        "additionalProperties": false,
-        "properties": {
-          "schema": {
-            "const": 2,
-            "title": "Schema",
-            "type": "integer"
-          },
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "placeholder": {
-            "title": "Placeholder",
-            "type": "boolean"
-          },
-          "defaultViewpointId": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Defaultviewpointid",
-            "type": "string"
-          },
-          "viewpoints": {
-            "items": {
-              "$ref": "#/components/schemas/Viewpoint"
-            },
-            "maxItems": 8,
-            "minItems": 1,
-            "title": "Viewpoints",
-            "type": "array"
-          },
-          "elements": {
-            "items": {
-              "$ref": "#/components/schemas/LightElement"
-            },
-            "maxItems": 64,
-            "title": "Elements",
-            "type": "array"
-          },
-          "model3d": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Model3d"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "version": {
-            "$ref": "#/components/schemas/RoomVersion"
-          }
-        },
-        "required": [
-          "schema",
-          "id",
-          "name",
-          "placeholder",
-          "defaultViewpointId",
-          "viewpoints",
-          "elements",
-          "model3d",
-          "version"
-        ],
-        "title": "RoomManifest",
-        "type": "object"
-      },
-      "RoomVersion": {
-        "additionalProperties": false,
-        "properties": {
-          "n": {
-            "minimum": 1,
-            "title": "N",
-            "type": "integer"
-          },
-          "savedAt": {
-            "maxLength": 40,
-            "title": "Savedat",
-            "type": "string"
-          },
-          "by": {
-            "maxLength": 40,
-            "title": "By",
-            "type": "string"
-          }
-        },
-        "required": [
-          "n",
-          "savedAt",
-          "by"
-        ],
-        "title": "RoomVersion",
-        "type": "object"
-      },
-      "Routine": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          },
-          "trigger": {
-            "discriminator": {
-              "mapping": {
-                "manual": "#/components/schemas/ManualTrigger",
-                "sensor": "#/components/schemas/SensorTrigger",
-                "sun": "#/components/schemas/SunTrigger",
-                "time": "#/components/schemas/TimeTrigger"
-              },
-              "propertyName": "type"
-            },
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/TimeTrigger"
-              },
-              {
-                "$ref": "#/components/schemas/SunTrigger"
-              },
-              {
-                "$ref": "#/components/schemas/SensorTrigger"
-              },
-              {
-                "$ref": "#/components/schemas/ManualTrigger"
-              }
-            ],
-            "title": "Trigger"
-          },
-          "conditions": {
-            "items": {
-              "discriminator": {
-                "mapping": {
-                  "anyLightOn": "#/components/schemas/AnyLightOnCondition",
-                  "temperature": "#/components/schemas/TemperatureCondition",
-                  "timeWindow": "#/components/schemas/TimeWindowCondition"
-                },
-                "propertyName": "type"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/TimeWindowCondition"
-                },
-                {
-                  "$ref": "#/components/schemas/AnyLightOnCondition"
-                },
-                {
-                  "$ref": "#/components/schemas/TemperatureCondition"
-                }
-              ]
-            },
-            "maxItems": 8,
-            "title": "Conditions",
-            "type": "array"
-          },
-          "actions": {
-            "items": {
-              "discriminator": {
-                "mapping": {
-                  "allOff": "#/components/schemas/AllOffAction",
-                  "allOn": "#/components/schemas/AllOnAction",
-                  "device": "#/components/schemas/DeviceRoutineAction",
-                  "scene": "#/components/schemas/SceneRoutineAction"
-                },
-                "propertyName": "type"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/SceneRoutineAction"
-                },
-                {
-                  "$ref": "#/components/schemas/DeviceRoutineAction"
-                },
-                {
-                  "$ref": "#/components/schemas/AllOffAction"
-                },
-                {
-                  "$ref": "#/components/schemas/AllOnAction"
-                }
-              ]
-            },
-            "maxItems": 20,
-            "minItems": 1,
-            "title": "Actions",
-            "type": "array"
-          },
-          "options": {
-            "$ref": "#/components/schemas/RoutineOptions"
-          },
-          "createdAt": {
-            "maxLength": 40,
-            "title": "Createdat",
-            "type": "string"
-          },
-          "updatedAt": {
-            "maxLength": 40,
-            "title": "Updatedat",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "enabled",
-          "trigger",
-          "conditions",
-          "actions",
-          "options",
-          "createdAt",
-          "updatedAt"
-        ],
-        "title": "Routine",
-        "type": "object"
-      },
-      "RoutineOptions": {
-        "additionalProperties": false,
-        "properties": {
-          "catchUpMin": {
-            "maximum": 60,
-            "minimum": 0,
-            "title": "Catchupmin",
-            "type": "integer"
-          },
-          "skipNext": {
-            "title": "Skipnext",
-            "type": "boolean"
-          },
-          "pausedUntil": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pauseduntil"
-          }
-        },
-        "required": [
-          "catchUpMin",
-          "skipNext",
-          "pausedUntil"
-        ],
-        "title": "RoutineOptions",
-        "type": "object"
-      },
-      "Scene": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "icon": {
-            "pattern": "^[a-z0-9-]{1,32}$",
-            "title": "Icon",
-            "type": "string"
-          },
-          "builtIn": {
-            "title": "Builtin",
-            "type": "boolean"
-          },
-          "favorite": {
-            "title": "Favorite",
-            "type": "boolean"
-          },
-          "actions": {
-            "items": {
-              "$ref": "#/components/schemas/SceneAction"
-            },
-            "maxItems": 32,
-            "minItems": 1,
-            "title": "Actions",
-            "type": "array"
-          },
-          "updatedAt": {
-            "maxLength": 40,
-            "title": "Updatedat",
-            "type": "string"
-          },
-          "lastUsedAt": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lastusedat"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "icon",
-          "builtIn",
-          "favorite",
-          "actions",
-          "updatedAt",
-          "lastUsedAt"
-        ],
-        "title": "Scene",
-        "type": "object"
-      },
-      "SceneAction": {
-        "additionalProperties": false,
-        "properties": {
-          "deviceId": {
-            "pattern": "^[A-Za-z0-9_-]{1,40}$",
-            "title": "Deviceid",
-            "type": "string"
-          },
-          "patch": {
-            "$ref": "#/components/schemas/StatePatch"
-          }
-        },
-        "required": [
-          "deviceId",
-          "patch"
-        ],
-        "title": "SceneAction",
-        "type": "object"
-      },
-      "SceneRoutineAction": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "scene",
-            "title": "Type",
-            "type": "string"
-          },
-          "sceneId": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Sceneid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "sceneId"
-        ],
-        "title": "SceneRoutineAction",
-        "type": "object"
-      },
-      "SensorTrigger": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "sensor",
-            "title": "Type",
-            "type": "string"
-          },
-          "metric": {
-            "enum": [
-              "temperature",
-              "humidity"
-            ],
-            "title": "Metric",
-            "type": "string"
-          },
-          "op": {
-            "enum": [
-              "above",
-              "below"
-            ],
-            "title": "Op",
-            "type": "string"
-          },
-          "value": {
-            "maximum": 100,
-            "minimum": -20,
-            "title": "Value",
-            "type": "number"
-          }
-        },
-        "required": [
-          "type",
-          "metric",
-          "op",
-          "value"
-        ],
-        "title": "SensorTrigger",
-        "type": "object"
-      },
-      "Settings": {
-        "additionalProperties": false,
-        "properties": {
-          "homeName": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Homename",
-            "type": "string"
-          },
-          "display": {
-            "$ref": "#/components/schemas/DisplaySettings"
-          },
-          "units": {
-            "$ref": "#/components/schemas/Units"
-          },
-          "pinOnPanel": {
-            "title": "Pinonpanel",
-            "type": "boolean"
-          },
-          "sun": {
-            "$ref": "#/components/schemas/SunSettings"
-          }
-        },
-        "required": [
-          "homeName",
-          "display",
-          "units",
-          "pinOnPanel",
-          "sun"
-        ],
-        "title": "Settings",
-        "type": "object"
-      },
-      "StatePatch": {
-        "additionalProperties": false,
-        "description": "A requested change. Setting brightness, colour, white or an effect implies power on.",
-        "properties": {
-          "power": {
-            "title": "Power",
-            "type": "boolean"
-          },
-          "brightness": {
-            "maximum": 100,
-            "minimum": 0,
-            "title": "Brightness",
-            "type": "integer"
-          },
-          "color": {
-            "$ref": "#/components/schemas/Rgb"
-          },
-          "colorTemp": {
-            "maximum": 9000,
-            "minimum": 1500,
-            "title": "Colortemp",
-            "type": "integer"
-          },
-          "effect": {
-            "anyOf": [
-              {
-                "maxLength": 32,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Effect"
-          }
-        },
-        "title": "StatePatch",
-        "type": "object"
-      },
-      "SunSettings": {
-        "additionalProperties": false,
-        "properties": {
-          "sunrise": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "Sunrise",
-            "type": "string"
-          },
-          "sunset": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "Sunset",
-            "type": "string"
-          },
-          "source": {
-            "enum": [
-              "simulated",
-              "location"
-            ],
-            "title": "Source",
-            "type": "string"
-          }
-        },
-        "required": [
-          "sunrise",
-          "sunset",
-          "source"
-        ],
-        "title": "SunSettings",
-        "type": "object"
-      },
-      "SunTrigger": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "sun",
-            "title": "Type",
-            "type": "string"
-          },
-          "event": {
-            "enum": [
-              "sunrise",
-              "sunset"
-            ],
-            "title": "Event",
-            "type": "string"
-          },
-          "offsetMin": {
-            "maximum": 180,
-            "minimum": -180,
-            "title": "Offsetmin",
-            "type": "integer"
-          },
-          "days": {
-            "items": {
-              "maximum": 6,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "maxItems": 7,
-            "minItems": 1,
-            "title": "Days",
-            "type": "array"
-          }
-        },
-        "required": [
-          "type",
-          "event",
-          "offsetMin",
-          "days"
-        ],
-        "title": "SunTrigger",
-        "type": "object"
-      },
-      "TemperatureCondition": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "temperature",
-            "title": "Type",
-            "type": "string"
-          },
-          "op": {
-            "enum": [
-              "above",
-              "below"
-            ],
-            "title": "Op",
-            "type": "string"
-          },
-          "value": {
-            "maximum": 60,
-            "minimum": -20,
-            "title": "Value",
-            "type": "number"
-          }
-        },
-        "required": [
-          "type",
-          "op",
-          "value"
-        ],
-        "title": "TemperatureCondition",
-        "type": "object"
-      },
-      "TimeTrigger": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "time",
-            "title": "Type",
-            "type": "string"
-          },
-          "time": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "Time",
-            "type": "string"
-          },
-          "days": {
-            "items": {
-              "maximum": 6,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "maxItems": 7,
-            "minItems": 1,
-            "title": "Days",
-            "type": "array"
-          }
-        },
-        "required": [
-          "type",
-          "time",
-          "days"
-        ],
-        "title": "TimeTrigger",
-        "type": "object"
-      },
-      "TimeWindowCondition": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "timeWindow",
-            "title": "Type",
-            "type": "string"
-          },
-          "from": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "From",
-            "type": "string"
-          },
-          "to": {
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "title": "To",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "from",
-          "to"
-        ],
-        "title": "TimeWindowCondition",
-        "type": "object"
-      },
-      "Units": {
-        "additionalProperties": false,
-        "properties": {
-          "temperature": {
-            "enum": [
-              "C",
-              "F"
-            ],
-            "title": "Temperature",
-            "type": "string"
-          },
-          "clock": {
-            "enum": [
-              "12h",
-              "24h"
-            ],
-            "title": "Clock",
-            "type": "string"
-          }
-        },
-        "required": [
-          "temperature",
-          "clock"
-        ],
-        "title": "Units",
-        "type": "object"
-      },
-      "Variants": {
-        "additionalProperties": false,
-        "properties": {
-          "night": {
-            "$ref": "#/components/schemas/AssetRef"
-          },
-          "day": {
-            "$ref": "#/components/schemas/AssetRef"
-          }
-        },
-        "required": [
-          "night"
-        ],
-        "title": "Variants",
-        "type": "object"
-      },
-      "Viewpoint": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "artwork": {
-            "$ref": "#/components/schemas/Artwork"
-          },
-          "hotspots": {
-            "items": {
-              "$ref": "#/components/schemas/Hotspot"
-            },
-            "maxItems": 64,
-            "title": "Hotspots",
-            "type": "array"
-          },
-          "layers": {
-            "items": {
-              "$ref": "#/components/schemas/ElementLayer"
-            },
-            "maxItems": 64,
-            "title": "Layers",
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "artwork",
-          "hotspots",
-          "layers"
-        ],
-        "title": "Viewpoint",
-        "type": "object"
       },
       "ClimateEvent": {
         "additionalProperties": false,

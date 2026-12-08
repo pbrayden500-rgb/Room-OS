@@ -111,7 +111,11 @@ def create_app(config: AppConfig | None = None, core: RoomCore | None = None) ->
         if app.openapi_schema:
             return app.openapi_schema
         schema = get_openapi(
-            title=app.title, version=app.version, description=app.description, routes=app.routes
+            title=app.title,
+            version=app.version,
+            description=app.description,
+            routes=app.routes,
+            separate_input_output_schemas=False,
         )
         schema["info"]["x-contract-version"] = CONTRACT_VERSION
         components = schema.setdefault("components", {}).setdefault("schemas", {})

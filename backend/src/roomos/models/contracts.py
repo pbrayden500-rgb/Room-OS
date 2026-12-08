@@ -62,7 +62,13 @@ class Strict_(BaseModel):
     null means something (`StatePatch.effect: null` clears the effect).
     """
 
-    model_config = ConfigDict(extra="forbid", json_schema_extra=_optional_not_null)
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra=_optional_not_null,
+        # Output has the same shape as input (the serializer only drops unset optionals), so
+        # one schema serves both directions and OpenAPI has no -Input/-Output pairs.
+        json_schema_mode_override="validation",
+    )
     _nullable: ClassVar[frozenset[str]] = frozenset()
 
     @model_validator(mode="after")
@@ -446,6 +452,7 @@ class TimeWindowCondition(Strict_):
         populate_by_name=True,
         serialize_by_alias=True,
         json_schema_extra=_optional_not_null,
+        json_schema_mode_override="validation",
     )
 
 
@@ -534,6 +541,7 @@ class NightDim(Strict_):
         populate_by_name=True,
         serialize_by_alias=True,
         json_schema_extra=_optional_not_null,
+        json_schema_mode_override="validation",
     )
 
 

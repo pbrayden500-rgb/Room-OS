@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -365,3 +366,14 @@ def test_committed_openapi_is_current() -> None:
     assert OPENAPI_PATH.read_text(encoding="utf-8") == openapi_text(), (
         "Run `uv run room-os export-openapi` and commit docs/api/openapi.json."
     )
+
+
+def test_openapi_schemas_are_complete() -> None:
+    """Every component has a real schema (none empty) and inputs and outputs share one schema."""
+    from roomos.__main__ import openapi_text
+
+    schemas = json.loads(openapi_text())["components"]["schemas"]
+    assert [k for k, v in schemas.items() if not v] == []
+    assert [k for k in schemas if k.endswith(("-Input", "-Output"))] == []
+    hub = schemas["Hub"]
+    assert set(hub["required"]) == {"id", "name", "transport", "online", "simulated", "note"}

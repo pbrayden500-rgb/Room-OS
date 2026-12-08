@@ -79,7 +79,7 @@ async def events(ws: WebSocket) -> None:
                 item = getter.result()
                 if item is None:
                     await ws.close(
-                        CLOSE_TOO_SLOW if core.running else CLOSE_RESTART,
+                        CLOSE_TOO_SLOW if core.ready else CLOSE_RESTART,
                         "Reconnect for a fresh snapshot",
                     )
                     break

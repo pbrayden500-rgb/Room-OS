@@ -194,6 +194,7 @@ class RoomManifest(Strict_):
         populate_by_name=True,
         serialize_by_alias=True,
         json_schema_extra=_optional_not_null,
+        json_schema_mode_override="validation",
     )
 
     @model_validator(mode="after")
