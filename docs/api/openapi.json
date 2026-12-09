@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ROOM OS",
-    "description": "\nThe local ROOM OS service. Runs on the Raspberry Pi; no internet or cloud account is needed.\n\n- REST under `/api/v1`; live events on the WebSocket `/api/v1/ws` (first message: a snapshot).\n- Sign in once per screen or phone with the owner PIN (`POST /api/v1/auth/session`).\n- Errors are `{code, message}` (`ApiErrorBody`).\n- Simulated devices and readings carry `simulated: true`.\n",
+    "description": "\nThe local ROOM OS service. Runs on the Raspberry Pi; no internet or cloud account is needed.\n\n- REST under `/api/v1`; live events on the WebSocket `/api/v1/ws` (first message: a snapshot).\n- Open to the trusted home network only: no PIN or account. Requests from other networks,\n  unknown host names or other web sites are refused (403).\n- Errors are `{code, message}` (`ApiErrorBody`).\n- Simulated devices and readings carry `simulated: true`.\n",
     "version": "0.5.0",
-    "x-contract-version": "0.3.0"
+    "x-contract-version": "0.4.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -25,761 +25,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/status": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Auth Status",
-        "operationId": "auth_status_api_v1_auth_status_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthStatus"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/session": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Sign In",
-        "description": "Makes this browser a trusted ROOM OS client (enter the owner PIN once).",
-        "operationId": "sign_in_api_v1_auth_session_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SignInRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthStatus"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Sign Out",
-        "operationId": "sign_out_api_v1_auth_session_delete",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/sessions": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "List Sessions",
-        "operationId": "list_sessions_api_v1_auth_sessions_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SessionInfo"
-                  },
-                  "type": "array",
-                  "title": "Response List Sessions Api V1 Auth Sessions Get"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Sign Out Others",
-        "description": "Signs out every other screen and phone (for example after changing the PIN).",
-        "operationId": "sign_out_others_api_v1_auth_sessions_delete",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/pin": {
-      "put": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Change Pin",
-        "operationId": "change_pin_api_v1_auth_pin_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangePinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Verify Pin",
-        "description": "Checks the owner PIN. A correct PIN unlocks owner actions for 5 minutes.",
-        "operationId": "verify_pin_api_v1_auth_pin_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PinResult"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/lock": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Lock Owner",
-        "operationId": "lock_owner_api_v1_auth_lock_post",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/setup": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Complete Setup",
-        "description": "First-run setup. Allowed once, from the ROOM OS touchscreen itself (by default).",
-        "operationId": "complete_setup_api_v1_setup_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetupData"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthStatus"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -850,18 +97,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -942,18 +179,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1038,18 +265,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1142,18 +359,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1245,18 +452,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1348,18 +545,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1432,18 +619,8 @@
           "204": {
             "description": "Successful Response"
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1535,18 +712,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1619,18 +786,8 @@
           "204": {
             "description": "Successful Response"
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1722,18 +879,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1821,18 +968,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -1924,18 +1061,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2008,18 +1135,8 @@
           "204": {
             "description": "Successful Response"
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2101,18 +1218,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2201,18 +1308,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,18 +1389,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2377,18 +1464,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2471,18 +1548,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2562,18 +1629,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2654,18 +1711,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2753,18 +1800,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2834,107 +1871,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "system"
-        ],
-        "summary": "Apply Update",
-        "operationId": "apply_update_api_v1_system_update_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateInfo"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -2994,16 +1932,6 @@
         "summary": "Restart",
         "description": "Restarts the ROOM OS service (in-process). Clients reconnect and resync.",
         "operationId": "restart_api_v1_system_restart_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PinRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "202": {
             "description": "Successful Response",
@@ -3013,18 +1941,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -3082,17 +2000,8 @@
           "system"
         ],
         "summary": "Shutdown",
+        "description": "Logged only until Phase 6: nothing is powered off.",
         "operationId": "shutdown_api_v1_system_shutdown_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PinRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "202": {
             "description": "Successful Response",
@@ -3102,108 +2011,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Invalid or unsupported request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/system/reset": {
-      "post": {
-        "tags": [
-          "system"
-        ],
-        "summary": "Reset All",
-        "description": "Erases everything (PIN, sessions, scenes, routines, history) and starts first-run setup.",
-        "operationId": "reset_all_api_v1_system_reset_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PinRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -3272,18 +2081,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -3354,18 +2153,8 @@
           "204": {
             "description": "Successful Response"
           },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "PIN required, wrong or locked",
+            "description": "Refused: not from the local network, an unknown host name or another site",
             "content": {
               "application/json": {
                 "schema": {
@@ -3514,7 +2303,6 @@
               "not_found",
               "forbidden",
               "conflict",
-              "unauthenticated",
               "rate_limited"
             ],
             "title": "Code"
@@ -3640,59 +2428,6 @@
         ],
         "title": "AssetRef"
       },
-      "AuthStatus": {
-        "properties": {
-          "setupComplete": {
-            "type": "boolean",
-            "title": "Setupcomplete"
-          },
-          "authenticated": {
-            "type": "boolean",
-            "title": "Authenticated"
-          },
-          "kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "panel",
-                  "personal"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kind"
-          },
-          "ownerUntil": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 40
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owneruntil"
-          },
-          "contractVersion": {
-            "type": "string",
-            "title": "Contractversion"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "setupComplete",
-          "authenticated",
-          "kind",
-          "ownerUntil",
-          "contractVersion"
-        ],
-        "title": "AuthStatus"
-      },
       "BrightnessCapability": {
         "properties": {
           "mode": {
@@ -3756,28 +2491,6 @@
         ],
         "title": "Capabilities"
       },
-      "ChangePinRequest": {
-        "properties": {
-          "currentPin": {
-            "type": "string",
-            "maxLength": 16,
-            "minLength": 1,
-            "title": "Currentpin"
-          },
-          "newPin": {
-            "type": "string",
-            "pattern": "^\\d{4,8}$",
-            "title": "Newpin"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "currentPin",
-          "newPin"
-        ],
-        "title": "ChangePinRequest"
-      },
       "ClimateReading": {
         "properties": {
           "sensorId": {
@@ -3824,19 +2537,12 @@
             "type": "string",
             "maxLength": 40,
             "title": "Time"
-          },
-          "pin": {
-            "type": "string",
-            "maxLength": 16,
-            "minLength": 1,
-            "title": "Pin"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "time",
-          "pin"
+          "time"
         ],
         "title": "ClockRequest"
       },
@@ -4664,12 +3370,6 @@
       },
       "ImportRequest": {
         "properties": {
-          "pin": {
-            "type": "string",
-            "maxLength": 16,
-            "minLength": 1,
-            "title": "Pin"
-          },
           "config": {
             "additionalProperties": true,
             "type": "object",
@@ -4679,7 +3379,6 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "pin",
           "config"
         ],
         "title": "ImportRequest"
@@ -5152,36 +3851,6 @@
           "since"
         ],
         "title": "PendingCommand"
-      },
-      "PinRequest": {
-        "properties": {
-          "pin": {
-            "type": "string",
-            "maxLength": 16,
-            "minLength": 1,
-            "title": "Pin"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pin"
-        ],
-        "title": "PinRequest"
-      },
-      "PinResult": {
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "title": "Ok"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "ok"
-        ],
-        "title": "PinResult"
       },
       "PowerCapability": {
         "properties": {
@@ -6060,47 +4729,6 @@
         ],
         "title": "SensorTrigger"
       },
-      "SessionInfo": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "maxLength": 16,
-            "title": "Id"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "panel",
-              "personal"
-            ],
-            "title": "Kind"
-          },
-          "createdAt": {
-            "type": "string",
-            "maxLength": 40,
-            "title": "Createdat"
-          },
-          "lastSeenAt": {
-            "type": "string",
-            "maxLength": 40,
-            "title": "Lastseenat"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "kind",
-          "createdAt",
-          "lastSeenAt",
-          "current"
-        ],
-        "title": "SessionInfo"
-      },
       "Settings": {
         "properties": {
           "homeName": {
@@ -6115,10 +4743,6 @@
           "units": {
             "$ref": "#/components/schemas/Units"
           },
-          "pinOnPanel": {
-            "type": "boolean",
-            "title": "Pinonpanel"
-          },
           "sun": {
             "$ref": "#/components/schemas/SunSettings"
           }
@@ -6129,93 +4753,9 @@
           "homeName",
           "display",
           "units",
-          "pinOnPanel",
           "sun"
         ],
         "title": "Settings"
-      },
-      "SetupData": {
-        "properties": {
-          "homeName": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Homename"
-          },
-          "ownerName": {
-            "type": "string",
-            "maxLength": 40,
-            "title": "Ownername"
-          },
-          "pin": {
-            "type": "string",
-            "pattern": "^\\d{4,8}$",
-            "title": "Pin"
-          },
-          "temperatureUnit": {
-            "type": "string",
-            "enum": [
-              "C",
-              "F"
-            ],
-            "title": "Temperatureunit"
-          },
-          "clock": {
-            "type": "string",
-            "enum": [
-              "12h",
-              "24h"
-            ],
-            "title": "Clock"
-          },
-          "sleepAfterWallSec": {
-            "type": "integer",
-            "maximum": 3600.0,
-            "minimum": 0.0,
-            "title": "Sleepafterwallsec"
-          },
-          "ambientClock": {
-            "type": "boolean",
-            "title": "Ambientclock"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "homeName",
-          "ownerName",
-          "pin",
-          "temperatureUnit",
-          "clock",
-          "sleepAfterWallSec",
-          "ambientClock"
-        ],
-        "title": "SetupData"
-      },
-      "SignInRequest": {
-        "properties": {
-          "pin": {
-            "type": "string",
-            "maxLength": 16,
-            "minLength": 1,
-            "title": "Pin"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "panel",
-              "personal"
-            ],
-            "title": "Kind"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "pin",
-          "kind"
-        ],
-        "title": "SignInRequest"
       },
       "Snapshot": {
         "properties": {
@@ -6371,7 +4911,6 @@
               "not_found",
               "forbidden",
               "conflict",
-              "unauthenticated",
               "rate_limited"
             ],
             "title": "Code"
@@ -6541,14 +5080,6 @@
             "type": "array",
             "title": "Hubs"
           },
-          "setupComplete": {
-            "type": "boolean",
-            "title": "Setupcomplete"
-          },
-          "pinSet": {
-            "type": "boolean",
-            "title": "Pinset"
-          },
           "routinesHeld": {
             "type": "boolean",
             "title": "Routinesheld"
@@ -6568,8 +5099,6 @@
           "clock",
           "power",
           "hubs",
-          "setupComplete",
-          "pinSet",
           "routinesHeld",
           "startedAt"
         ],

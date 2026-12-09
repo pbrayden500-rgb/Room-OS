@@ -2,7 +2,7 @@
 
 One Python 3.11 asyncio service: FastAPI on Uvicorn, Pydantic v2 and SQLite (WAL). It owns the
 device registry, the per-transport command queues, scenes, routines, climate history,
-authentication and the event stream. The screens (wall panel, phone, desktop) are clients: the
+the local-network access checks and the event stream. The screens (wall panel, phone, desktop) are clients: the
 service keeps working when every screen is asleep or closed, and with no internet.
 
 **Status:** Phase 5, simulation only. Every light, hub and sensor is simulated and labelled
@@ -27,9 +27,32 @@ cd frontend
 npm run dev:backend     # Vite on :5173, proxying /api to :8000
 ```
 
-The first start creates `backend/var/room-os.db` (git-ignored). First-run setup is accepted only
-from this machine (`127.0.0.1`), as on the wall panel. To start over, stop the service and delete
-`backend/var/`.
+The first start creates `backend/var/room-os.db` (git-ignored) and opens straight on Home: there
+is no first-run setup, PIN or sign-in. To start over, stop the service and delete `backend/var/`.
+
+## Who can use it (no PIN, no accounts)
+
+The owner approved PIN-free access from the wall panel and from phones and computers on the
+trusted home Wi-Fi (2026-12-09). In place of sign-in, `api/security.py` checks every request
+and WebSocket upgrade:
+
+1. **Client address** must be in `ROOMOS_ALLOWED_NETWORKS` (loopback and the private,
+   link-local and unique-local ranges by default). A request from a public address gets 403,
+   so the service stays private even if a router forwarded a port by mistake. Never forward a
+   port to the Pi; remote access is a separate, later decision (Tailscale proposed).
+2. **Host header** must be an IP address, `localhost`, this machine's own name
+   (`<hostname>`, `<hostname>.local`) or in `ROOMOS_ALLOWED_HOSTS`. This blocks DNS-rebinding
+   attacks from web pages.
+3. **Origin**: changes (POST, PUT, PATCH, DELETE) and WebSocket upgrades must come from ROOM
+   OS's own pages (same origin) or from `ROOMOS_ALLOWED_ORIGINS`. Another website open on a
+   phone cannot work the lights.
+4. **Content type**: request bodies must be `application/json`, so plain HTML forms never
+   reach a handler.
+
+Every input is still validated with bounds, commands are rate-limited per client address, and
+errors come back as `{code, message}`. There is no shell, `eval` or free-form command anywhere:
+only whitelisted actions. `uvicorn` ignores `X-Forwarded-For`, so the address checked is the
+real peer.
 
 ## Checks
 
@@ -58,9 +81,8 @@ Raspberry Pi.
 
 ## Configuration (environment variables)
 
-All variables are optional. On the Pi they will live in `/etc/room-os/room-os.env` (Phase 6). No
-secret is configured this way: the owner PIN is set at first-run setup and stored only as an
-Argon2id hash.
+All variables are optional. On the Pi they will live in `/etc/room-os/room-os.env` (Phase 6).
+ROOM OS needs no secret of any kind.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -68,12 +90,12 @@ Argon2id hash.
 | `ROOMOS_INVENTORY` | `config/inventory/simulated-bedroom.json` | Device inventory |
 | `ROOMOS_ROOM` | `config/room/placeholder-room.json` | Room manifest used on first start |
 | `ROOMOS_STATIC_DIR` | (none) | Built frontend to serve at `/` |
-| `ROOMOS_HOST` / `ROOMOS_PORT` | `127.0.0.1` / `8000` | Listen address. Phones need the LAN address; that choice is Phase 6 |
+| `ROOMOS_HOST` / `ROOMOS_PORT` | `127.0.0.1` / `8000` | Listen address. The Pi uses `0.0.0.0` so phones on the home Wi-Fi can connect |
 | `ROOMOS_CLOCK_TRUST` | `host` | `system` (NTP or RTC, the Pi), `host` (development) or `untrusted` |
 | `ROOMOS_TIMEZONE` | host zone | IANA zone for routines, e.g. `America/New_York` |
-| `ROOMOS_SETUP_LOCAL_ONLY` | `true` | First-run setup only from this machine |
+| `ROOMOS_ALLOWED_NETWORKS` | private ranges | Client networks accepted (comma-separated CIDRs). Default: `127.0.0.0/8, ::1/128, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7, fe80::/10` |
+| `ROOMOS_ALLOWED_HOSTS` | (none) | Extra Host-header names, e.g. a DHCP reservation's DNS name |
 | `ROOMOS_ALLOWED_ORIGINS` | (none) | Extra origins for development (comma-separated) |
-| `ROOMOS_SECURE_COOKIES` | `false` | Set when served over HTTPS |
 | `ROOMOS_READBACK_INTERVAL` | `30` | Seconds between read-back polls (0 disables) |
 | `ROOMOS_CLIMATE_INTERVAL` | `60` | Seconds between climate readings |
 | `ROOMOS_SIM_LATENCY_SCALE` | `1` | Multiplies simulated delays (tests use 0) |
@@ -90,7 +112,7 @@ src/roomos/
   core/     db.py                     SQLite (WAL) on one worker thread, versioned migrations
             events.py                 event bus: one global seq, bounded per-client queues
             clock.py                  clock trust (NTP/RTC/host/manual) and the local time zone
-            room_core.py              builds every service, start/stop/restart/reset
+            room_core.py              builds every service, start/stop/restart
   domain/   inventory.py              inventory file: hubs, profiles, devices, sensors, defaults
             lightlogic.py             capability checks, snapping, merging, drift detection
             schedule.py               routine occurrences, catch-up, DST, conditions
@@ -102,9 +124,10 @@ src/roomos/
             library.py                groups, scenes, routines (definitions)
             routines.py               routine engine (runs with no client connected)
             climate.py, settings.py   climate history; settings and room versions
-            auth.py, activity.py      PIN, sessions, lockouts; activity log
+            activity.py               activity log
   api/      routes.py, ws.py          REST endpoints and the WebSocket
-            security.py, app.py       sessions, Origin checks, headers, rate limits; the app
+            security.py, app.py       network, Host, Origin and content-type checks, headers,
+                                      rate limits; the app
 tests/                                pytest (simulation); `-m hardware` for Phase 7
 ```
 

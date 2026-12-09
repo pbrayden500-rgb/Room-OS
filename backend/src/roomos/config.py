@@ -14,6 +14,18 @@ from typing import Literal
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
+#: Loopback, private IPv4 (RFC 1918), IPv4 link-local, IPv6 unique-local and link-local.
+DEFAULT_NETWORKS: tuple[str, ...] = (
+    "127.0.0.0/8",
+    "::1/128",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "169.254.0.0/16",
+    "fc00::/7",
+    "fe80::/10",
+)
+
 ClockTrustMode = Literal["system", "host", "untrusted"]
 
 
@@ -26,6 +38,13 @@ def _bool(name: str, default: bool) -> bool:
     if raw is None:
         return default
     return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _list(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    raw = os.environ.get(f"ROOMOS_{name}")
+    if raw is None:
+        return default
+    return tuple(i.strip() for i in raw.split(",") if i.strip())
 
 
 def _float(name: str, default: float) -> float:
@@ -43,6 +62,8 @@ class AppConfig:
     room_path: Path = REPO_ROOT / "config" / "room" / "placeholder-room.json"
     #: Built frontend to serve at `/` (optional; development uses the Vite server instead).
     static_dir: Path | None = None
+    #: Development default: this machine only. The Pi sets 0.0.0.0 so phones and computers on
+    #: the home network can connect (they are still checked against `allowed_networks`).
     host: str = "127.0.0.1"
     port: int = 8000
     #: system: trust NTP or the battery-backed RTC (Pi); host: trust the host clock (development);
@@ -54,12 +75,14 @@ class AppConfig:
     sim_latency_scale: float = 1.0
     #: Seed for simulated faults and latency (deterministic runs).
     sim_seed: int = 1
-    #: First-run setup is accepted only from this machine (the wall panel) unless disabled.
-    setup_local_only: bool = True
+    #: Client addresses that may use ROOM OS (CIDR list). Default: loopback and the private,
+    #: link-local and unique-local ranges of a home network. Never the public internet.
+    allowed_networks: tuple[str, ...] = DEFAULT_NETWORKS
+    #: Extra host names accepted in the Host header, besides IP addresses, `localhost` and this
+    #: machine's own name (`<hostname>`, `<hostname>.local`).
+    allowed_hosts: tuple[str, ...] = ()
     #: Extra origins allowed for state-changing requests and WebSockets (development only).
     allowed_origins: tuple[str, ...] = ()
-    #: Send `Secure` cookies (set when served over HTTPS).
-    secure_cookies: bool = False
     #: Seconds between read-back polls of devices that can report state. 0 disables polling.
     readback_interval_s: float = 30.0
     #: Seconds between climate readings.
@@ -89,7 +112,7 @@ class AppConfig:
         else:
             raise ValueError("ROOMOS_CLOCK_TRUST must be system, host or untrusted")
         static = _env("STATIC_DIR", "")
-        origins = tuple(o.strip() for o in _env("ALLOWED_ORIGINS", "").split(",") if o.strip())
+        origins = _list("ALLOWED_ORIGINS", ())
         defaults = AppConfig()
         return AppConfig(
             data_dir=Path(_env("DATA_DIR", str(defaults.data_dir))),
@@ -102,9 +125,9 @@ class AppConfig:
             timezone=_env("TIMEZONE", ""),
             sim_latency_scale=_float("SIM_LATENCY_SCALE", 1.0),
             sim_seed=int(_env("SIM_SEED", "1")),
-            setup_local_only=_bool("SETUP_LOCAL_ONLY", True),
+            allowed_networks=_list("ALLOWED_NETWORKS", DEFAULT_NETWORKS),
+            allowed_hosts=_list("ALLOWED_HOSTS", ()),
             allowed_origins=origins,
-            secure_cookies=_bool("SECURE_COOKIES", False),
             readback_interval_s=_float("READBACK_INTERVAL", 30.0),
             climate_interval_s=_float("CLIMATE_INTERVAL", 60.0),
             log_level=_env("LOG_LEVEL", "INFO").upper(),

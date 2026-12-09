@@ -28,19 +28,17 @@ from ..models.contracts import (
     Routine,
     Scene,
     Settings,
-    SetupData,
     SystemStatus,
     UpdateInfo,
 )
 from ..models.room import RoomManifest
 from ..services.activity import ActivityLog
-from ..services.auth import AuthService
 from ..services.climate import ClimateService
 from ..services.commands import CommandService
 from ..services.library import Library
 from ..services.registry import Registry
 from ..services.routines import RoutineEngine
-from ..services.settings import SettingsStore
+from ..services.settings import SettingsStore, without_retired_keys
 from ..timeutil import iso_from_ms
 from .clock import TIME_FLOOR_MS, ClockService
 from .db import Database
@@ -52,10 +50,6 @@ log = logging.getLogger("roomos.core")
 FLUSH_EVERY_S = 2.0
 PRUNE_EVERY_S = 6 * 3600.0
 HARDWARE_ADAPTERS = ("broadlink_ir", "govee_ble", "rf_bridge", "broadlink_sensor", "unavailable")
-TABLES = (
-    "meta", "devices", "device_state", "groups", "scenes", "routines", "settings", "room_versions",
-    "routine_runs", "sched_keys", "event_log", "climate", "auth", "sessions",
-)  # fmt: skip
 
 
 class RoomCore:
@@ -66,7 +60,6 @@ class RoomCore:
         self.bus = EventBus()
         self.db = Database(config.db_path)
         self.started_at_ms = self.clock.now_ms()
-        self.setup_complete = False
         self.running = False
         #: False while the service restarts or resets: requests get "restarting, try again".
         self.ready = False
@@ -116,7 +109,6 @@ class RoomCore:
             self.settings,
             self.climate.current,
         )
-        self.auth = AuthService(self.db, self.clock, self.activity)
 
         self.sim.on_availability(self.registry.refresh_availability)
         self.sim.on_truth_change = self._mark_sim_dirty
@@ -149,8 +141,6 @@ class RoomCore:
         await self.library.load(first_run)
         await self.registry.save_devices()
         await self.settings.load()
-        await self.auth.load()
-        self.setup_complete = (await self.db.get_meta("setupComplete")) == "1"
         await self.routines.load()
         await self.climate.backfill()
         if first_run:
@@ -263,28 +253,6 @@ class RoomCore:
             finally:
                 self.ready = self.running
 
-    async def reset_all(self) -> None:
-        """Erases everything and starts as a new installation (first-run setup again)."""
-        async with self._lifecycle:
-            self.ready = False
-            try:
-                await self._reset_locked()
-            finally:
-                self.ready = self.running
-
-    async def _reset_locked(self) -> None:
-        await self._stop_services()
-
-        def wipe(conn: Any) -> None:
-            for table in TABLES:
-                conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
-
-        await self.db.run(wipe)
-        self.bus.close_all()
-        self._build()
-        await self._load()
-        self._start_background()
-
     # ---- views ----------------------------------------------------------------------------------
     @property
     def mode(self) -> str:
@@ -305,8 +273,6 @@ class RoomCore:
                 minutesRemaining=None,
             ),
             hubs=self.registry.hubs(),
-            setupComplete=self.setup_complete,
-            pinSet=self.auth.pin_set,
             routinesHeld=not c.trusted,
             startedAt=iso_from_ms(self.started_at_ms),
         )
@@ -334,36 +300,6 @@ class RoomCore:
         }
 
     # ---- system actions -------------------------------------------------------------------------
-    async def complete_setup(self, data: SetupData) -> None:
-        if self.setup_complete:
-            raise ApiError("conflict", "Setup is already complete.")
-        await self.auth.set_pin(data.pin)
-        s = self.settings.settings
-        settings = s.model_copy(
-            update={
-                "homeName": data.homeName,
-                "units": s.units.model_copy(
-                    update={"temperature": data.temperatureUnit, "clock": data.clock}
-                ),
-                "display": s.display.model_copy(
-                    update={
-                        "sleepAfterWallSec": data.sleepAfterWallSec,
-                        "ambientClock": data.ambientClock,
-                    }
-                ),
-            }
-        )
-        await self.settings.save_settings(Settings.model_validate(settings.model_dump(mode="json")))
-        self.setup_complete = True
-        await self.db.set_meta("setupComplete", "1")
-        self.publish_system()
-        self.activity.write("info", "system", "First-run setup completed.")
-
-    async def change_pin(self, new_pin: str) -> None:
-        await self.auth.set_pin(new_pin)
-        self.publish_system()
-        self.activity.write("info", "security", "Owner PIN changed.")
-
     def set_clock(self, target_ms: float) -> SystemStatus:
         if target_ms < TIME_FLOOR_MS:
             raise ApiError(
@@ -416,9 +352,7 @@ class RoomCore:
 
         if raw.get("format") != "room-os-config":
             raise ApiError("invalid", "Not a ROOM OS configuration file.")
-        settings_raw = raw.get("settings")
-        if isinstance(settings_raw, dict):
-            settings_raw = {k: v for k, v in settings_raw.items() if k != "assistant"}
+        settings_raw = without_retired_keys(raw.get("settings"))
         try:
             groups = TypeAdapter(list[Group]).validate_python(raw.get("groups"))
             scenes = TypeAdapter(list[Scene]).validate_python(raw.get("scenes"))

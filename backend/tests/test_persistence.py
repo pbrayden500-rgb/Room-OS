@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import replace
 from pathlib import Path
@@ -10,10 +11,11 @@ from typing import Any
 import pytest
 
 from roomos.config import AppConfig
-from roomos.core.db import Database
+from roomos.core.db import MIGRATIONS, Database
 from roomos.core.room_core import RoomCore
 from roomos.domain.inventory import InventoryError, load_inventory
 from roomos.models.contracts import DeviceUpdate, Group
+from roomos.services.settings import DEFAULT_SETTINGS
 
 from .conftest import FakeTime, make_clock, restart, write_inventory
 from .helpers import send
@@ -138,18 +140,37 @@ async def test_first_run_defaults_only_once(core: RoomCore, fake_time: FakeTime)
 async def test_defaults_are_fahrenheit_and_12h(core: RoomCore) -> None:
     s = core.settings.settings
     assert (s.units.temperature, s.units.clock) == ("F", "12h")
-    from roomos.services.auth import OWNER_UNLOCK_MS
-
-    assert OWNER_UNLOCK_MS == 5 * 60_000  # owner decision: settings unlock lasts five minutes
 
 
-async def test_reset_returns_to_first_run(core: RoomCore) -> None:
-    await core.registry.update_device("L-04", DeviceUpdate(name="Big light"))
-    await core.auth.set_pin("1357")
-    await core.reset_all()
-    assert core.registry.device("L-04").name == "Central ceiling 1"
-    assert not core.auth.pin_set
-    assert not core.setup_complete
+async def test_phase5_database_drops_pin_sessions_and_retired_settings(
+    config: AppConfig, fake_time: FakeTime
+) -> None:
+    """A database written before the PIN was removed (schema 1) upgrades without losing data."""
+    path = config.db_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.executescript(MIGRATIONS[0])
+    conn.execute("PRAGMA user_version = 1")
+    conn.execute("INSERT INTO auth VALUES (1, '$argon2id$v=19$m=19456,t=2,p=1$x$y', 0)")
+    conn.execute("INSERT INTO sessions VALUES ('h', 'p', 'panel', 0, 0, 9999999999999)")
+    conn.execute("INSERT INTO meta VALUES ('setupComplete', '1')")
+    old = {**DEFAULT_SETTINGS, "homeName": "Loft", "pinOnPanel": False}
+    conn.execute("INSERT INTO settings VALUES (1, ?)", (json.dumps(old),))
+    conn.commit()
+    conn.close()
+
+    c = RoomCore(config, clock=make_clock(fake_time))
+    await c.start()
+    try:
+        assert c.settings.settings.homeName == "Loft"  # kept
+        tables = {r["name"] for r in await c.db.fetchall("SELECT name FROM sqlite_master")}
+        assert {"auth", "sessions"}.isdisjoint(tables)
+        assert await c.db.get_meta("setupComplete") is None
+        row = await c.db.fetchone("SELECT data FROM settings WHERE id = 1")
+        assert row is not None
+        assert "pinOnPanel" not in json.loads(row["data"])  # rewritten without the retired key
+    finally:
+        await c.stop()
 
 
 async def test_climate_history_backfilled(core: RoomCore) -> None:

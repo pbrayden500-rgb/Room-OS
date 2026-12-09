@@ -30,7 +30,7 @@ from pydantic import (
     model_validator,
 )
 
-CONTRACT_VERSION = "0.3.0"
+CONTRACT_VERSION = "0.4.0"
 
 
 def _optional_not_null(schema: dict[str, Any], cls: type[BaseModel]) -> None:
@@ -162,7 +162,6 @@ ErrorCode = Literal[
     "not_found",
     "forbidden",
     "conflict",
-    "unauthenticated",
     "rate_limited",
 ]
 
@@ -571,7 +570,6 @@ class Settings(Strict_):
     homeName: Name
     display: DisplaySettings
     units: Units
-    pinOnPanel: StrictBool
     sun: SunSettings
 
 
@@ -609,8 +607,6 @@ class SystemStatus(Strict_):
     clock: ClockStatus
     power: PowerStatus
     hubs: list[Hub]
-    setupComplete: StrictBool
-    pinSet: StrictBool
     routinesHeld: StrictBool
     startedAt: IsoTime
 
@@ -642,67 +638,11 @@ class UpdateInfo(Strict_):
     simulated: StrictBool
 
 
-Pin = Annotated[str, StringConstraints(pattern=r"^\d{4,8}$")]
-
-
-class SetupData(Strict_):
-    homeName: Name
-    ownerName: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
-    pin: Pin
-    temperatureUnit: Literal["C", "F"]
-    clock: Literal["12h", "24h"]
-    sleepAfterWallSec: Annotated[StrictInt, Field(ge=0, le=3600)]
-    ambientClock: StrictBool
-
-
-# ---- Auth and system requests -------------------------------------------------------------------
-
-# A wrong-length PIN is still a wrong PIN (it counts as an attempt), so the bound is loose.
-AnyPin = Annotated[str, StringConstraints(min_length=1, max_length=16)]
-
-
-class PinRequest(Strict_):
-    pin: AnyPin
-
-
-class PinResult(Strict_):
-    ok: StrictBool
-
-
-class ChangePinRequest(Strict_):
-    currentPin: AnyPin
-    newPin: Pin
-
-
-ClientKind = Literal["panel", "personal"]
-
-
-class SignInRequest(Strict_):
-    pin: AnyPin
-    #: "panel": the wall touchscreen (the "PIN on the panel" setting applies to it).
-    kind: ClientKind
-
-
-class AuthStatus(Strict_):
-    setupComplete: StrictBool
-    authenticated: StrictBool
-    kind: ClientKind | None
-    #: Owner unlock (after a correct PIN) lasts until this time, sliding with each owner action.
-    ownerUntil: IsoTime | None
-    contractVersion: str
-
-
-class SessionInfo(Strict_):
-    id: Annotated[str, StringConstraints(max_length=16)]
-    kind: ClientKind
-    createdAt: IsoTime
-    lastSeenAt: IsoTime
-    current: StrictBool
+# ---- System requests ---------------------------------------------------------------------------
 
 
 class ClockRequest(Strict_):
     time: IsoTime
-    pin: AnyPin
 
 
 class RoomVersionInfo(Strict_):
@@ -712,7 +652,6 @@ class RoomVersionInfo(Strict_):
 
 
 class ImportRequest(Strict_):
-    pin: AnyPin
     #: The exported configuration document (format "room-os-config").
     config: dict[str, object]
 

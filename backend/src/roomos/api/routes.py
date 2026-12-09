@@ -19,8 +19,6 @@ from ..models.contracts import (
     CONTRACT_VERSION,
     AllLightsRequest,
     ApiErrorBody,
-    AuthStatus,
-    ChangePinRequest,
     ClimateReading,
     ClockRequest,
     CommandAck,
@@ -32,17 +30,12 @@ from ..models.contracts import (
     Health,
     ImportRequest,
     LogEntry,
-    PinRequest,
-    PinResult,
     RoomVersionInfo,
     Routine,
     RoutineRun,
     Scene,
     SceneActivation,
-    SessionInfo,
     Settings,
-    SetupData,
-    SignInRequest,
     SourceRequest,
     StateCorrection,
     SystemStatus,
@@ -50,23 +43,14 @@ from ..models.contracts import (
 )
 from ..models.events import Snapshot
 from ..models.room import RoomManifest
-from ..services.auth import SESSION_IDLE_MS
-from ..timeutil import iso_from_ms, ms_from_iso
-from .security import (
-    Client,
-    RateLimiter,
-    clear_session_cookie,
-    core_of,
-    require_owner,
-    require_settings_access,
-    resolve_client,
-    set_session_cookie,
-    verify_pin_for,
-)
+from ..timeutil import ms_from_iso
+from .security import Client, RateLimiter, core_of, resolve_client
 
 ERRORS: dict[int | str, dict[str, Any]] = {
-    401: {"model": ApiErrorBody, "description": "Not signed in"},
-    403: {"model": ApiErrorBody, "description": "PIN required, wrong or locked"},
+    403: {
+        "model": ApiErrorBody,
+        "description": "Refused: not from the local network, an unknown host name or another site",
+    },
     404: {"model": ApiErrorBody},
     409: {"model": ApiErrorBody},
     422: {"model": ApiErrorBody, "description": "Invalid or unsupported request"},
@@ -80,12 +64,8 @@ DeviceIdPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{1,40}$")]
 EntityIdPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_.:-]{1,64}$")]
 
 
-async def client_dep(request: Request) -> Client:
-    return await resolve_client(request)
-
-
-async def optional_client_dep(request: Request) -> Client:
-    return await resolve_client(request, required=False)
+def client_dep(request: Request) -> Client:
+    return resolve_client(request)
 
 
 ClientDep = Annotated[Client, Depends(client_dep)]
@@ -117,7 +97,7 @@ def no_content() -> Response:
     return Response(status_code=204)
 
 
-# ---- health and auth -------------------------------------------------------------------------------
+# ---- health -------------------------------------------------------------------------------
 
 
 @router.get("/health", response_model=Health, tags=["system"])
@@ -130,124 +110,6 @@ async def health(core: CoreDep) -> Response:
             mode="simulation" if core.mode == "simulation" else "hardware",
         )
     )
-
-
-def _auth_status(core: RoomCore, c: Client) -> AuthStatus:
-    until = core.auth.owner_until_wall_ms(c.session)
-    return AuthStatus(
-        setupComplete=core.setup_complete,
-        authenticated=c.session is not None or c.setup_mode,
-        kind=c.kind if (c.session is not None or c.setup_mode) else None,
-        ownerUntil=iso_from_ms(until) if until is not None else None,
-        contractVersion=CONTRACT_VERSION,
-    )
-
-
-@router.get("/auth/status", response_model=AuthStatus, tags=["auth"])
-async def auth_status(
-    core: CoreDep, c: Annotated[Client, Depends(optional_client_dep)]
-) -> Response:
-    return out(_auth_status(core, c))
-
-
-@router.post("/auth/session", response_model=AuthStatus, tags=["auth"])
-async def sign_in(body: SignInRequest, request: Request, core: CoreDep) -> Response:
-    """Makes this browser a trusted ROOM OS client (enter the owner PIN once)."""
-    c = await resolve_client(request, required=False)
-    if not core.setup_complete:
-        raise ApiError("conflict", "Finish first-run setup on the ROOM OS touchscreen first.")
-    await core.auth.require_pin(body.pin, c.ip)
-    if c.session is not None:
-        await core.auth.revoke(c.session.digest)
-    token, session = await core.auth.create_session(body.kind)
-    core.auth.unlock_owner(session)
-    core.activity.write(
-        "info", "security", f"A {'panel' if body.kind == 'panel' else 'personal device'} signed in."
-    )
-    c2 = Client(session=session, ip=c.ip, local=c.local, setup_mode=False)
-    response = out(_auth_status(core, c2))
-    set_session_cookie(
-        response, token, core.config.secure_cookies, SESSION_IDLE_MS[body.kind] // 1000
-    )
-    return response
-
-
-@router.delete("/auth/session", status_code=204, tags=["auth"])
-async def sign_out(request: Request, core: CoreDep) -> Response:
-    c = await resolve_client(request, required=False)
-    if c.session is not None:
-        await core.auth.revoke(c.session.digest)
-    response = no_content()
-    clear_session_cookie(response, core.config.secure_cookies)
-    return response
-
-
-@router.get("/auth/sessions", response_model=list[SessionInfo], tags=["auth"])
-async def list_sessions(core: CoreDep, c: ClientDep) -> Response:
-    require_owner(core, c)
-    current = c.session.digest if c.session else None
-    items = sorted(core.auth.sessions.values(), key=lambda s: -s.last_seen_ms)
-    return out(
-        [
-            SessionInfo(
-                id=s.public_id,
-                kind=s.kind,
-                createdAt=iso_from_ms(s.created_ms),
-                lastSeenAt=iso_from_ms(s.last_seen_ms),
-                current=s.digest == current,
-            )
-            for s in items
-        ]
-    )
-
-
-@router.delete("/auth/sessions", status_code=204, tags=["auth"])
-async def sign_out_others(core: CoreDep, c: ClientDep) -> Response:
-    """Signs out every other screen and phone (for example after changing the PIN)."""
-    require_owner(core, c)
-    n = await core.auth.revoke_others(c.session.digest if c.session else None)
-    core.activity.write("warn", "security", f"Signed out {n} other screen(s) and phone(s).")
-    return no_content()
-
-
-@router.post("/auth/pin", response_model=PinResult, tags=["auth"])
-async def verify_pin(body: PinRequest, core: CoreDep, c: ClientDep) -> Response:
-    """Checks the owner PIN. A correct PIN unlocks owner actions for 5 minutes."""
-    ok = await core.auth.verify_pin(body.pin, c.ip)
-    if ok:
-        core.auth.unlock_owner(c.session)
-    return out(PinResult(ok=ok))
-
-
-@router.post("/auth/lock", status_code=204, tags=["auth"])
-async def lock_owner(core: CoreDep, c: ClientDep) -> Response:
-    core.auth.lock_owner(c.session)
-    return no_content()
-
-
-@router.put("/auth/pin", status_code=204, tags=["auth"])
-async def change_pin(body: ChangePinRequest, core: CoreDep, c: ClientDep) -> Response:
-    await verify_pin_for(core, c, body.currentPin)
-    await core.change_pin(body.newPin)
-    return no_content()
-
-
-@router.post("/setup", response_model=AuthStatus, tags=["auth"])
-async def complete_setup(body: SetupData, request: Request, core: CoreDep) -> Response:
-    """First-run setup. Allowed once, from the ROOM OS touchscreen itself (by default)."""
-    c = await resolve_client(request)
-    if core.setup_complete:
-        raise ApiError("conflict", "Setup is already complete.")
-    await core.complete_setup(body)
-    token, session = await core.auth.create_session("panel")
-    core.auth.unlock_owner(session)
-    response = out(
-        _auth_status(core, Client(session=session, ip=c.ip, local=c.local, setup_mode=False))
-    )
-    set_session_cookie(
-        response, token, core.config.secure_cookies, SESSION_IDLE_MS["panel"] // 1000
-    )
-    return response
 
 
 # ---- snapshot ----------------------------------------------------------------------------------------
@@ -383,7 +245,6 @@ async def climate_history(
 
 @router.put("/room", response_model=RoomManifest, tags=["room"])
 async def save_room(body: RoomManifest, core: CoreDep, c: ClientDep) -> Response:
-    require_settings_access(core, c)
     return out(await core.settings.save_room(body))
 
 
@@ -396,7 +257,6 @@ async def room_versions(core: CoreDep, c: ClientDep) -> Response:
 async def restore_room(
     n: Annotated[int, Path(ge=1, le=1_000_000)], core: CoreDep, c: ClientDep
 ) -> Response:
-    require_settings_access(core, c)
     return out(await core.settings.restore_room(n))
 
 
@@ -405,7 +265,6 @@ async def restore_room(
 
 @router.put("/settings", response_model=Settings, tags=["settings"])
 async def save_settings(body: Settings, core: CoreDep, c: ClientDep) -> Response:
-    require_settings_access(core, c)
     saved = await core.settings.save_settings(body)
     core.routines.poke()
     return out(saved)
@@ -414,7 +273,6 @@ async def save_settings(body: Settings, core: CoreDep, c: ClientDep) -> Response
 @router.put("/system/clock", response_model=SystemStatus, tags=["system"])
 async def set_clock(body: ClockRequest, core: CoreDep, c: ClientDep) -> Response:
     """Sets ROOM OS time by hand (an offset; the OS clock is changed only from Phase 6)."""
-    await verify_pin_for(core, c, body.pin)
     return out(core.set_clock(ms_from_iso(body.time)))
 
 
@@ -430,46 +288,27 @@ async def check_update(core: CoreDep, c: ClientDep) -> Response:
     return out(core.update_info())
 
 
-@router.post("/system/update", response_model=UpdateInfo, tags=["system"])
-async def apply_update(body: PinRequest, core: CoreDep, c: ClientDep) -> Response:
-    await verify_pin_for(core, c, body.pin)
-    return out(core.update_info())
-
-
 @router.post("/system/restart", status_code=202, tags=["system"])
-async def restart(body: PinRequest, request: Request, core: CoreDep, c: ClientDep) -> Response:
+async def restart(request: Request, core: CoreDep, c: ClientDep) -> Response:
     """Restarts the ROOM OS service (in-process). Clients reconnect and resync."""
-    await verify_pin_for(core, c, body.pin)
     request.app.state.spawn(core.restart_service())
     return Response(status_code=202)
 
 
 @router.post("/system/shutdown", status_code=202, tags=["system"])
-async def shutdown(body: PinRequest, core: CoreDep, c: ClientDep) -> Response:
-    await verify_pin_for(core, c, body.pin)
+async def shutdown(core: CoreDep, c: ClientDep) -> Response:
+    """Logged only until Phase 6: nothing is powered off."""
     core.request_shutdown()
     return Response(status_code=202)
-
-
-@router.post("/system/reset", status_code=202, tags=["system"])
-async def reset_all(body: PinRequest, request: Request, core: CoreDep, c: ClientDep) -> Response:
-    """Erases everything (PIN, sessions, scenes, routines, history) and starts first-run setup."""
-    await verify_pin_for(core, c, body.pin)
-    await core.reset_all()
-    response = Response(status_code=202)
-    clear_session_cookie(response, core.config.secure_cookies)
-    return response
 
 
 @router.get("/config", tags=["system"])
 async def export_config(core: CoreDep, c: ClientDep) -> Response:
     """The configuration backup (scenes, routines, groups, room, settings, light names). No secrets."""
-    require_settings_access(core, c)
     return out(core.export_config())
 
 
 @router.put("/config", status_code=204, tags=["system"])
 async def import_config(body: ImportRequest, core: CoreDep, c: ClientDep) -> Response:
-    await verify_pin_for(core, c, body.pin)
     await core.import_config(body.config)
     return no_content()

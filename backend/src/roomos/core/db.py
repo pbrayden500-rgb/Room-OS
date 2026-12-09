@@ -66,6 +66,13 @@ MIGRATIONS: list[str] = [
         token_hash TEXT PRIMARY KEY, public_id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL,
         created_ms INTEGER NOT NULL, last_seen_ms INTEGER NOT NULL, expires_ms INTEGER NOT NULL);
     """,
+    # 2 — The owner PIN, sign-in sessions and first-run setup were removed (owner, 2026-12-09):
+    # ROOM OS is open to the trusted home network only. The stored PIN hash and sessions go.
+    """
+    DROP TABLE IF EXISTS sessions;
+    DROP TABLE IF EXISTS auth;
+    DELETE FROM meta WHERE key = 'setupComplete';
+    """,
 ]
 
 

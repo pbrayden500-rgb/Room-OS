@@ -20,15 +20,6 @@ from roomos.core.room_core import RoomCore
 
 TZ = "America/New_York"
 INVENTORY = REPO_ROOT / "config" / "inventory" / "simulated-bedroom.json"
-SETUP = {
-    "homeName": "Bedroom",
-    "ownerName": "",
-    "pin": "2468",
-    "temperatureUnit": "F",
-    "clock": "12h",
-    "sleepAfterWallSec": 120,
-    "ambientClock": True,
-}
 
 
 @dataclass
@@ -114,34 +105,38 @@ def api_config(tmp_path: Path) -> AppConfig:
         climate_interval_s=3600,
         timezone=TZ,
         run_background=True,
+        # Starlette's test client always sends `Host: testserver` on WebSockets.
+        allowed_hosts=("testserver",),
     )
 
 
+#: The wall panel (this machine) and a phone on the home network.
 PANEL = {"base_url": "http://127.0.0.1:8000", "client": ("127.0.0.1", 50000)}
 PHONE = {"base_url": "http://192.168.1.20:8000", "client": ("192.168.1.50", 50001)}
+#: A client on the internet, which ROOM OS must refuse even if a port were forwarded.
+OUTSIDER = {"base_url": "http://203.0.113.9:8000", "client": ("198.51.100.7", 50002)}
 
 
 @pytest.fixture
 def panel(api_config: AppConfig) -> Iterator[TestClient]:
-    """The wall panel (this machine), before setup."""
+    """The wall panel (this machine). No PIN or sign-in exists."""
     app = create_app(api_config)
     with TestClient(app, **PANEL) as c:  # type: ignore[arg-type]
         yield c
 
 
-@pytest.fixture
-def ready_panel(panel: TestClient) -> TestClient:
-    """The wall panel after first-run setup (PIN 2468, owner unlocked)."""
-    r = panel.post("/api/v1/setup", json=SETUP)
-    assert r.status_code == 200, r.text
-    return panel
+def _sharing(panel: TestClient, **kwargs: Any) -> TestClient:
+    """Another client of the same running app, on the app's event loop (the panel's portal)."""
+    c = TestClient(panel.app, **kwargs)
+    c.portal = panel.portal
+    return c
 
 
 def phone_for(panel: TestClient) -> TestClient:
     """A second client (a phone on the LAN) talking to the same running app."""
-    return TestClient(panel.app, **PHONE)  # type: ignore[arg-type]
+    return _sharing(panel, **PHONE)
 
 
-def ws_headers(c: TestClient) -> dict[str, str]:
-    tok = c.cookies.get("roomos_session")
-    return {"cookie": f"roomos_session={tok}"} if tok else {}
+def outsider_for(panel: TestClient) -> TestClient:
+    """A client from outside the home network, talking to the same running app."""
+    return _sharing(panel, **OUTSIDER)

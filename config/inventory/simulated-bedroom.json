@@ -403,7 +403,7 @@
   "devices": [
     {
       "id": "L-04",
-      "name": "Central ceiling 1",
+      "name": "Ceiling 1",
       "location": "Ceiling, centre",
       "controller": "RF ceiling light (L-04)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
@@ -436,7 +436,7 @@
     },
     {
       "id": "L-05",
-      "name": "Central ceiling 2",
+      "name": "Ceiling 2",
       "location": "Ceiling, centre",
       "controller": "RF ceiling light (L-05)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
@@ -468,7 +468,7 @@
     },
     {
       "id": "L-06",
-      "name": "Desk ceiling",
+      "name": "Desk",
       "location": "Ceiling above the desk",
       "controller": "RF ceiling light (L-06)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
@@ -500,7 +500,7 @@
     },
     {
       "id": "L-07",
-      "name": "Fish tank ceiling",
+      "name": "Fish tank",
       "location": "Ceiling above the fish tank",
       "controller": "RF ceiling light (L-07)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",

@@ -1,4 +1,4 @@
-"""REST API: setup, sign-in, owner gating, validation, commands and configuration."""
+"""REST API: local-network access, validation, commands, library and configuration."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from .conftest import SETUP, phone_for
+from .conftest import outsider_for, phone_for
 
 API = "/api/v1"
 
@@ -27,12 +27,12 @@ def state(snap: dict[str, Any], device_id: str) -> dict[str, Any]:
     return next(s for s in snap["states"] if s["deviceId"] == device_id)
 
 
-# ---- health, setup and sign-in -----------------------------------------------------------------------
-def test_health_needs_no_session(panel: TestClient) -> None:
+# ---- health and access -----------------------------------------------------------------------
+def test_health(panel: TestClient) -> None:
     r = panel.get(f"{API}/health")
     assert r.status_code == 200
     body = r.json()
-    assert (body["status"], body["mode"], body["contractVersion"]) == ("ok", "simulation", "0.3.0")
+    assert (body["status"], body["mode"], body["contractVersion"]) == ("ok", "simulation", "0.4.0")
 
 
 def test_security_headers(panel: TestClient) -> None:
@@ -43,116 +43,98 @@ def test_security_headers(panel: TestClient) -> None:
     assert "server" not in r.headers
 
 
-def test_setup_mode_is_local_only(panel: TestClient) -> None:
-    st = panel.get(f"{API}/auth/status").json()
-    assert (st["setupComplete"], st["authenticated"], st["kind"]) == (False, True, "panel")
+def test_phone_on_the_home_network_needs_no_pin_or_account(panel: TestClient) -> None:
     phone = phone_for(panel)
-    assert phone.get(f"{API}/snapshot").json()["code"] == "forbidden"
-    assert phone.post(f"{API}/setup", json=SETUP).status_code == 403
+    snap = phone.get(f"{API}/snapshot")
+    assert snap.status_code == 200
+    assert "pinSet" not in snap.json()["system"]
+    assert "setupComplete" not in snap.json()["system"]
+    body = {"deviceId": "L-03", "patch": {"brightness": 30}, "source": "phone"}
+    assert phone.post(f"{API}/commands", json=body).status_code == 202
+    settings = snap.json()["settings"]
+    assert phone.put(f"{API}/settings", json=dict(settings, homeName="Loft")).status_code == 200
+    assert "set-cookie" not in snap.headers
 
 
-def test_setup_sets_cookie_and_only_once(panel: TestClient) -> None:
-    r = panel.post(f"{API}/setup", json=SETUP)
-    assert r.status_code == 200
-    cookie = r.headers["set-cookie"]
-    assert "roomos_session=" in cookie
-    assert "HttpOnly" in cookie
-    assert "SameSite=strict" in cookie
-    assert "Path=/api" in cookie
-    body = r.json()
-    assert body["setupComplete"] is True
-    assert body["ownerUntil"] is not None
-    again = panel.post(f"{API}/setup", json=SETUP)
-    assert again.status_code == 409
-    snap = panel.get(f"{API}/snapshot").json()
-    assert snap["system"]["setupComplete"] is True
-    assert snap["system"]["pinSet"] is True
-    assert snap["settings"]["units"] == {"temperature": "F", "clock": "12h"}
+def test_sign_in_and_setup_endpoints_are_gone(panel: TestClient) -> None:
+    for method, path in [
+        ("GET", "/auth/status"),
+        ("POST", "/auth/session"),
+        ("POST", "/auth/pin"),
+        ("POST", "/setup"),
+        ("POST", "/system/reset"),
+    ]:
+        r = panel.request(method, f"{API}{path}", json={})
+        assert r.status_code in (404, 405), (method, path, r.status_code)
 
 
-def test_unsigned_client_gets_401_after_setup(ready_panel: TestClient) -> None:
-    phone = phone_for(ready_panel)
-    r = phone.get(f"{API}/snapshot")
-    assert r.status_code == 401
-    assert r.json()["code"] == "unauthenticated"
-    st = phone.get(f"{API}/auth/status").json()
-    assert (st["authenticated"], st["kind"]) == (False, None)
+def test_clients_outside_the_home_network_are_refused(panel: TestClient) -> None:
+    outsider = outsider_for(panel)
+    for r in (
+        outsider.get(f"{API}/health"),
+        outsider.get(f"{API}/snapshot"),
+        outsider.post(f"{API}/commands/all", json={"power": False, "source": "phone"}),
+    ):
+        assert (r.status_code, r.json()["code"]) == (403, "forbidden")
 
 
-def test_phone_signs_in_with_pin(ready_panel: TestClient) -> None:
-    phone = phone_for(ready_panel)
-    bad = phone.post(f"{API}/auth/session", json={"pin": "0000", "kind": "personal"})
-    assert bad.status_code == 403
-    ok = phone.post(f"{API}/auth/session", json={"pin": "2468", "kind": "personal"})
-    assert ok.status_code == 200
-    assert ok.json()["kind"] == "personal"
-    assert phone.get(f"{API}/snapshot").status_code == 200
-    # Sign out ends the session.
-    assert phone.delete(f"{API}/auth/session").status_code == 204
-    assert phone.get(f"{API}/snapshot").status_code == 401
+def test_tailnet_or_other_networks_only_when_configured(tmp_path: Any) -> None:
+    from dataclasses import replace
 
+    from roomos.api.app import create_app
+    from roomos.config import DEFAULT_NETWORKS, AppConfig
 
-def test_pin_lockout(ready_panel: TestClient) -> None:
-    phone = phone_for(ready_panel)
-    for _ in range(5):
-        r = phone.post(f"{API}/auth/session", json={"pin": "1111", "kind": "personal"})
-        assert r.status_code == 403
-    locked = phone.post(f"{API}/auth/session", json={"pin": "2468", "kind": "personal"})
-    assert locked.status_code == 429
-    assert locked.json()["code"] == "rate_limited"
-    assert int(locked.headers["retry-after"]) > 0
-    # The lock is per client: the panel can still check the PIN.
-    assert ready_panel.post(f"{API}/auth/pin", json={"pin": "2468"}).json() == {"ok": True}
-
-
-def test_owner_gating_and_lock(ready_panel: TestClient) -> None:
-    c = ready_panel
-    settings = c.get(f"{API}/snapshot").json()["settings"]
-    assert c.put(f"{API}/settings", json=settings).status_code == 200  # unlocked by setup
-    assert c.post(f"{API}/auth/lock").status_code == 204
-    st = c.get(f"{API}/auth/status").json()
-    assert st["ownerUntil"] is None
-    r = c.put(f"{API}/settings", json=settings)
-    assert (r.status_code, r.json()["code"]) == (403, "forbidden")
-    assert c.post(f"{API}/auth/pin", json={"pin": "2468"}).json() == {"ok": True}
-    assert c.put(f"{API}/settings", json=settings).status_code == 200
-
-
-def test_sessions_list_and_revoke_others(ready_panel: TestClient) -> None:
-    phone = phone_for(ready_panel)
-    phone.post(f"{API}/auth/session", json={"pin": "2468", "kind": "personal"})
-    sessions = ready_panel.get(f"{API}/auth/sessions").json()
-    assert len(sessions) == 2
-    assert sum(1 for s in sessions if s["current"]) == 1
-    assert all("token" not in s for s in sessions)
-    assert ready_panel.delete(f"{API}/auth/sessions").status_code == 204
-    assert phone.get(f"{API}/snapshot").status_code == 401
-    assert ready_panel.get(f"{API}/snapshot").status_code == 200
-
-
-def test_change_pin(ready_panel: TestClient) -> None:
-    c = ready_panel
-    bad = c.put(f"{API}/auth/pin", json={"currentPin": "0000", "newPin": "13579"})
-    assert bad.status_code == 403
-    assert (
-        c.put(f"{API}/auth/pin", json={"currentPin": "2468", "newPin": "13579"}).status_code == 204
+    cfg = replace(
+        AppConfig(data_dir=tmp_path / "d", sim_latency_scale=0, readback_interval_s=0),
+        allowed_networks=(*DEFAULT_NETWORKS, "100.64.0.0/10"),
     )
-    assert c.post(f"{API}/auth/pin", json={"pin": "2468"}).json() == {"ok": False}
-    assert c.post(f"{API}/auth/pin", json={"pin": "13579"}).json() == {"ok": True}
+    with TestClient(
+        create_app(cfg), base_url="http://100.101.102.103:8000", client=("100.100.1.2", 5)
+    ) as c:
+        assert c.get(f"{API}/health").status_code == 200
 
 
-def test_pin_is_never_stored_in_clear(ready_panel: TestClient) -> None:
-    core = ready_panel.app.state.core  # type: ignore[attr-defined]
-    assert core.auth.pin_hash.startswith("$argon2id$")
-    assert "2468" not in core.auth.pin_hash
-    exported = ready_panel.get(f"{API}/config").text
-    assert "2468" not in exported
-    assert "argon2" not in exported
+def test_unknown_host_names_are_refused(panel: TestClient) -> None:
+    """DNS rebinding: a page on the internet points its own name at the Pi's address."""
+    ok_hosts = ["127.0.0.1:8000", "192.168.1.20:8000", "[::1]:8000", "localhost:8000"]
+    for host in ok_hosts:
+        assert panel.get(f"{API}/health", headers={"host": host}).status_code == 200, host
+    for host in ["evil.example", "evil.example:8000", "192.168.1.20.nip.io:8000", ""]:
+        r = panel.get(f"{API}/health", headers={"host": host})
+        assert r.status_code == 403, host
+
+
+def test_ipv4_mapped_ipv6_clients_are_checked_as_ipv4() -> None:
+    from roomos.api.security import AccessPolicy
+    from roomos.config import DEFAULT_NETWORKS
+
+    policy = AccessPolicy.build(DEFAULT_NETWORKS, (), ())
+    assert policy.client_allowed("::ffff:192.168.1.9")
+    assert not policy.client_allowed("::ffff:8.8.8.8")
+    assert policy.client_allowed("fe80::1%eth0")
+    assert not policy.client_allowed("2001:db8::1")
+    assert not policy.client_allowed("unknown")
+
+
+def test_state_changes_need_a_json_body(panel: TestClient) -> None:
+    """A web form or a "simple" cross-site request cannot send JSON, so it cannot act."""
+    body = '{"deviceId":"L-04","patch":{"power":true},"source":"panel"}'
+    for ctype in ("text/plain", "application/x-www-form-urlencoded", "multipart/form-data"):
+        r = panel.post(f"{API}/commands", content=body, headers={"content-type": ctype})
+        assert r.status_code == 403, ctype
+    ok = panel.post(f"{API}/commands", content=body, headers={"content-type": "application/json"})
+    assert ok.status_code == 202
+
+
+def test_nothing_secret_in_the_export(panel: TestClient) -> None:
+    exported = panel.get(f"{API}/config").text
+    assert "pin" not in json.loads(exported)["settings"]
+    assert "pinOnPanel" not in exported
 
 
 # ---- origin checks --------------------------------------------------------------------------------------
-def test_cross_site_requests_are_refused(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_cross_site_requests_are_refused(panel: TestClient) -> None:
+    c = panel
     body = {"deviceId": "L-04", "patch": {"power": True}, "source": "panel"}
     evil = c.post(f"{API}/commands", json=body, headers={"origin": "http://evil.example"})
     assert evil.status_code == 403
@@ -160,13 +142,20 @@ def test_cross_site_requests_are_refused(ready_panel: TestClient) -> None:
     assert same.status_code == 202
     blind = c.post(f"{API}/commands", json=body, headers={"sec-fetch-site": "cross-site"})
     assert blind.status_code == 403
+    sandboxed = c.post(f"{API}/commands", json=body, headers={"origin": "null"})
+    assert sandboxed.status_code == 403
+    phone = phone_for(c)
+    lan_page = phone.post(
+        f"{API}/commands", json=body, headers={"origin": "http://192.168.1.20:8000"}
+    )
+    assert lan_page.status_code == 202
     # Reading is allowed (the response is protected by the browser's same-origin policy).
     assert c.get(f"{API}/health", headers={"origin": "http://evil.example"}).status_code == 200
 
 
 # ---- validation --------------------------------------------------------------------------------------------
-def test_invalid_requests(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_invalid_requests(panel: TestClient) -> None:
+    c = panel
     cases: list[tuple[dict[str, Any], str]] = [
         ({"deviceId": "L-04", "patch": {}, "source": "panel"}, "invalid"),
         ({"deviceId": "L-04", "patch": {"brightness": 500}, "source": "panel"}, "invalid"),
@@ -192,15 +181,15 @@ def test_invalid_requests(ready_panel: TestClient) -> None:
     assert c.get(f"{API}/climate/history?hours=abc").status_code == 422
 
 
-def test_body_id_must_match_path(ready_panel: TestClient) -> None:
+def test_body_id_must_match_path(panel: TestClient) -> None:
     g = {"id": "desk", "name": "Desk", "icon": "lamp-desk", "deviceIds": ["L-06"]}
-    r = ready_panel.put(f"{API}/groups/other", json=g)
+    r = panel.put(f"{API}/groups/other", json=g)
     assert r.json()["code"] == "invalid"
 
 
 # ---- commands and library ----------------------------------------------------------------------------------
-def test_command_round_trip(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_command_round_trip(panel: TestClient) -> None:
+    c = panel
     r = c.post(
         f"{API}/commands", json={"deviceId": "L-03", "patch": {"brightness": 42}, "source": "panel"}
     )
@@ -212,8 +201,8 @@ def test_command_round_trip(ready_panel: TestClient) -> None:
     assert st["confidence"] == "confirmed"
 
 
-def test_all_lights_and_scene(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_all_lights_and_scene(panel: TestClient) -> None:
+    c = panel
     acks = c.post(f"{API}/commands/all", json={"power": False, "source": "master"})
     assert acks.status_code == 202
     assert len(acks.json()) == 6
@@ -223,8 +212,8 @@ def test_all_lights_and_scene(ready_panel: TestClient) -> None:
     assert act.json()["sceneId"] == "scene-relax"
 
 
-def test_rename_device_and_conflict(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_rename_device_and_conflict(panel: TestClient) -> None:
+    c = panel
     r = c.patch(f"{API}/devices/L-04", json={"name": "Main light"})
     assert r.status_code == 200
     assert r.json()["name"] == "Main light"
@@ -232,14 +221,14 @@ def test_rename_device_and_conflict(ready_panel: TestClient) -> None:
     assert (dup.status_code, dup.json()["code"]) == (409, "conflict")
 
 
-def test_set_state_correction(ready_panel: TestClient) -> None:
-    r = ready_panel.put(f"{API}/devices/L-02/state", json={"power": True, "brightness": 40})
+def test_set_state_correction(panel: TestClient) -> None:
+    r = panel.put(f"{API}/devices/L-02/state", json={"power": True, "brightness": 40})
     assert r.status_code == 200
     assert (r.json()["confidence"], r.json()["source"]) == ("assumed", "correction")
 
 
-def test_scene_crud(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_scene_crud(panel: TestClient) -> None:
+    c = panel
     scene = {
         "id": "scene-reading",
         "name": "Reading",
@@ -257,8 +246,8 @@ def test_scene_crud(ready_panel: TestClient) -> None:
     assert c.delete(f"{API}/scenes/scene-reading").status_code == 204
 
 
-def test_routine_run_and_history(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_routine_run_and_history(panel: TestClient) -> None:
+    c = panel
     r = c.post(f"{API}/routines/routine-lights-out/run")
     assert r.status_code == 200
     assert r.json()["trigger"] == "manual"
@@ -266,14 +255,14 @@ def test_routine_run_and_history(ready_panel: TestClient) -> None:
     assert runs[0]["routineId"] == "routine-lights-out"
 
 
-def test_climate_history(ready_panel: TestClient) -> None:
-    day = ready_panel.get(f"{API}/climate/history?hours=24").json()
+def test_climate_history(panel: TestClient) -> None:
+    day = panel.get(f"{API}/climate/history?hours=24").json()
     assert len(day) >= 140
     assert day[0]["simulated"] is True
 
 
-def test_room_versions(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_room_versions(panel: TestClient) -> None:
+    c = panel
     room = c.get(f"{API}/snapshot").json()["room"]
     room["name"] = "Bedroom v2"
     assert c.put(f"{API}/room", json=room).status_code == 200
@@ -283,57 +272,48 @@ def test_room_versions(ready_panel: TestClient) -> None:
     assert c.put(f"{API}/room", json=bad).json()["code"] == "invalid"
 
 
-def test_config_export_import(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_config_export_import(panel: TestClient) -> None:
+    c = panel
     cfg = c.get(f"{API}/config").json()
     assert cfg["format"] == "room-os-config"
     cfg["scenes"] = [s for s in cfg["scenes"] if s["id"] != "scene-gaming"]
-    wrong = c.put(f"{API}/config", json={"pin": "0000", "config": cfg})
-    assert wrong.status_code == 403
-    assert c.put(f"{API}/config", json={"pin": "2468", "config": cfg}).status_code == 204
+    assert c.put(f"{API}/config", json={"config": cfg}).status_code == 204
     assert "scene-gaming" not in {s["id"] for s in c.get(f"{API}/snapshot").json()["scenes"]}
-    bad = c.put(f"{API}/config", json={"pin": "2468", "config": {"format": "other"}})
+    # A backup made before the PIN was removed still imports.
+    old = dict(cfg, settings=dict(cfg["settings"], pinOnPanel=True))
+    assert c.put(f"{API}/config", json={"config": old}).status_code == 204
+    bad = c.put(f"{API}/config", json={"config": {"format": "other"}})
     assert bad.json()["code"] == "invalid"
 
 
-def test_system_actions_are_honest(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_system_actions_are_honest(panel: TestClient) -> None:
+    c = panel
     upd = c.get(f"{API}/system/update").json()
     assert upd["available"] is None
     assert upd["simulated"] is False
-    assert c.post(f"{API}/system/shutdown", json={"pin": "2468"}).status_code == 202
+    assert c.post(f"{API}/system/shutdown").status_code == 202
     log = c.get(f"{API}/system/log?limit=20").json()
     assert any("nothing was powered off" in e["message"] for e in log)
-    assert c.post(f"{API}/system/shutdown", json={"pin": "1"}).status_code in (403, 422)
 
 
-def test_set_clock_requires_pin(ready_panel: TestClient) -> None:
-    c = ready_panel
-    r = c.put(f"{API}/system/clock", json={"pin": "2468", "time": "2026-12-09T12:00:00.000Z"})
+def test_set_clock(panel: TestClient) -> None:
+    c = panel
+    r = c.put(f"{API}/system/clock", json={"time": "2026-12-09T12:00:00.000Z"})
     assert r.status_code == 200
     assert r.json()["clock"]["source"] == "manual"
-    early = c.put(f"{API}/system/clock", json={"pin": "2468", "time": "2020-01-01T00:00:00.000Z"})
+    early = c.put(f"{API}/system/clock", json={"time": "2020-01-01T00:00:00.000Z"})
     assert early.status_code in (400, 422)
 
 
-def test_reset_returns_to_setup(ready_panel: TestClient) -> None:
-    c = ready_panel
-    assert c.post(f"{API}/system/reset", json={"pin": "2468"}).status_code == 202
-    st = c.get(f"{API}/auth/status").json()
-    assert st["setupComplete"] is False
-    assert c.post(f"{API}/setup", json=SETUP).status_code == 200
-
-
-def test_restart_endpoint(ready_panel: TestClient) -> None:
-    c = ready_panel
-    assert c.post(f"{API}/system/restart", json={"pin": "2468"}).status_code == 202
+def test_restart_endpoint(panel: TestClient) -> None:
+    c = panel
+    assert c.post(f"{API}/system/restart").status_code == 202
     snap = wait_for(c, lambda s: "system" in s and s)
-    assert snap["system"]["setupComplete"] is True
-    assert c.get(f"{API}/snapshot").status_code == 200  # the session survives a restart
+    assert snap["system"]["mode"] == "simulation"
 
 
-def test_command_rate_limit(ready_panel: TestClient) -> None:
-    c = ready_panel
+def test_command_rate_limit(panel: TestClient) -> None:
+    c = panel
     body = {"deviceId": "L-03", "patch": {"brightness": 50}, "source": "panel"}
     codes = [c.post(f"{API}/commands", json=body).status_code for _ in range(80)]
     assert 429 in codes
@@ -348,11 +328,11 @@ def test_openapi_is_served_and_docs_ui_is_off(panel: TestClient) -> None:
     assert panel.get("/docs").status_code == 404
 
 
-def test_requests_during_restart_get_503(ready_panel: TestClient) -> None:
-    core = ready_panel.app.state.core  # type: ignore[attr-defined]
+def test_requests_during_restart_get_503(panel: TestClient) -> None:
+    core = panel.app.state.core  # type: ignore[attr-defined]
     core.ready = False
     try:
-        r = ready_panel.get(f"{API}/snapshot")
+        r = panel.get(f"{API}/snapshot")
         assert (r.status_code, r.json()["code"]) == (503, "offline")
         assert r.headers["retry-after"] == "2"
     finally:

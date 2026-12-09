@@ -23,7 +23,7 @@ from ..core.room_core import RoomCore
 from ..models.contracts import CONTRACT_VERSION
 from ..models.events import ApiEvent, Snapshot, WsEventMessage, WsPong, WsSnapshotMessage
 from . import routes, ws
-from .security import SecurityMiddleware
+from .security import AccessPolicy, SecurityMiddleware
 
 log = logging.getLogger("roomos.api")
 
@@ -31,7 +31,8 @@ DESCRIPTION = """
 The local ROOM OS service. Runs on the Raspberry Pi; no internet or cloud account is needed.
 
 - REST under `/api/v1`; live events on the WebSocket `/api/v1/ws` (first message: a snapshot).
-- Sign in once per screen or phone with the owner PIN (`POST /api/v1/auth/session`).
+- Open to the trusted home network only: no PIN or account. Requests from other networks,
+  unknown host names or other web sites are refused (403).
 - Errors are `{code, message}` (`ApiErrorBody`).
 - Simulated devices and readings carry `simulated: true`.
 """
@@ -72,7 +73,8 @@ def create_app(config: AppConfig | None = None, core: RoomCore | None = None) ->
         t.add_done_callback(app.state.tasks.discard)
 
     app.state.spawn = spawn
-    app.add_middleware(SecurityMiddleware, allowed_origins=cfg.allowed_origins)
+    policy = AccessPolicy.build(cfg.allowed_networks, cfg.allowed_hosts, cfg.allowed_origins)
+    app.add_middleware(SecurityMiddleware, policy=policy)
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError) -> Response:

@@ -30,11 +30,20 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "nightDim": {"enabled": True, "from": "22:00", "to": "07:00", "level": 30},
     },
     "units": {"temperature": "F", "clock": "12h"},
-    "pinOnPanel": True,
     "sun": {"sunrise": "07:15", "sunset": "17:20", "source": "simulated"},
 }
 
 ROOM_VERSIONS_KEPT = 5
+
+#: Settings keys from earlier versions, dropped when stored settings or a backup are read:
+#: the assistant (removed 2026-12-08) and the PIN on the panel (removed 2026-12-09).
+RETIRED_SETTINGS_KEYS = frozenset({"assistant", "pinOnPanel"})
+
+
+def without_retired_keys(raw: Any) -> Any:
+    if isinstance(raw, dict):
+        return {k: v for k, v in raw.items() if k not in RETIRED_SETTINGS_KEYS}
+    return raw
 
 
 class SettingsStore:
@@ -62,7 +71,10 @@ class SettingsStore:
         if row is None:
             await self._save_settings()
         else:
-            self.settings = Settings.model_validate_json(row["data"])
+            stored = json.loads(row["data"])
+            self.settings = Settings.model_validate(without_retired_keys(stored))
+            if isinstance(stored, dict) and RETIRED_SETTINGS_KEYS & stored.keys():
+                await self._save_settings()
         rows = await self.db.fetchall("SELECT data FROM room_versions ORDER BY n")
         manifests = [RoomManifest.model_validate_json(r["data"]) for r in rows]
         if manifests:

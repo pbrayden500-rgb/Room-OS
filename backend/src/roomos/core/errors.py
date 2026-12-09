@@ -12,7 +12,6 @@ HTTP_STATUS: dict[str, int] = {
     "conflict": 409,
     "not_found": 404,
     "forbidden": 403,
-    "unauthenticated": 401,
     "rate_limited": 429,
     "offline": 503,
     "hub_offline": 503,

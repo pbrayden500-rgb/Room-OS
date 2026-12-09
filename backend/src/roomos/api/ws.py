@@ -1,8 +1,9 @@
 """
 WebSocket `/api/v1/ws`: live events for one client.
 
-1. The connection is checked like a request (session cookie, Origin) and closed with code 4401
-   (not signed in) or 4403 (refused) otherwise.
+1. The upgrade is checked like a request (local network, host name, same origin) by the security
+   middleware, which refuses it before it is accepted. While ROOM OS restarts, the connection
+   is accepted and closed at once with code 4503.
 2. The first message is a full snapshot with the current event `seq`. The subscription starts in
    the same step, so no event can fall between the snapshot and the stream.
 3. Every later message is `{seq, event}`, `seq` rising by one. A client that sees a gap, or whose
@@ -23,15 +24,12 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from ..core.errors import ApiError
 from ..core.room_core import RoomCore
-from ..services.auth import Session
-from .security import core_of, origin_allowed, resolve_client
+from .security import core_of, resolve_client
 
 log = logging.getLogger("roomos.ws")
 router = APIRouter()
 
 IDLE_TIMEOUT_S = 60.0
-CLOSE_UNAUTHENTICATED = 4401
-CLOSE_FORBIDDEN = 4403
 CLOSE_TOO_SLOW = 4408
 CLOSE_RESTART = 4503
 
@@ -39,22 +37,11 @@ CLOSE_RESTART = 4503
 @router.websocket("/api/v1/ws")
 async def events(ws: WebSocket) -> None:
     core = core_of(ws)
-    if not origin_allowed(ws, core.config.allowed_origins):
-        await ws.accept()
-        await ws.close(CLOSE_FORBIDDEN, "Origin refused")
-        return
     try:
-        client = await resolve_client(ws)
+        resolve_client(ws)
     except ApiError as exc:
         await ws.accept()
-        code = (
-            CLOSE_UNAUTHENTICATED
-            if exc.code == "unauthenticated"
-            else CLOSE_RESTART
-            if exc.code == "offline"
-            else CLOSE_FORBIDDEN
-        )
-        await ws.close(code, exc.message[:120])
+        await ws.close(CLOSE_RESTART, exc.message[:120])
         return
     await ws.accept()
     bus = core.bus
@@ -68,15 +55,15 @@ async def events(ws: WebSocket) -> None:
         }
         await ws.send_text(json.dumps(message, separators=(",", ":")))
         log.info("client connected", extra={"event": "ws.connect", "clients": bus.subscriber_count})
-        reader = asyncio.create_task(_read(ws, core, client.session))
+        reader = asyncio.create_task(_read(ws, core))
         try:
             while True:
                 getter = asyncio.create_task(sub.queue.get())
                 done, _ = await asyncio.wait({getter, reader}, return_when=asyncio.FIRST_COMPLETED)
                 if reader in done:
                     getter.cancel()
-                    # A client that stopped pinging is told why; one that already left, or was
-                    # signed out (4401, sent by the reader), makes this a no-op.
+                    # A client that stopped pinging is told why; one that already left makes
+                    # this a no-op.
                     with contextlib.suppress(Exception):
                         await ws.close(CLOSE_TOO_SLOW, "No ping for 60 s")
                     break
@@ -101,8 +88,8 @@ async def events(ws: WebSocket) -> None:
         )
 
 
-async def _read(ws: WebSocket, core: RoomCore, session: Session | None) -> None:
-    """Answers pings; ends when the client goes quiet, disconnects or its session ends."""
+async def _read(ws: WebSocket, core: RoomCore) -> None:
+    """Answers pings; ends when the client goes quiet or disconnects."""
     while True:
         try:
             text = await asyncio.wait_for(ws.receive_text(), IDLE_TIMEOUT_S)
@@ -114,11 +101,5 @@ async def _read(ws: WebSocket, core: RoomCore, session: Session | None) -> None:
             msg = json.loads(text)
         except ValueError:
             continue
-        if session is not None:
-            if core.auth.sessions.get(session.digest) is None:
-                with contextlib.suppress(Exception):
-                    await ws.close(CLOSE_UNAUTHENTICATED, "Signed out")
-                return
-            await core.auth.touch(session)
         if isinstance(msg, dict) and msg.get("type") == "ping":
             await ws.send_text(json.dumps({"type": "pong", "serverTime": core.clock.now_ms()}))

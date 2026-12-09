@@ -107,12 +107,6 @@
         "$ref": "./Hub.schema.json"
       }
     },
-    "setupComplete": {
-      "type": "boolean"
-    },
-    "pinSet": {
-      "type": "boolean"
-    },
     "routinesHeld": {
       "type": "boolean"
     },
@@ -129,12 +123,10 @@
     "clock",
     "power",
     "hubs",
-    "setupComplete",
-    "pinSet",
     "routinesHeld",
     "startedAt"
   ],
   "additionalProperties": false,
   "title": "SystemStatus",
-  "$comment": "ROOM OS contract 0.3.0. Generated from frontend/src/contracts; do not edit."
+  "$comment": "ROOM OS contract 0.4.0. Generated from frontend/src/contracts; do not edit."
 }

@@ -1,4 +1,4 @@
-"""WebSocket sync: snapshot first, ordered events, resync after restart, auth and Origin checks."""
+"""WebSocket sync: snapshot first, ordered events, resync after restart, network and Origin checks."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from starlette.websockets import WebSocketDisconnect
 from roomos.api import ws as ws_mod
 from roomos.core import events as events_mod
 
-from .conftest import phone_for, ws_headers
+from .conftest import outsider_for, phone_for
 
 API = "/api/v1"
 WS = "/api/v1/ws"
@@ -40,9 +40,9 @@ def until(ws: Any, pred: Any, limit: int = 200) -> list[dict[str, Any]]:
     raise AssertionError("message not received")
 
 
-def test_snapshot_first_then_ordered_events(ready_panel: TestClient) -> None:
-    c = ready_panel
-    with c.websocket_connect(WS, headers=ws_headers(c)) as ws:
+def test_snapshot_first_then_ordered_events(panel: TestClient) -> None:
+    c = panel
+    with c.websocket_connect(WS) as ws:
         first = recv(ws)
         assert first["type"] == "snapshot"
         assert {"seq", "serverTime", "snapshot"} <= first.keys()
@@ -64,37 +64,51 @@ def test_snapshot_first_then_ordered_events(ready_panel: TestClient) -> None:
         assert msgs[-1]["event"]["result"]["status"] == "confirmed"
 
 
-def test_ping_pong(ready_panel: TestClient) -> None:
-    c = ready_panel
-    with c.websocket_connect(WS, headers=ws_headers(c)) as ws:
+def test_ping_pong(panel: TestClient) -> None:
+    c = panel
+    with c.websocket_connect(WS) as ws:
         recv(ws)
         ws.send_text(json.dumps({"type": "ping"}))
         msgs = until(ws, lambda m: m.get("type") == "pong")
         assert isinstance(msgs[-1]["serverTime"], float | int)
 
 
-def test_unauthenticated_socket_is_closed_4401(ready_panel: TestClient) -> None:
-    phone = phone_for(ready_panel)
-    with pytest.raises(WebSocketDisconnect) as exc, phone.websocket_connect(WS) as ws:
+def test_phone_on_the_home_network_connects_without_sign_in(panel: TestClient) -> None:
+    phone = phone_for(panel)
+    with phone.websocket_connect(WS) as ws:
+        assert recv(ws)["type"] == "snapshot"
+
+
+def test_socket_from_outside_the_home_network_is_refused(panel: TestClient) -> None:
+    outsider = outsider_for(panel)
+    with pytest.raises(WebSocketDisconnect) as exc, outsider.websocket_connect(WS) as ws:
         ws.receive_text()
-    assert exc.value.code == 4401
+    assert exc.value.code == 1008
 
 
-def test_cross_site_socket_is_closed_4403(ready_panel: TestClient) -> None:
-    c = ready_panel
-    headers = {**ws_headers(c), "origin": "http://evil.example"}
-    with pytest.raises(WebSocketDisconnect) as exc, c.websocket_connect(WS, headers=headers) as ws:
-        ws.receive_text()
-    assert exc.value.code == 4403
-
-
-def test_two_clients_see_the_same_events(ready_panel: TestClient) -> None:
-    c = ready_panel
-    phone = phone_for(c)
-    phone.post(f"{API}/auth/session", json={"pin": "2468", "kind": "personal"})
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"origin": "http://evil.example"},
+        {"origin": "null"},
+        {"host": "evil.example:8000"},  # DNS rebinding: a foreign name pointed at the Pi
+    ],
+)
+def test_cross_site_socket_is_refused(panel: TestClient, headers: dict[str, str]) -> None:
     with (
-        c.websocket_connect(WS, headers=ws_headers(c)) as a,
-        phone.websocket_connect(WS, headers=ws_headers(phone)) as b,
+        pytest.raises(WebSocketDisconnect) as exc,
+        panel.websocket_connect(WS, headers=headers) as ws,
+    ):
+        ws.receive_text()
+    assert exc.value.code == 1008
+
+
+def test_two_clients_see_the_same_events(panel: TestClient) -> None:
+    c = panel
+    phone = phone_for(c)
+    with (
+        c.websocket_connect(WS) as a,
+        phone.websocket_connect(WS) as b,
     ):
         recv(a)
         recv(b)
@@ -105,11 +119,11 @@ def test_two_clients_see_the_same_events(ready_panel: TestClient) -> None:
             assert names["L-05"] == "Side ceiling"
 
 
-def test_restart_closes_sockets_for_resync(ready_panel: TestClient) -> None:
-    c = ready_panel
-    with c.websocket_connect(WS, headers=ws_headers(c)) as ws:
+def test_restart_closes_sockets_for_resync(panel: TestClient) -> None:
+    c = panel
+    with c.websocket_connect(WS) as ws:
         recv(ws)
-        c.post(f"{API}/system/restart", json={"pin": "2468"})
+        c.post(f"{API}/system/restart")
         with pytest.raises(WebSocketDisconnect) as exc:
             drain(ws)
         assert exc.value.code == 4503
@@ -119,7 +133,7 @@ def test_restart_closes_sockets_for_resync(ready_panel: TestClient) -> None:
     refused: list[int] = []
     for _ in range(100):
         try:
-            with c.websocket_connect(WS, headers=ws_headers(c)) as ws2:
+            with c.websocket_connect(WS) as ws2:
                 snap = recv(ws2)
                 break
         except WebSocketDisconnect as closed:
@@ -132,24 +146,9 @@ def test_restart_closes_sockets_for_resync(ready_panel: TestClient) -> None:
     assert (l04["confidence"], l04["source"]) == ("unknown", "restart")
 
 
-def test_signed_out_socket_is_closed(ready_panel: TestClient) -> None:
-    c = ready_panel
-    phone = phone_for(c)
-    phone.post(f"{API}/auth/session", json={"pin": "2468", "kind": "personal"})
-    with phone.websocket_connect(WS, headers=ws_headers(phone)) as ws:
-        recv(ws)
-        c.delete(f"{API}/auth/sessions")  # the owner signs out every other device
-        ws.send_text(json.dumps({"type": "ping"}))
-        with pytest.raises(WebSocketDisconnect) as exc:
-            drain(ws)
-        assert exc.value.code == 4401
-
-
-def test_silent_socket_is_closed_4408(
-    ready_panel: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_silent_socket_is_closed_4408(panel: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ws_mod, "IDLE_TIMEOUT_S", 0.2)
-    with ready_panel.websocket_connect(WS, headers=ws_headers(ready_panel)) as ws:
+    with panel.websocket_connect(WS) as ws:
         recv(ws)
         with pytest.raises(WebSocketDisconnect) as exc:
             drain(ws)  # no ping is sent

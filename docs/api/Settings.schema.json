@@ -107,9 +107,6 @@
       ],
       "additionalProperties": false
     },
-    "pinOnPanel": {
-      "type": "boolean"
-    },
     "sun": {
       "type": "object",
       "properties": {
@@ -141,10 +138,9 @@
     "homeName",
     "display",
     "units",
-    "pinOnPanel",
     "sun"
   ],
   "additionalProperties": false,
   "title": "Settings",
-  "$comment": "ROOM OS contract 0.3.0. Generated from frontend/src/contracts; do not edit."
+  "$comment": "ROOM OS contract 0.4.0. Generated from frontend/src/contracts; do not edit."
 }
