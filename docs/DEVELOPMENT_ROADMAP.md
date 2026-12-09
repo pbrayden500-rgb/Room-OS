@@ -78,7 +78,7 @@ flowchart LR
 | | |
 |---|---|
 | **Objectives** | Production-quality backend and integration with the prototype UI, still simulation-only |
-| **Deliverables** | FastAPI service; SQLite schema and migrations; device registry and capabilities; state store; command bus (queues, rate limits, retries, coalescing); `simulated` adapter with fault injection; scene engine; routine engine (time, sun, conditions, overrides, history); auth (users, sessions, roles, PIN); WebSocket sync; settings; diagnostics; power-provider abstraction (`wall`, `simulated_battery`); adapter contract test suite; CI (lint, types, tests, build) |
+| **Deliverables** | FastAPI service; SQLite schema and migrations; device registry and capabilities; state store; command bus (queues, rate limits, retries, coalescing); `simulated` adapter with fault injection; scene engine; routine engine (time, sun, conditions, overrides, history); local-network access checks (the PIN, sessions and roles were dropped by the owner, 2026-12-09); WebSocket sync; settings; diagnostics; power-provider abstraction (`wall`, `simulated_battery`); adapter contract test suite; CI (lint, types, tests, build) |
 | **Acceptance criteria** | All requirements tagged Phase 5 met in simulation; the contract tests pass for the simulator; multi-client sync works (kiosk, phone and desktop at once); a 24 h simulated soak test with routines shows no errors or leaks |
 | **Testing** | pytest unit and integration tests; property-based tests for the state machine; Playwright end-to-end tests against the real backend in sim mode; load test with N WebSocket clients; security tests (auth, CSRF/Origin, input validation) |
 | **Known limitations** | No real hardware adapters yet |

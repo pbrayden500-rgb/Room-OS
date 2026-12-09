@@ -29,8 +29,8 @@ ROOM OS is a dedicated, premium control centre for one bedroom. It should feel l
 | User | Description | Access |
 |---|---|---|
 | Owner | Lives in the room; administers the system | Full, including settings, devices, users and updates |
-| Household member / guest | Uses the room or touchscreen occasionally | Lights and scenes; no settings without a PIN (configurable) |
-| Kiosk device | The physical touchscreen itself | Control by default; admin actions need a PIN |
+| Household member / guest | Uses the room or touchscreen occasionally | Everything the app offers when on the home Wi-Fi or at the panel; no PIN or accounts (owner decision, 2026-12-09) |
+| Kiosk device | The physical touchscreen itself | Full control; administrative actions such as updates have no screen yet |
 | Maintainer | The owner acting as developer via SSH | Full system access outside the app |
 
 ## 2. Functional requirements
@@ -133,7 +133,7 @@ Changed in Phase 3B: the primary room view is an **image-based hybrid visualizat
 | MDL-07 | Day and night appearance (background variants) | P2 | 4 / 5 |
 | MDL-08 | **Accessible alternative**: list view with the same controls, always available | P0 | 4 |
 | MDL-09 | Responsive scaling: cover/contain fit, focal point and a safe area, on panel, phone and desktop | P0 | 4 |
-| MDL-10 | **Editable placement mode** (room editor): move hotspots, edit overlays, replace artwork, rename and configure lights; owner PIN | P1 | 4 |
+| MDL-10 | **Editable placement mode** (room editor): move hotspots, edit overlays, replace artwork, rename and configure lights (no PIN since 2026-12-09) | P1 | 4 |
 | MDL-11 | Artwork uploads are validated and re-encoded with metadata stripped | P0 (when uploads exist) | 5 |
 | MDL-12 | Optional 3D view in future, never replacing the image view or list | P2 | 9+ |
 | MDL-13 | Geometry, furniture and light coordinates stay placeholders until the owner's measurements are confirmed | P0 | 3B onward |

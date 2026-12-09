@@ -124,7 +124,7 @@ Every flag must be verified against the installed Chromium version. `[NEEDS-TEST
 ### 4.3 Maintenance exit from kiosk (documented path)
 
 1. **Preferred:** SSH in from another computer (`ssh <admin>@roomos.local`) and run `sudo systemctl stop room-os-kiosk`, or the equivalent for the chosen session mechanism.
-2. **In-app:** Settings → System → "Exit kiosk for maintenance" (owner PIN required). The backend calls a narrowly scoped, whitelisted helper to stop the kiosk. **No general command execution.**
+2. **In-app:** Settings → System → "Exit kiosk for maintenance" (to be designed; there is no PIN since 2026-12-09, so it needs a confirmation step and must not be reachable from phones). The backend calls a narrowly scoped, whitelisted helper to stop the kiosk. **No general command execution.**
 3. **Keyboard fallback:** plug in a USB keyboard and use the documented key combination for the session, verified in Phase 6.
 
 ### 4.4 Other units
@@ -151,14 +151,14 @@ Every flag must be verified against the installed Chromium version. `[NEEDS-TEST
 - **mDNS:** `roomos.local` through Avahi (iPhone and macOS resolve `.local` natively).
 - **DHCP reservation** on the home router for the Pi and the BroadLink RM4 Mini.
 - **Firewall** (nftables or ufw): allow the app port and SSH **from the LAN subnet and the tailnet interface only**; deny everything else inbound.
-- **Bind addresses:** the backend listens on the LAN and loopback (and the tailnet when enabled). Never port-forwarded.
+- **Bind addresses:** the backend listens on `0.0.0.0:8000` (`ROOMOS_HOST`) and itself refuses clients outside `ROOMOS_ALLOWED_NETWORKS`; the systemd unit's `IPAddressAllow` repeats the rule (`deploy/`). The tailnet only when approved. Never port-forwarded.
 - Remote access (Phase 9): see `SECURITY_PLAN.md` §6.
 
 ## 7. Time
 
 - NTP via systemd-timesyncd when internet is available.
 - **RTC:** the Pi 5 has an onboard RTC that keeps time through power loss **only with the optional RTC battery** installed. Recommended (see `BUDGET.md`), because routines depend on correct time after a power cut without internet.
-- ROOM OS shows a "time not synchronised" warning and **always** holds time- and sun-based routines while the time can't be trusted (not configurable; see `POWER_MANAGEMENT_UI.md` §7). A manual "Set time" (owner PIN) marks the clock as trusted until the next reboot.
+- ROOM OS shows a "time not synchronised" warning and **always** holds time- and sun-based routines while the time can't be trusted (not configurable; see `POWER_MANAGEMENT_UI.md` §7). A manual "Set time" marks the clock as trusted until the next reboot.
 
 ## 8. Backups
 
@@ -215,7 +215,8 @@ room-os-update <tag>
 - [ ] `chrome://gpu` shows WebGL hardware-accelerated (checked once during setup)
 - [ ] Screen sleeps at the configured timeout; touch wakes it; the wake touch triggers nothing (50/50)
 - [ ] Brightness control works; night dimming works
-- [ ] Phone on LAN can open `http://roomos.local:<port>` and log in
+- [ ] Phone on the home Wi-Fi opens `http://<pi-name>.local:8000/` and controls lights with no PIN or sign-in
+- [ ] The same address is unreachable or refused (403) from outside the home network, and a page from another site cannot send commands
 - [ ] Backend restarts automatically when killed
 - [ ] 20 power-pull cycles recover cleanly; DB integrity check passes
 - [ ] Backup created and restore rehearsed

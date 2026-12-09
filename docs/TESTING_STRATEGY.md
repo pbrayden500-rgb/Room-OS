@@ -104,7 +104,7 @@ Scenario files make test runs **repeatable** (fixed seed, scripted events).
 ### Security
 
 - Unauthenticated access to every non-public endpoint is rejected (parametrized over the route table).
-- The `kiosk` role cannot change settings without the PIN; a `member` cannot manage users.
+- Clients outside the allowed networks, unknown Host names, cross-site Origins (including `null`) and non-JSON bodies are refused, for REST and WebSocket (there are no roles or PIN since 2026-12-09).
 - A cross-origin POST or WebSocket upgrade is rejected.
 - Out-of-range values (brightness 101, Kelvin outside the device range, unknown device ID) are rejected with 422.
 - Static guarantee: no `subprocess`/`os.system` calls outside the approved helper module (lint rule + test).

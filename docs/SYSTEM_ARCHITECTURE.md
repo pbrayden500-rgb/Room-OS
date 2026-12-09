@@ -84,7 +84,7 @@ flowchart LR
 
   subgraph Pi["Raspberry Pi 5 — ROOM OS Core (one Python process)"]
     API["HTTP API + WebSocket hub (FastAPI)"]
-    AUTH["Auth and sessions"]
+    AUTH["Local-network access checks"]
     REG["Device registry and capability model"]
     STATE["State store (requested / assumed / confirmed)"]
     CMD["Command bus: per-transport queues, rate limits, retries, coalescing"]
@@ -282,11 +282,11 @@ A shared **adapter contract test suite** runs against every adapter, using the s
 - **WebSocket** (`/api/v1/ws`): on connect the server sends a **snapshot** with a sequence number, then incremental **events** (`device.state`, `command.status`, `scene.changed`, `routine.ran`, `display.state`, `system.health`, `adapter.health`). If a client detects a sequence gap, it requests a new snapshot.
 - **Optimistic UI:** a control shows its new value immediately with a pending indicator, then reconciles with the server result.
 - **Reconnect:** exponential backoff with jitter, an offline banner and disabled controls when the connection can't be trusted.
-- WebSocket upgrades require a valid session and an allowed `Origin` (see `SECURITY_PLAN.md`).
+- WebSocket upgrades pass the same local-network checks as requests, including an allowed `Origin` (see `SECURITY_PLAN.md` §3). There are no sessions.
 
 ## 7. Persistence
 
-SQLite in WAL mode at `/var/lib/room-os/room-os.db`. *As built (Phase 5):* tables `meta`, `devices`, `device_state`, `groups`, `scenes`, `routines`, `settings`, `room_versions`, `routine_runs`, `sched_keys`, `event_log`, `climate`, `auth` and `sessions` (`backend/src/roomos/core/db.py`). There are no IR codes or users yet: one owner, and IR arrives in Phase 7. The original proposal:
+SQLite in WAL mode at `/var/lib/room-os/room-os.db`. *As built (Phase 5):* tables `meta`, `devices`, `device_state`, `groups`, `scenes`, `routines`, `settings`, `room_versions`, `routine_runs`, `sched_keys`, `event_log` and `climate` (migration 2 dropped the old `auth` and `sessions` tables, 2026-12-09) (`backend/src/roomos/core/db.py`). There are no IR codes or users yet: one owner, and IR arrives in Phase 7. The original proposal:
 
 | Table | Contents |
 |---|---|
@@ -297,7 +297,6 @@ SQLite in WAL mode at `/var/lib/room-os/room-os.db`. *As built (Phase 5):* table
 | `device_state_snapshot` | Last known state, written **debounced** (not on every slider tick) |
 | `sensor_samples` | Downsampled (e.g. 5-min averages) with retention limits |
 | `command_log` | Recent commands (bounded ring or retention days) |
-| `users`, `sessions`, `api_tokens` | Argon2id password hashes and session tokens (stored hashed) |
 | `settings` | Key/value settings |
 | `schema_migrations` | Migration version |
 
@@ -390,9 +389,9 @@ The AI assistant was removed from ROOM OS permanently by the owner on 2026-12-08
 | AD-09 | Build the frontend on the Pi vs. CI-built artifacts | OPEN (see `OPEN_QUESTIONS.md`) |
 | AD-10 | **Image-based hybrid room visualization** as the primary room view: unlit background artwork, independent additive light overlays, normalized hotspots, editable placement; list view as the accessible alternative; 3D optional later | **APPROVED direction** (Phase 3B directive §3); implementation details PROPOSED in `ROOM_VISUALIZATION_PLAN.md` |
 | AD-11 | Time-based routines never run while the clock is untrusted (not configurable) | PROPOSED (Phase 3B directive §8) |
-| AD-13 | Owner authentication: one owner PIN (Argon2id); a `panel` session created at first-run setup on the Pi, `personal` sessions for other browsers after one PIN entry; HttpOnly `SameSite=Strict` cookies; a 5-minute owner unlock for settings and system actions; server-side lockouts and rate limits | Implemented in Phase 5; awaiting approval |
+| AD-13 | ~~Owner authentication: one owner PIN, sessions, a 5-minute owner unlock~~ **Replaced (owner, 2026-12-09):** no PIN, accounts or sessions. Access is limited to the trusted local network by client-address, Host, Origin and content-type checks in `api/security.py`, plus per-client rate limits (`SECURITY_PLAN.md` §3) | Implemented; awaiting review |
 | AD-14 | The backend's OpenAPI document is the contract. The frontend's client types are generated from it, a compile-time test proves them identical to the Zod schemas, and CI fails on drift | Implemented in Phase 5; awaiting approval |
-| AD-15 | Phase 5 listens on `127.0.0.1` only. Opening the service to phones on the home network (listen address, firewall, HTTPS) is a Phase 6 decision (Q-10, Q-33) | Implemented in Phase 5; awaiting approval |
+| AD-15 | The service listens on `127.0.0.1` in development and on `0.0.0.0` on the Pi (`ROOMOS_HOST`), so phones and computers on the home Wi-Fi can connect (Q-33, owner, 2026-12-09). It refuses clients outside `ROOMOS_ALLOWED_NETWORKS`; the systemd unit and the Phase 6 firewall repeat the rule. No port forwarding; HTTPS is still Q-10 | Implemented (drafts for the Pi); awaiting review |
 | AD-16 | After a restart, one-way lights are `unknown` rather than last-assumed (contract §3, approved with Phase 4); read-back lights are read again. Settles Q-14 unless the owner prefers otherwise | Implemented in Phase 5; awaiting approval |
 | AD-17 | The in-app "Restart ROOM OS" restarts the core inside the process (every service rebuilt from the database, clients resync); systemd restarts the process only after a crash. Shutdown is logged only until Phase 6 | Implemented in Phase 5; awaiting approval |
 | AD-12 | **AI assistant and music synchronization removed permanently** to keep ROOM OS simple and focused on reliable lighting control. No assistant gateway, no audio input, no music capability in the device model or API | **APPROVED** (owner, Phase 4 scope refinement, 2026-12-08) |
@@ -413,18 +412,18 @@ The backend lives in `backend/` (instructions: `backend/README.md`). It is one P
 | Routines | `services/routines.py` | Runs with no client connected. Time, sun, climate and manual triggers; conditions; runs missed while ROOM OS was down are caught up within each routine's window, older ones recorded as missed; **held while the clock is untrusted** (AD-11), resuming from the moment trust returns without catching up; handled occurrences are stored, so a restart or clock jump never repeats a run |
 | Clock | `core/clock.py` | Trust from NTP (`/run/systemd/timesync/synchronized`), the Pi's RTC, a manual offset, or the host (development). Times before the build date are never trusted |
 | Climate | `services/climate.py` | A live reading every 60 s; one stored point every 10 minutes, kept 31 days; history averaged into 10-minute, 1-hour or 3-hour buckets for the charts |
-| Auth | `services/auth.py`, `api/security.py` | AD-13: PIN, sessions, owner unlock, lockouts, rate limits, Origin checks, security headers |
+| Access | `api/security.py` | AD-13: local-network checks (client address, Host, Origin, JSON), rate limits, security headers |
 | Events | `core/events.py`, `api/ws.py` | One global `seq`; bounded per-client queues (512); WebSocket protocol in `API_CONTRACT.md` §5 |
 | Activity | `services/activity.py` | Activity log (300 in memory, 5000 in the database) and JSON log lines on stdout |
 | Core | `core/room_core.py` | Builds and starts everything, in-process restart (AD-17), erase, graceful stop |
 
 ### 15.2 Offline-first behaviour
 
-The service needs no internet and no client. Routines, read-back polling and climate readings run in the background whether or not any screen is connected. All state is in SQLite and survives restarts (`tests/test_persistence.py`). `tests/test_offline.py` runs the service with every non-loopback socket blocked. The service listens on loopback only (AD-15).
+The service needs no internet and no client. Routines, read-back polling and climate readings run in the background whether or not any screen is connected. All state is in SQLite and survives restarts (`tests/test_persistence.py`). `tests/test_offline.py` runs the service with every non-loopback socket blocked. In development the service listens on loopback; on the Pi it listens on the home network and refuses everything else (AD-15).
 
 ### 15.3 Restart and reconnection
 
-- **Process restart:** the core reloads devices, scenes, routines, settings, sessions and schedule keys from the database. One-way lights become `unknown` (AD-16); read-back lights are read again; the owner unlock is cleared.
+- **Process restart:** the core reloads devices, scenes, routines, settings and schedule keys from the database. One-way lights become `unknown` (AD-16); read-back lights are read again.
 - **In-app restart:** while the core rebuilds, requests get `503 offline` with `Retry-After: 2` and sockets close with `4503`; screens reconnect and load a fresh snapshot.
 - **Lost connection:** `HttpApi` reconnects with backoff (0.3 s to 10 s), at once when the browser comes back online or becomes visible, and loads a new snapshot on every reconnect. Events that arrive before the snapshot is applied are held and replayed only if newer than it.
 

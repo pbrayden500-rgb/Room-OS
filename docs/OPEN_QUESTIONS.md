@@ -11,6 +11,8 @@
 
 **Resolved by the Phase 5 authorization (owner, 2026-12-08):** Q-13 (°F and 12-hour clock by default, configurable), Q-30 (All Lights On restores each light's previous settings), Q-31 (66–75 °F and 40–60 % humidity), Q-32 (5-minute settings unlock). **Decided in Phase 5, open to the owner's override:** Q-11 (panel controls lights without a PIN; other browsers sign in once), Q-14 (one-way lights are unknown after a restart, AD-16). **New in Phase 5:** Q-33.
 
+**Resolved by the owner's local-network approval (2026-12-09):** Q-11 and Q-33 (no PIN or accounts; phones and computers on the trusted home Wi-Fi use ROOM OS directly; nothing is exposed publicly). Q-10 (HTTPS) stays open.
+
 **Blocks** is the earliest phase that needs an answer. **Owner** marks questions only the owner can answer. **Recommendation** is the proposed default if the owner has no preference.
 
 ---
@@ -39,14 +41,14 @@
 | ~~Q-29~~ | ~~Include the AI assistant screen shell (canned simulated replies) in Phase 4, or defer to Phase 9?~~ | — | — | **Resolved (Phase 4):** Included in Phase 4 as a rule-based, simulated assistant. **Superseded 2026-12-08:** the owner removed the assistant (and music sync) permanently |
 | ~~Q-30~~ | ~~Should **All lights → On** restore the last scene, or simply turn every light on at its own last level?~~ | — | — | **Resolved (Phase 5):** each light turns on with its previous brightness and colour or white, where it supports them (backend and simulator) |
 | ~~Q-31~~ | ~~What **comfort ranges** should the Climate screen use?~~ | — | — | **Resolved (Phase 5):** 66–75 °F (about 18.9–23.9 °C) and 40–60 % humidity. Editing them in Settings is not built yet |
-| ~~Q-32~~ | ~~How long should Settings stay **unlocked** after the owner PIN?~~ | — | — | **Resolved (Phase 5):** 5 minutes, extended by each owner action, enforced by the server per session (AD-13) |
+| ~~Q-32~~ | ~~How long should Settings stay **unlocked** after the owner PIN?~~ | — | — | **Resolved (Phase 5):** 5 minutes, extended by each owner action, enforced by the server per session (AD-13). **Moot since 2026-12-09:** there is no PIN or unlock |
 
 ## B. Needed before Phase 5/6
 
 | ID | Question | Blocks | Owner? | Recommendation |
 |---|---|---|---|---|
 | Q-10 | HTTPS strategy: plain HTTP on the LAN + Tailscale HTTPS, a local CA, or Tailscale for all clients (`SECURITY_PLAN.md` §6.2) | Phase 6 (PWA install) | Owner | Tailscale for phones; localhost HTTP for the kiosk |
-| Q-11 | Who besides the owner uses the room or screen? Should guests control lights without a PIN? | — | Owner | **Superseded by the UI refinement (owner, 2026-12-09):** no PIN anywhere in the app; ROOM OS is restricted to the trusted local network. (Phase 5 had built: panel without PIN, settings behind it, other browsers sign in once.) Removing the backend's PIN code waits for review |
+| ~~Q-11~~ | ~~Who besides the owner uses the room or screen? Should guests control lights without a PIN?~~ | — | — | **Resolved (owner, 2026-12-09):** no PIN or accounts anywhere; anyone on the trusted home Wi-Fi can use ROOM OS, and the service refuses everything outside the local network (`SECURITY_PLAN.md` §3) |
 | Q-12 | Location for sunrise/sunset and weather: the city or coarse coordinates. **Stored on the Pi only**, never in git | Phase 5 | Owner | Provide at install time |
 | Q-13 | Is the weather widget wanted? ~~Fahrenheit or Celsius? 12 h or 24 h clock?~~ | Later | Owner | Units **resolved (Phase 5):** °F and 12-hour by default, configurable. Weather is still undecided and not built |
 | Q-14 | Default behaviour after a power cut for one-way lights: show the last assumed state (flagged stale) or "unknown"? | — | Owner | **Built as "unknown" (Phase 5, AD-16)**, following the approved contract (§3), because a light may have changed while ROOM OS was off. The earlier recommendation was "last assumed, flagged stale"; say if you prefer it |
@@ -55,7 +57,7 @@
 | Q-19 | Kiosk device scale factor (1.25 versus 1.5) | Phase 6 | Shared | Designed at 1.25, checked at 1.5 (P-17); decide on hardware |
 | Q-20 | Desktop edition (labwc) versus Lite + `cage` kiosk | Phase 6 | Shared | Desktop edition first |
 | Q-21 | Unattended security updates (security-only, auto) versus manual OS updates | Phase 6 | Owner | Security-only automatic, with a reboot window at night |
-| Q-33 | Should phones on the home network reach the Pi directly? Phase 5 listens on `127.0.0.1` only (AD-15). Options: listen on the LAN with the firewall limited to the home subnet (plain HTTP, or HTTPS per Q-10), or reach it only through Tailscale | Phase 6 | Owner | Listen on the LAN, firewall to the home subnet, sessions as built; Tailscale later for away-from-home |
+| ~~Q-33~~ | ~~Should phones on the home network reach the Pi directly?~~ | — | — | **Resolved (owner, 2026-12-09):** yes, without a PIN or account. The service listens on the LAN (`ROOMOS_HOST=0.0.0.0` on the Pi), refuses clients outside the private ranges, unknown Host names and cross-site requests, and the firewall limits the port to the home subnet. No port forwarding. Away-from-home access stays a later decision (Tailscale proposed) |
 | Q-22 | Git LFS for large binary assets (preview PNGs now; 3D sources only if 3D is ever built)? | Later | Shared | Not needed yet: design previews total about 10 MB; revisit above ~50 MB |
 
 ## C. Hardware and protocol unknowns (answered by investigation)

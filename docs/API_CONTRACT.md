@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document version | 0.3 (Phase 5 backend) |
-| Contract version | `0.3.0` (`CONTRACT_VERSION` in `backend/src/roomos/models/contracts.py` and `frontend/src/contracts/schemas.ts`) |
+| Contract version | `0.4.0` (`CONTRACT_VERSION` in `backend/src/roomos/models/contracts.py` and `frontend/src/contracts/schemas.ts`) |
 | Status | **Implemented** by the FastAPI backend (Phase 5, simulated devices only) and by the in-browser simulator. The backend's OpenAPI document, [`api/openapi.json`](api/openapi.json), is the source of truth (CLAUDE.md §7); this page explains it |
 | Last updated | 2026-12-08 |
 
@@ -54,7 +54,7 @@ The backend's Pydantic models (`backend/src/roomos/models/contracts.py`) produce
 | Commands | `StatePatch`, `CommandRequest`, `CommandAck`, `CommandResult`, `StateCorrection` |
 | Groups and scenes | `Group`, `Scene`, `SceneActivation` |
 | Routines | `Routine`, `RoutineRun` |
-| System | `Settings`, `SystemStatus`, `ClimateReading`, `LogEntry`, `UpdateInfo`, `SetupData`, `ApiErrorBody` |
+| System | `Settings`, `SystemStatus`, `ClimateReading`, `LogEntry`, `UpdateInfo`, `ApiErrorBody` |
 | Room | `RoomManifest` (schema 2; see `ROOM_VISUALIZATION_PLAN.md` and `ROOM_ARTWORK_INTEGRATION.md`) |
 | Sync | `Snapshot`, `ApiEvent` |
 
@@ -79,19 +79,14 @@ Other rules:
 
 ## 4. Method → REST mapping
 
-All paths are under `/api/v1`. Bodies and responses use the schemas above. Every endpoint needs a signed-in session (an HttpOnly cookie) except `GET /health`, `GET /auth/status`, `POST /auth/session` and first-run setup; owner-only actions also need the owner PIN (see §6).
+All paths are under `/api/v1`. Bodies and responses use the schemas above. There is no sign-in: every endpoint is open to clients that pass the local-network checks in §6 (since 0.4.0).
 
 | `RoomApi` method | Phase 5 endpoint | Request | Response |
 |---|---|---|---|
 | `connect()` | `WS /ws` (its first message is the snapshot); `GET /snapshot` when already connected | — | `Snapshot`; the REST response carries `X-RoomOS-Seq` |
 | `subscribe(listener)` | WebSocket messages | — | `ApiEvent` stream |
 | `link`, `onLinkChange(listener)` | WebSocket state (client side) | — | `'online' \| 'reconnecting' \| 'offline'` |
-| `signIn(pin)` | `POST /auth/session` | `{ pin, kind }` | `AuthStatus`, sets the session cookie |
-| `signOut()` | `DELETE /auth/session` | — | `204`, clears the cookie |
-| — | `GET /auth/status` | — | `AuthStatus` (works signed out) |
-| — | `GET /auth/sessions` / `DELETE /auth/sessions` | — | `SessionInfo[]` / `204` (owner only: sign out every other browser) |
-| `lockOwner()` | `POST /auth/lock` | — | `204`; ends the 5-minute owner unlock now |
-| — | `GET /health` | — | `Health` (works signed out; for systemd and monitoring) |
+| — | `GET /health` | — | `Health` (for systemd and monitoring) |
 | `sendCommand(req)` | `POST /commands` | `CommandRequest` | `202 CommandAck`; outcome arrives as a `command` event |
 | `setAllLights(power, source)` | `POST /commands/all` | `{ power, source }` | `CommandAck[]` |
 | `correctState(id, c)` | `PUT /devices/{id}/state` | `StateCorrection` | `DeviceState` |
@@ -107,15 +102,11 @@ All paths are under `/api/v1`. Bodies and responses use the schemas above. Every
 | `listRoomVersions()` | `GET /room/versions` | — | `{ n, savedAt, by }[]` |
 | `restoreRoomVersion(n)` | `POST /room/versions/{n}/restore` | — | `RoomManifest` |
 | `saveSettings(s)` | `PUT /settings` | `Settings` | `Settings` |
-| `verifyPin(pin)` | `POST /auth/pin` | `{ pin }` | `{ ok }`; `403` while locked |
-| `changePin(cur, next)` | `PUT /auth/pin` | `{ currentPin, newPin }` | `204` |
-| `completeSetup(d)` | `POST /setup` | `SetupData` | `AuthStatus` and a `panel` session cookie; allowed once, from the panel (loopback) only by default |
-| `setClock(iso, pin)` | `PUT /system/clock` | `{ time, pin }` | `SystemStatus`; times before the build date are refused |
+| `setClock(iso)` | `PUT /system/clock` | `{ time }` | `SystemStatus`; times before the build date are refused |
 | `getLog(limit)` | `GET /system/log?limit=` | — | `LogEntry[]` |
-| `checkForUpdates()` / `applyUpdate(pin)` | `GET /system/update` / `POST /system/update` | — | `UpdateInfo` |
-| `restart(pin)` / `shutdown(pin)` | `POST /system/restart` / `POST /system/shutdown` | — | `202` |
-| `exportConfig()` / `importConfig(json, pin)` | `GET /config` / `PUT /config` | config JSON | JSON / `204` |
-| `resetAll(pin)` | `POST /system/reset` | — | `202` |
+| `checkForUpdates()` | `GET /system/update` | — | `UpdateInfo` (checking only; installing updates is a Phase 6 script, not an endpoint) |
+| `restart()` / `shutdown()` | `POST /system/restart` / `POST /system/shutdown` | — | `202` (shutdown is only logged in simulation) |
+| `exportConfig()` / `importConfig(json)` | `GET /config` / `PUT /config` | `{ config }` | JSON / `204` |
 
 Errors use `ApiErrorBody` (`{ code, message }`). The HTTP status for each code is:
 
@@ -126,21 +117,20 @@ Errors use `ApiErrorBody` (`{ code, message }`). The HTTP status for each code i
 | `state_unknown` | 409 | A toggle cannot be used while the state is unknown |
 | `conflict` | 409 | Duplicate name, or the object is in use |
 | `not_found` | 404 | Unknown id |
-| `unauthenticated` | 401 | No valid session: sign in with the owner PIN |
-| `forbidden` | 403 | Wrong PIN, owner PIN needed, or setup attempted from another device |
-| `rate_limited` | 429 | Too many requests or PIN attempts; `Retry-After` gives the seconds to wait |
+| `forbidden` | 403 | Refused by the local-network checks (§6): client address, Host name, Origin or content type |
+| `rate_limited` | 429 | Too many requests; `Retry-After` gives the seconds to wait |
 | `offline` | 503 | The service is restarting; `Retry-After: 2` |
 | `offline`, `hub_offline`, `timeout`, `rejected` | (in a `command` event) | Delivery failures, reported asynchronously |
 | `offline` | (thrown by the client) | ROOM OS itself cannot be reached: the request was not sent |
 
 ## 5. WebSocket and events
 
-`WS /api/v1/ws` needs the session cookie and an allowed `Origin`, like any request.
+`WS /api/v1/ws` passes the same local-network checks as any request, including the `Origin` check. A refused upgrade is closed before it is accepted (browsers see a failed handshake); the client then asks `GET /health` why, and shows the `forbidden` message.
 
 1. The first message is `{ "type": "snapshot", "seq", "serverTime", "snapshot" }`. The subscription starts in the same step, so no event falls between the snapshot and the stream.
 2. Every later message is `{ "seq": <int>, "event": ApiEvent }`, with `seq` rising by one. A client that sees a gap closes the socket and reconnects, which delivers a fresh snapshot.
 3. The client sends `{ "type": "ping" }` about every 15 s and gets `{ "type": "pong", "serverTime" }`. The server closes a connection that stays silent for 60 s.
-4. Close codes: `4401` not signed in, `4403` refused (Origin or setup), `4408` timed out (no ping for 60 s, or more than 512 events behind), `4503` the service is restarting. The client reconnects with backoff (0.3 s rising to 10 s) except after `4401`, when it shows **Sign in**.
+4. Close codes: `1008` refused by the network checks (before accept), `4408` timed out (no ping for 60 s, or more than 512 events behind), `4503` the service is restarting. The client reconnects with backoff (0.3 s rising to 10 s); a refused first connection is reported instead of retried.
 
 `ApiEvent` is a discriminated union on `type`:
 
@@ -155,7 +145,7 @@ Errors use `ApiErrorBody` (`{ code, message }`). The HTTP status for each code i
 | `routine.run` | `run: RoutineRun` | A routine ran, was skipped, was missed or failed |
 | `room` | `room: RoomManifest` | The room layout is saved or restored |
 | `settings` | `settings: Settings` | Settings change |
-| `system` | `system: SystemStatus` | Clock trust, power source, battery, hubs or setup change |
+| `system` | `system: SystemStatus` | Clock trust, power source, battery or hubs change |
 | `climate` | `reading: ClimateReading \| null` | New reading (`null` when the sensor is offline) |
 | `log` | `entry: LogEntry` | A log entry is written |
 
@@ -168,12 +158,13 @@ The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status
 ## 6. Security rules
 
 - **No command execution surface.** There is no endpoint that runs shell commands or arbitrary code, and no natural-language or assistant endpoint. Every change is one of the typed, validated methods in §4.
-- **Sessions.** First-run setup gives the panel a `panel` session; any other browser signs in once with the owner PIN and gets a `personal` session. The token is a random 256-bit value in an HttpOnly, `SameSite=Strict` cookie limited to `/api`; only its SHA-256 hash is stored. Sessions end after 30 days unused (`personal`) or 365 days (`panel`), at most 32 at once.
-- **Owner-only actions** (`setClock`, `applyUpdate`, `restart`, `shutdown`, `importConfig`, `resetAll`, `changePin`) carry the PIN in the request. Settings, room layout and configuration export need the owner unlock: a correct PIN within the last 5 minutes, extended by each owner action (owner decision Q-32). On the panel, settings need no PIN if the owner turned off **PIN on the panel**. The unlock lives in memory, so a restart locks it.
-- **PIN storage and lockout.** The PIN is stored only as an Argon2id hash in the database. After 5 wrong attempts from one address, PIN entry locks for 60 s, doubling up to 15 min; 20 failures in 10 minutes from anywhere lock it for 5 minutes. Lockouts answer `429 rate_limited`.
+- **No accounts (0.4.0).** There is no PIN, sign-in, session or first-run setup (owner decision, 2026-12-09). Access is limited to the trusted local network by the checks below; `SECURITY_PLAN.md` §3 has the full table.
+- **Client address.** The peer address must be in `ROOMOS_ALLOWED_NETWORKS` (loopback and private ranges by default); forwarded-for headers are ignored. Others get `403 forbidden`, so the service stays private even if a port were forwarded by mistake.
+- **Host name.** The `Host` header must be an IP address, `localhost`, the machine's own name or `.local` name, or in `ROOMOS_ALLOWED_HOSTS` (DNS-rebinding defence).
+- **JSON only.** Request bodies must be `application/json`.
 - **Rate limits.** Commands are limited per client to about 20 a second with bursts of 40; each command lane holds at most 64 waiting commands.
-- **Origin checks.** Every unsafe request and every WebSocket must come from the page the service serves (Origin matching Host) or an origin in `ROOMOS_ALLOWED_ORIGINS` (development). Responses carry a strict Content-Security-Policy and `no-store` for the API.
-- **Local first.** The service listens on `127.0.0.1` by default. Nothing in Phase 5 opens a port to the network or the internet.
+- **Origin checks.** Every unsafe request and every WebSocket must come from the page the service serves (Origin matching Host) or an origin in `ROOMOS_ALLOWED_ORIGINS` (development). `Origin: null` is refused. Responses carry a strict Content-Security-Policy and `no-store` for the API.
+- **Local first.** The service listens on `127.0.0.1` by default (development); the Pi sets `ROOMOS_HOST=0.0.0.0` so phones on the home Wi-Fi can connect. No port is ever forwarded to the internet.
 - **Room artwork** is referenced only by relative paths inside the room package or `local:<id>` for images imported into one browser. Remote URLs and `data:` URIs are rejected by the schema, so a manifest can never make the UI fetch artwork from the internet.
 - **Validation at the boundary.** Both implementations validate every request with these schemas. The simulator does this today, and the tests check it.
 
@@ -196,4 +187,5 @@ The event names in `SYSTEM_ARCHITECTURE.md` §6 (`device.state`, `command.status
 - `Snapshot.contractVersion` lets a client refuse a backend it doesn't understand.
 - **0.2.0 (2026-12-08):** the AI assistant and music sync were removed from ROOM OS. Removed: `RoomApi.assistant()` and `POST /assistant`; the `AssistantRequest`, `AssistantAction` and `AssistantReply` schemas (and their files in `docs/api/`); `Settings.assistant`; `Capabilities.music`; the `assistant` and `music` values of `CommandSource` (and so of `StateSource`); the `assistant` log category. The simulator drops these fields from data saved by an earlier prototype and from older configuration files, so they still load.
 - **0.3.0 (Phase 5):** implemented by the backend. Added the error codes `unauthenticated` (401) and `rate_limited` (429, which replaces `forbidden` for PIN lockouts), the clock source `host` (development machines), and the auth endpoints in §4 (`AuthStatus`, `SessionInfo`, `SignInRequest`). `POST /setup` returns `AuthStatus`. Defaults changed to °F and the 12-hour clock (owner decision).
+- **0.4.0 (2026-12-09):** the owner PIN, sign-in, sessions and first-run setup were removed from the backend (owner approval). Removed: the `/auth/*` endpoints, `POST /setup`, `POST /system/update` (apply) and `POST /system/reset`; the `pin` fields of `setClock`, `restart`, `shutdown` and `importConfig` (`PUT /config` now takes `{ config }`); the schemas `SetupData`, `PinRequest`, `PinResult`, `ChangePinRequest`, `SignInRequest`, `AuthStatus` and `SessionInfo`; the error code `unauthenticated`; `Settings.pinOnPanel`; `SystemStatus.setupComplete` and `pinSet`. Databases and configuration files from 0.3.0 still load: the migration drops the `auth` and `sessions` tables and the retired settings keys.
 - The room manifest has its own `schema` number (currently 2) because room packages are files that live outside the database.

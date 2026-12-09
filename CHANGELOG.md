@@ -5,7 +5,23 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
-### Changed — UI refinement (owner request 2026-12-09; branch `phase-5/ui-refinement`, awaiting review)
+### Changed — Local-network simplification (owner approval 2026-12-09; branch `phase-5/lan-simplification`, awaiting review)
+
+- **No PIN, sign-in, sessions or setup in the backend either.** Phones and computers on the trusted home Wi-Fi use ROOM OS directly. In their place, the service checks every request and WebSocket upgrade: the **client address** must be on the local network (`ROOMOS_ALLOWED_NETWORKS`, private ranges by default; forwarded-for headers ignored), the **Host** name must be an address, `localhost` or the Pi's own name (DNS-rebinding defence), changes and WebSockets need the **same Origin** (`null` refused), and bodies must be **JSON**. Refusals answer `403 forbidden`; WebSockets are closed before they are accepted.
+- **API contract 0.4.0** (`docs/API_CONTRACT.md` §9): `/auth/*`, `POST /setup`, `POST /system/update` (apply) and `POST /system/reset` removed; no `pin` fields; `unauthenticated` error, `Settings.pinOnPanel`, `SystemStatus.setupComplete` and `pinSet` removed. Database migration 2 drops the `auth` and `sessions` tables; older databases, saved simulator data and configuration files still load.
+- The frontend explains a refused screen ("ROOM OS did not accept this screen") instead of retrying for 15 seconds.
+- **Shorter light names**: Ceiling 1, Ceiling 2, Desk, Fish tank (were Central ceiling 1/2, Desk ceiling, Fish tank ceiling). Names stay editable.
+- **Brightness sliders** show a subtle grip at the edge of the fill.
+- **Light sheet:** link type, hub, profile status, IDs and capabilities moved into a collapsed **Technical details** section; the confidence and SIM tags stay visible. Light cards on the Lights screen no longer show the link type.
+- **Effects** are offered only where the light declares them (no empty section; scenes never capture an effect the light lacks). The backend already rejected unsupported effects.
+- **Pi preparation (drafts, nothing installed):** `deploy/room-os.env.example` listens on the home network (`ROOMOS_HOST=0.0.0.0`) with the allowed networks and host names documented; the systemd unit's `IPAddressAllow` is limited to loopback, link-local and private ranges; install outline and network rules in `deploy/README.md`.
+- The `Cross-Origin-Opener-Policy` header is no longer sent: browsers ignore it on plain-HTTP home-network addresses and log an error on every load.
+
+### Removed — Local-network simplification
+
+- `argon2-cffi` (and `argon2-cffi-bindings`, `cffi`, `pycparser`) from the backend; `backend/src/roomos/services/auth.py`; the frontend's SHA-256 helper; `?setup=skip`.
+
+### Changed — UI refinement (owner request 2026-12-09; branch `phase-5/ui-refinement`, approved 2026-12-09)
 
 - **Home** shows only the bedroom view (now about 58 % of the panel), master power as one slim row, and the seven lights, each with a name button, a **horizontal brightness slider** and a power switch. No scrolling on the 1280 × 720 panel or the compact panel at standard text size.
 - **Brightness sliders** for every dimmable light, on Home and in the light sheet: the percentage is shown; stepped IR/RF lights snap to their remote's levels and send once on release; Bluetooth lights send at most every 150 ms while dragging; nothing is sent when a release changes nothing; an unknown state shows an empty track. The brightness stepper is gone.

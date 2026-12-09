@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Current phase | **Phase 5 — Production backend: complete, awaiting owner approval** (record `docs/phases/PHASE-05-BACKEND.md`), followed by a **targeted UI refinement, awaiting owner review** (record `docs/phases/PHASE-05-UI-REFINEMENT.md`). **Backend development is paused** until the refinement is reviewed |
+| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** (PIN, sign-in and setup removed from the backend; phones on the home Wi-Fi without a PIN; minor UI refinements; Pi installation prep) is **complete and awaiting owner review** (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
-| Working branch | `phase-5/ui-refinement` (from `phase-5/backend` at `0efc58c`) |
+| Working branch | `phase-5/lan-simplification` (from `phase-5/ui-refinement` at `1d35f8e`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
 | Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled |
@@ -21,7 +21,7 @@
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
 | 4 | Interactive prototype | ✅ Approved at `a50b04f` (2026-12-08). Room editor and artwork import on hold for the Blender model |
-| 5 | Software implementation (production backend) | 🟡 **Complete, awaiting approval** on `phase-5/backend`; UI refinement awaiting review on `phase-5/ui-refinement` |
+| 5 | Software implementation (production backend) | 🟡 Backend complete; UI refinement ✅ approved; local-network simplification **awaiting review** on `phase-5/lan-simplification` |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
 | 8 | Physical assembly | ⬜ Blocked on hardware arrival + approval |
@@ -37,7 +37,8 @@
 | `phase-3b/design` | `d138498` | Approved Phase 3B work. **Not merged** |
 | `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **Not merged** |
 | `phase-5/backend` | `0efc58c` | Phase 5 work. **Not merged** |
-| `phase-5/ui-refinement` | `0efc58c` + refinement commits | Owner's targeted UI refinement. **Not merged** |
+| `phase-5/ui-refinement` | `1d35f8e` | Owner's targeted UI refinement (approved 2026-12-09). **Not merged** |
+| `phase-5/lan-simplification` | `1d35f8e` + this work | PIN and sign-in removed from the backend, local-network access, minor UI refinements, Pi prep. **Not merged** |
 
 ## 3. Approved decisions (Phase 3B directive)
 
@@ -79,9 +80,9 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | RF ceiling light protocols | ❓ Unknown |
 | Touch-to-wake, wake-shield on hardware | ❓ Unknown · 🧪 needs test (Phase 6) |
 | Room view performance on the Pi | ❓ Unknown · 🧪 needs test (Phase 6) |
-| Backend tests | ✅ 154 passed, 1 skipped (not applicable), 1 hardware test deselected; ruff and mypy `--strict` clean (development container, 2026-12-08) |
-| Frontend tests | ✅ Unit 250/250; end-to-end against the simulator 477 passed, 13 skipped (conditional), 0 failed, axe no violations; end-to-end against the real backend 5/5 (development container, 2026-12-09, UI refinement) |
-| CI | ✅ Backend and frontend workflows green on `phase-5/backend` (GitHub Actions); `phase-5/ui-refinement` not yet checked in CI at the time of writing |
+| Backend tests | ✅ 154 passed, 1 skipped (not applicable), 1 hardware test deselected; ruff and mypy `--strict` clean (development container, 2026-12-09, local-network simplification) |
+| Frontend tests | ✅ Unit 247/247; end-to-end against the simulator 477 passed, 13 skipped (conditional), 0 failed, axe no violations; end-to-end against the real backend 6/6; local-network refusals checked against the running service (development container, 2026-12-09) |
+| CI | ✅ Backend and frontend workflows green on `phase-5/backend` (GitHub Actions); `phase-5/lan-simplification` not yet checked in CI at the time of writing |
 | Performance | 🖥️ Development-container figures only (`PERFORMANCE_BUDGET.md` §11a frontend, §11b backend); every Pi number is still a 🎯 target |
 | Hardware adapters | ❌ Not built (Phase 7). Devices configured for real adapters show offline and nothing is sent |
 
@@ -93,8 +94,8 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 4. **Room geometry, light positions and artwork are placeholders.** Nothing is final until the room survey and the owner's artwork.
 5. **Prices** in `BUDGET.md` are estimates, not verified against live retailers.
 6. The OpenAPI contract deferred from 3A now exists (`docs/api/openapi.json`, Phase 5).
-7. **UI refinement (2026-12-09):** the owner removed the PIN, sign-in and setup from the app, so ROOM OS is for the trusted local network only. The backend still contains its PIN and session code, unused; removing it, and letting phones on the home network reach the service (Q-33), are follow-ups that need backend work, paused until review. Battery and administrative features have no UI for now.
-8. **Phase 5 known limitations** (details in `docs/phases/PHASE-05-BACKEND.md` §6): every device is simulated; the service listens on loopback only, so phones cannot reach it until Q-33 is decided in Phase 6; sun times are fixed simulated values until a location is set (Q-12); **Shut down** is logged but does not power off the Pi, and **Updates** report "not available", until Phase 6; the longest soak run was 15 minutes in a container, not the roadmap's 24 hours on a Pi.
+7. **Local-network access (2026-12-09, owner approval):** there is no PIN, sign-in, session or setup anywhere. Anyone on the trusted home Wi-Fi can use ROOM OS; the service refuses clients outside the private ranges, unknown Host names and cross-site requests (`SECURITY_PLAN.md` §3). Plain HTTP on the LAN until Q-10 is decided. The refusals have been tested in the development container, not yet on the Pi from a real phone `[NEEDS-TEST]`.
+8. **Phase 5 known limitations** (details in `docs/phases/PHASE-05-BACKEND.md` §6): every device is simulated; sun times are fixed simulated values until a location is set (Q-12); **Shut down** is logged but does not power off the Pi, and **Updates** report "not available", until Phase 6; the longest soak run was 15 minutes in a container, not the roadmap's 24 hours on a Pi. Battery and administrative features have no UI for now.
 
 ## 7. Budget snapshot (conservative counting)
 
@@ -105,9 +106,9 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 
 ## 8. Immediate next steps
 
-1. **Owner:** review the UI refinement (`docs/phases/PHASE-05-UI-REFINEMENT.md`, screenshots in `design/previews/prototype/`, the private preview), then approve or list changes. Backend development resumes only after that.
-2. **Owner:** review the Phase 5 report (`docs/phases/PHASE-05-BACKEND.md`), then approve, or list changes. Phase 6 (Pi deployment) starts only after explicit approval and when the hardware has arrived.
-3. **Owner decisions when convenient:** confirm or change Q-14 (one-way lights unknown after a restart); Q-33 (phones on the home network, now without sign-in) and Q-10 (HTTPS) are needed for Phase 6; Q-11 is superseded by the PIN removal; Q-12 (location for sun times) before sun routines use real times.
+1. **Owner:** review the local-network simplification (`docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`, screenshots in `design/previews/prototype/`, the private preview), then approve or list changes.
+2. **Owner:** approve Phase 5 as a whole, and Phase 6 (Raspberry Pi deployment) when the hardware has arrived. Nothing is installed on a Pi before that.
+3. **Owner decisions when convenient:** Q-10 (HTTPS on the LAN) before installing the app on phones as a PWA; Q-12 (location for sun times) before sun routines use real times; confirm or change Q-14 (one-way lights unknown after a restart).
 4. Owner switches GitHub's default branch to `main` (§6.1). Nothing is merged into `main` without approval.
 5. Owner: the Blender room model (in progress). Its renders go into the room package as described in `ROOM_ARTWORK_INTEGRATION.md`; the files stay out of Git by default (Q-27).
 
@@ -129,3 +130,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-08 | **Phase 4 approved** at `a50b04f`; Phase 5 authorized with the owner's product decisions (°F and 12-hour defaults, All Lights On restores previous settings, comfort 66–75 °F and 40–60 %, 5-minute unlock). `phase-5/backend` created |
 | 2026-12-08 | Phase 5 milestones committed: service skeleton and SQLite store; device inventory, capabilities and command lanes; routines, clock trust, climate and restart recovery; REST and WebSocket API with auth; frontend HTTP client, sign-in and generated types; real-backend end-to-end tests; adapter contract and state-machine tests; measurements, deployment drafts and docs. **Phase 5 complete; awaiting approval** |
 | 2026-12-09 | **Targeted UI refinement** (owner request) on `phase-5/ui-refinement`: Home reduced to a larger room view, master power and light rows with brightness sliders; climate in the top bar; PIN, sign-in, setup and More removed; diagnostics and appearance moved into Settings; battery and admin features deferred. Backend paused. **Awaiting review** |
+| 2026-12-09 | **UI refinement approved.** **Local-network simplification** on `phase-5/lan-simplification`: PIN, sign-in, sessions, setup, reset and update-apply removed from the backend (contract 0.4.0, Argon2 dependency dropped); local-network checks (client address, Host, Origin, JSON) replace sign-in; shorter light names; slider grip; technical details collapsed; effects only where declared; Pi env and systemd drafts for home-network access. **Awaiting review**; physical deployment not started |

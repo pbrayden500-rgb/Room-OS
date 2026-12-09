@@ -5,7 +5,7 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval.** Timings are targets until measured on the Pi |
 | Related | `COMPONENT_SPECIFICATION.md`, `POWER_MANAGEMENT_UI.md`, `SYSTEM_ARCHITECTURE.md` §5–6 (state model, command bus) |
-| Last updated | 2026-12-08 (assistant and music sync removed) |
+| Last updated | 2026-12-09 (PIN and sign-in removed) |
 
 ---
 
@@ -81,7 +81,7 @@ The UI never shows "Confirmed" for a device that cannot report state.
 Ask before:
 
 - deleting a scene, routine, group or layout version;
-- restoring a backup, changing the PIN, enabling remote access, factory reset.
+- restoring a backup, enabling remote access, factory reset.
 
 Never ask before a single light toggle, All on, All off, a scene activation or a brightness change (Phase 4 directive).
 
@@ -114,9 +114,9 @@ Dialogs name exactly what will happen ("Turn on 7 lights?"), use verbs on button
 
 ## 10. Text entry
 
-- **Kiosk:** the on-screen keyboard docks at the bottom when a text field gets focus; the field scrolls above it; **Next** moves to the next field, **Done** closes. PIN fields use the number pad.
-- **Phone/desktop:** native keyboards; correct `inputmode` and `autocomplete="off"` for PINs.
-- PIN: 5 wrong attempts → 60 s lockout with a countdown; never reveals which digit was wrong.
+- **Kiosk:** the on-screen keyboard docks at the bottom when a text field gets focus; the field scrolls above it; **Next** moves to the next field, **Done** closes.
+- **Phone/desktop:** native keyboards with the correct `inputmode`.
+- There is no PIN or sign-in (owner decision, 2026-12-09); ROOM OS is limited to the trusted home network.
 
 ## 11. Errors and offline
 

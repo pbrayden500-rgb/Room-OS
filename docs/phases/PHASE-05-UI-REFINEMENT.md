@@ -4,7 +4,7 @@
 |---|---|
 | Requested | 2026-12-09, by the owner, after reviewing the Phase 5 prototype ("ROOM OS — Targeted UI Refinement") |
 | Branch | `phase-5/ui-refinement` (from `phase-5/backend` at `0efc58c`). Not merged into `main` |
-| Status | **Complete, awaiting owner review.** Backend development is paused; Phase 6 has not started |
+| Status | **Approved by the owner (2026-12-09)**, with minor refinements and the backend PIN removal carried out in `PHASE-05-LAN-SIMPLIFICATION.md` |
 | Scope | Frontend only. The backend is unchanged |
 
 ---

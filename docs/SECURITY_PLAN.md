@@ -4,9 +4,9 @@
 |---|---|
 | Document version | 1.1 (Phase 3B: artwork uploads, review plan) |
 | Status | **PROPOSED.** Controls are implemented in the phases noted |
-| Last updated | 2026-12-09 (UI refinement note) |
+| Last updated | 2026-12-09 (local-network access replaces PIN and sessions, §3) |
 
-> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** The owner removed the **owner PIN, PIN-protected settings, sign-in and first-run setup** from the app. ROOM OS is to be reachable **only on the trusted local network** (no port forwarding; remote access later through a private VPN only). The backend's PIN and session code is **unchanged and unused while no PIN is set** (backend development is paused until review); removing it, and how phones on the home network reach the service (Q-33), are follow-ups. Administrative actions have no UI for now. Sections below that describe PIN prompts, unlock windows or sign-in describe the previous design.
+> **Local-network access, no PIN (owner approval, 2026-12-09; record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`).** The owner approved removing the **owner PIN, sign-in, sessions and first-run setup** from the backend as well as the app, and approved PIN-free use from the wall panel and from phones and computers on the **trusted home Wi-Fi**. Access is now controlled by the network rules in §3, not by accounts. The service is never exposed publicly and no port is forwarded. §3 replaces the earlier account design; other sections that mention roles, the PIN or sessions describe that earlier design, which is not implemented.
 
 ---
 
@@ -17,7 +17,7 @@
 | Control of the room's lights and future devices | Nuisance or safety (e.g. lights off at night); privacy (occupancy patterns) |
 | Bedroom photographs, room survey photos and **room artwork derived from them** (and any future 3D model) | Highly personal; reveal the home's interior |
 | Location (latitude/longitude, timezone) | Personal data used for sun calculations and weather |
-| Credentials: user passwords, sessions, deploy key, Tailscale identity | Account takeover |
+| Credentials: deploy key, Tailscale identity (ROOM OS itself has no passwords, PIN or sessions) | Account takeover |
 | Wi-Fi credentials | Network access |
 | Routine and usage history | Reveals daily patterns (sleep and wake times) |
 | The Pi itself | A foothold on the home network |
@@ -26,34 +26,40 @@
 
 | Actor | Vector | Likelihood | Primary controls |
 |---|---|---|---|
-| Guest or other device on the home Wi-Fi | Opens the ROOM OS web UI; API calls | Medium | Authentication, roles, rate limiting, CSRF/Origin checks |
+| Guest or other device on the home Wi-Fi | Opens the ROOM OS web UI; API calls | Medium | **Accepted by the owner:** anyone on the trusted Wi-Fi can control the lights, as with a wall switch. Rate limits, input validation and whitelisted actions only; no destructive endpoints (reset, update apply) exist |
 | Compromised IoT device on the LAN | Scans and attacks the Pi | Low–Medium | Firewall, minimal open ports, hardened services, patched OS |
 | Internet attacker | Direct exposure | **Eliminated by design** | No port forwarding; VPN-only remote access; Tailscale Funnel disabled |
-| Person physically in the room | Uses the touchscreen | Expected (by design) | Kiosk role can control lights; settings, users and updates need the owner PIN |
-| Malicious web page in the user's browser | Cross-site requests to ROOM OS | Low | SameSite=Strict cookies, Origin verification, CSP, no CORS wildcard |
+| Person physically in the room | Uses the touchscreen | Expected (by design) | Can use everything the panel offers; there is no administrative screen to misuse |
+| Malicious web page in the user's browser | Cross-site requests or DNS rebinding against ROOM OS | Low | Origin verification (also on WebSocket upgrades), Host-name allowlist, JSON-only bodies, CSP, no CORS |
 | Supply chain (npm/PyPI packages) | Malicious or compromised dependency | Low–Medium | Minimal dependencies, lockfiles, pinned hashes, audit tooling, review of new dependencies |
 | Repository exposure | Repository accidentally made public; secrets committed | Low | `.gitignore`, secret scanning, no secrets in git, history purge procedure |
 | Nearby attacker over BLE/IR/RF | Sends commands directly to the lights | Low | **Inherent to the devices; can't be fixed by ROOM OS.** Documented limitation |
 
-## 3. Authentication and authorization `[PROPOSED; Phase 5]`
+## 3. Access control: the trusted local network `[IMPLEMENTED in simulation; Phase 5]`
 
-| Control | Design |
-|---|---|
-| Accounts | Local users only (no cloud accounts). Owner account created during first-run setup on the kiosk or over SSH |
-| Password storage | **Argon2id** (`argon2-cffi`) with per-password salts |
-| Sessions | Random opaque tokens (≥ 256 bits) stored **hashed** server-side; delivered in `HttpOnly`, `SameSite=Strict` cookies, plus `Secure` when served over HTTPS; idle and absolute expiry; revocable from Settings |
-| Roles | `owner` (everything); `member` (lights, scenes, routines); `kiosk` (device role: lights and scenes; settings need the **owner PIN**) |
-| Kiosk identity | The kiosk gets a long-lived **device token** provisioned once (stored in Chromium's profile), rather than blanket trust of `localhost`. Localhost trust is evaluated and documented if chosen |
-| Owner PIN | A short numeric PIN for sensitive actions on the kiosk; rate-limited with increasing lockout |
-| Login protection | Rate limiting per IP and per account; exponential backoff; generic error messages |
-| Step-up | Changing passwords, users, network settings or updates, or exiting kiosk, requires re-authentication or the PIN |
-| API tokens (optional) | Scoped, hashed and revocable, for future integrations |
+There are no accounts, passwords, PIN or sessions (owner decision, 2026-12-09). The backend (`backend/src/roomos/api/security.py`) checks every request and WebSocket upgrade before any handler runs:
+
+| Check | Rule | Refusal |
+|---|---|---|
+| Client address | Must be in `ROOMOS_ALLOWED_NETWORKS`: by default loopback, `10/8`, `172.16/12`, `192.168/16`, link-local and IPv6 unique-local/link-local. IPv4-mapped IPv6 is checked as IPv4. `X-Forwarded-For` is ignored (`proxy_headers` off) | 403 `forbidden`; WebSocket closed with 1008 before it is accepted |
+| Host header (DNS rebinding) | An IP literal, `localhost`, the Pi's own name (`<hostname>`, `<hostname>.local`) or `ROOMOS_ALLOWED_HOSTS` | 403 |
+| Origin (cross-site requests) | POST/PUT/PATCH/DELETE and WebSocket upgrades need the same origin or `ROOMOS_ALLOWED_ORIGINS`. `Origin: null` is refused; no Origin is accepted only when the browser does not mark the request cross-site (`Sec-Fetch-Site`) | 403 |
+| Content type | Bodies must be `application/json` (HTML forms cannot reach a handler) | 403 |
+| Rate limit | Commands are limited per client address | 429 `rate_limited` with `Retry-After` |
+
+Consequences, accepted by the owner:
+
+- **Anyone on the home Wi-Fi can use ROOM OS**, like a light switch in the room. Guests on the main Wi-Fi are included; a guest network isolated from the LAN, if the router offers one, keeps them out `[ASSUMPTION: router-dependent]`.
+- Destructive or administrative actions without a screen were removed (`/system/reset`, applying updates, setup). What remains is room control, scenes, routines, settings, clock, restart and shutdown (logged only in simulation), the update *check*, and configuration export and import, all validated.
+- Plain HTTP on the LAN (Q-10 still open). With no credentials to steal, the remaining risk is someone on the Wi-Fi watching or replaying light commands, which they could also send directly.
+- Remote access from outside the home is **not** enabled. Tailscale (Phase 9) would add `100.64.0.0/10` to `ROOMOS_ALLOWED_NETWORKS` only with owner approval; Tailscale Funnel stays disabled.
+- The systemd unit repeats the address rule in the kernel (`IPAddressAllow`), and a host firewall limits port 8000 to the home subnet in Phase 6 (§6.1).
 
 ## 4. Web application controls
 
 | Area | Control |
 |---|---|
-| CSRF | `SameSite=Strict` cookies **and** `Origin`/`Host` verification for state-changing requests and **WebSocket upgrades** |
+| CSRF and DNS rebinding | `Origin` and `Host` verification for state-changing requests and **WebSocket upgrades**; JSON-only bodies (§3) |
 | CORS | Disabled by default (same-origin app). Explicit allowlist only for development |
 | Input validation | Pydantic models with explicit bounds (brightness 0–100, Kelvin range per device, string lengths, ID formats); device IDs checked against the registry; unknown fields rejected |
 | Output encoding | React escapes by default. `dangerouslySetInnerHTML` is prohibited |
@@ -137,8 +143,8 @@ The AI assistant was removed permanently on 2026-12-08, so ROOM OS has no langua
 ## 11. Security review checklist (Phase 10 gate)
 
 - [ ] No secrets in the repository or its history (scan clean)
-- [ ] All endpoints require authentication except `/api/health` and login
-- [ ] Role checks enforced server-side for every endpoint (tested)
+- [x] Requests from outside the allowed networks, unknown Host names and cross-site Origins are refused (tested in simulation, `backend/tests/test_api.py`, `test_ws.py`)
+- [ ] The same refusals verified on the Pi from a phone on the Wi-Fi and from outside the home network `[NEEDS-TEST]`
 - [ ] CSRF/Origin checks enforced, including WebSocket (tested)
 - [ ] Input validation fuzz-tested on command endpoints
 - [ ] No endpoint can execute arbitrary commands (code review + tests)
@@ -157,7 +163,7 @@ The room editor lets the owner replace the room artwork and masks (`ROOM_VISUALI
 
 | Control | Detail |
 |---|---|
-| Who | Owner role only (PIN on the kiosk, session elsewhere) |
+| Who | Anyone on the trusted home network (no roles since 2026-12-09); the uploader is not built yet |
 | Types | PNG, JPEG, WebP, AVIF; detected by content, not by file name; SVG **not accepted** (it can carry scripts) |
 | Size limits | ≤ 20 MB per file, ≤ 8192 px per side; decompression-bomb guard (pixel-count limit before decoding) |
 | Re-encoding | The server decodes and re-encodes to WebP in sRGB; the original bytes are discarded |
