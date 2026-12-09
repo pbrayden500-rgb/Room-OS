@@ -5,6 +5,10 @@
 #   /var/lib/room-os              database and backups (owned by the roomos user)
 #   /etc/room-os/room-os.env      settings (see ../room-os.env.example); no secrets are required
 #
+# Access: the wall panel and phones or computers on the home Wi-Fi, with no PIN or sign-in
+# (owner approval, 2026-12-09). The service checks client address, Host and Origin itself;
+# IPAddressAllow below repeats the address check in the kernel as a second layer.
+#
 # Differences from the plan's sketch, decided in Phase 5:
 #   - Type=exec, not Type=notify: the service does not send sd_notify readiness or watchdog
 #     pings yet. Adding them (and WatchdogSec) is Phase 6 work.
@@ -52,11 +56,11 @@ MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 CapabilityBoundingSet=
 AmbientCapabilities=
-# Loopback only in Phase 5 (ROOMOS_HOST=127.0.0.1). Phone access on the home network is a
-# Phase 6 decision (docs/OPEN_QUESTIONS.md); the firewall plan applies then. The BroadLink hub
-# (Phase 7) is reached over the LAN, so these two lines must change before real IR control.
+# Network: loopback, link-local and the private home-network ranges only, in and out. This also
+# covers the BroadLink hub on the LAN (Phase 7). Keep it in step with ROOMOS_ALLOWED_NETWORKS;
+# adding Tailscale (100.64.0.0/10) needs owner approval. Never forward the port on the router.
 IPAddressDeny=any
-IPAddressAllow=localhost
+IPAddressAllow=localhost link-local 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
 # Memory guard: the budget is 150 MB RSS (docs/PERFORMANCE_BUDGET.md §2).
 MemoryHigh=200M
 MemoryMax=300M
