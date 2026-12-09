@@ -6,9 +6,14 @@
 | Status | **PROPOSED, pending owner approval.** Physical sizes are calculated, not measured |
 | Related | `DESIGN_SYSTEM.md` §5, `INFORMATION_ARCHITECTURE.md` §2, `ROOM_VISUALIZATION_PLAN.md` §7 |
 | Previews | Panel `design/previews/panel-*.png`; phone `phone-*.png`; desktop `desktop-*.png` |
-| Last updated | 2026-12-08 (Home rebalanced after the assistant and music sync were removed) |
+| Last updated | 2026-12-09 (UI refinement note) |
 
 One React app serves three layout modes. The mode is chosen at runtime, not by separate builds.
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** Where this document differs, the refinement wins:
+> - **Panel, tablet and desktop** use one horizontal **top bar**: navigation on the left; the simulation indicator, temperature and humidity, and the clock on the right. The panel side rail is gone; phones in landscape keep the rail, phones in portrait the tab bar (Settings replaces More).
+> - **Panel Home** (1024 × 576 CSS): the room view fills everything left of a 360 px light list (300 px on the 853 × 480 compact panel); master power is one slim row above the lights. Seven 60 px light rows (50 px on compact) fit with **no scrolling** at standard text size. Nav labels are hidden on the compact panel and with larger text, leaving icon targets as tall as the bar.
+> - A kiosk window in portrait no longer forces the panel layout (the panel is landscape).
 
 ---
 

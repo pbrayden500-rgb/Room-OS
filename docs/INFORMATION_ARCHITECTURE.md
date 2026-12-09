@@ -5,7 +5,13 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval** |
 | Related | `SCREEN_INVENTORY.md` (every screen), `RESPONSIVE_LAYOUTS.md` (navigation per device), `INTERACTION_SPECIFICATION.md` |
-| Last updated | 2026-12-08 (assistant and music sync removed) |
+| Last updated | 2026-12-09 (UI refinement note) |
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** Where this document differs, the refinement wins:
+> - Primary navigation is **Home, Devices, Scenes, Routines, Climate, Settings**. **More is removed.** Customize and Diagnostics are tabs of Settings (`/settings?tab=appearance`, `/settings?tab=diagnostics`); the old addresses `/customize`, `/diagnostics` and `/more` redirect there.
+> - **No first-run setup, sign-in or owner PIN** in the app. `/setup` redirects to Home.
+> - **Home** holds only the room view (dominant), master power and the light list with brightness sliders. Scenes live only on Scenes; the next-routine card, the activity widget and the greeting are gone. Temperature and humidity are in the top bar.
+> - Battery status and battery settings, and the administrative actions (restart, shut down, updates, backup and restore, reset, manual clock), are **deferred**: they have no UI for now.
 
 ---
 

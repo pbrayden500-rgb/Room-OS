@@ -4,7 +4,9 @@
 |---|---|
 | Document version | 1.1 (Phase 3B: artwork uploads, review plan) |
 | Status | **PROPOSED.** Controls are implemented in the phases noted |
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-09 (UI refinement note) |
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** The owner removed the **owner PIN, PIN-protected settings, sign-in and first-run setup** from the app. ROOM OS is to be reachable **only on the trusted local network** (no port forwarding; remote access later through a private VPN only). The backend's PIN and session code is **unchanged and unused while no PIN is set** (backend development is paused until review); removing it, and how phones on the home network reach the service (Q-33), are follow-ups. Administrative actions have no UI for now. Sections below that describe PIN prompts, unlock windows or sign-in describe the previous design.
 
 ---
 

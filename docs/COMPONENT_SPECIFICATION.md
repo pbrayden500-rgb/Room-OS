@@ -6,9 +6,11 @@
 | Status | **PROPOSED, pending owner approval** |
 | Related | `DESIGN_SYSTEM.md` (tokens), `INTERACTION_SPECIFICATION.md` (behaviour), `ACCESSIBILITY_SPECIFICATION.md` |
 | Reference implementation | `design/wireframes/wireframes.css` class names match the component names below (lower-case, BEM-style). Phase 4 rebuilds them as React components |
-| Last updated | 2026-12-08 (assistant components removed) |
+| Last updated | 2026-12-09 (UI refinement note) |
 
 Sizes are CSS px. "Panel / phone / desktop" values come from the `--touch-*` and `--control-h` tokens. Every interactive component has these states unless noted: default, pressed (`--dur-instant` darken or scale 0.98), focus-visible (2 px amber outline, 2 px offset), disabled (40 % opacity, not focusable) and, where it sends commands, **pending**.
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** Brightness uses one **horizontal fill slider** for every dimmable light, including the RF ceiling lights: percentage shown, full row height as the touch target, snapping to the levels the remote offers on stepped lights (sent on release), throttled while dragging on continuous lights (Bluetooth), and an empty "—" track when the state is unknown. The brightness **Stepper** is removed; the value stepper remains for times and numbers. A **light row** (Home) is: name button (opens the light sheet), slider, power switch.
 
 ---
 

@@ -46,7 +46,7 @@
 | ID | Question | Blocks | Owner? | Recommendation |
 |---|---|---|---|---|
 | Q-10 | HTTPS strategy: plain HTTP on the LAN + Tailscale HTTPS, a local CA, or Tailscale for all clients (`SECURITY_PLAN.md` §6.2) | Phase 6 (PWA install) | Owner | Tailscale for phones; localhost HTTP for the kiosk |
-| Q-11 | Who besides the owner uses the room or screen? Should guests control lights without a PIN? | — | Owner | **Built as recommended (Phase 5):** the panel controls lights without a PIN; settings and system actions need it; any other browser needs the PIN once to sign in. Change if guests should be treated differently |
+| Q-11 | Who besides the owner uses the room or screen? Should guests control lights without a PIN? | — | Owner | **Superseded by the UI refinement (owner, 2026-12-09):** no PIN anywhere in the app; ROOM OS is restricted to the trusted local network. (Phase 5 had built: panel without PIN, settings behind it, other browsers sign in once.) Removing the backend's PIN code waits for review |
 | Q-12 | Location for sunrise/sunset and weather: the city or coarse coordinates. **Stored on the Pi only**, never in git | Phase 5 | Owner | Provide at install time |
 | Q-13 | Is the weather widget wanted? ~~Fahrenheit or Celsius? 12 h or 24 h clock?~~ | Later | Owner | Units **resolved (Phase 5):** °F and 12-hour by default, configurable. Weather is still undecided and not built |
 | Q-14 | Default behaviour after a power cut for one-way lights: show the last assumed state (flagged stale) or "unknown"? | — | Owner | **Built as "unknown" (Phase 5, AD-16)**, following the approved contract (§3), because a light may have changed while ROOM OS was off. The earlier recommendation was "last assumed, flagged stale"; say if you prefer it |

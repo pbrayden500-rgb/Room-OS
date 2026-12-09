@@ -6,7 +6,9 @@
 | Status | **PROPOSED, pending owner approval.** All display behaviour is `[NEEDS-TEST]` on the Pi and Touch Display 2 (Phase 6). Battery states are a **future** feature; no battery purchase is approved |
 | Related | `SYSTEM_ARCHITECTURE.md` §8–10, `RASPBERRY_PI_DEPLOYMENT_PLAN.md` §5 and §7, `PRODUCT_REQUIREMENTS.md` DSP-01…09, PWR-01…07 |
 | Wireframes | `design/previews/power-01-normal.png` … `power-08-critical.png`, `panel-13-settings-display.png` |
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-09 (UI refinement note) |
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** **Battery UI is deferred**: no battery chip in the status area, no battery settings row and no battery simulator controls. Screen sleep, the wake shield, the ambient clock and **Sleep now** are unchanged. **Restart** and **Shut down** have no UI for now (deferred administrative features).
 
 ---
 

@@ -5,13 +5,15 @@
 | Document version | 1.0 (Phase 3B) |
 | Status | **PROPOSED, pending owner approval** |
 | Related | `INFORMATION_ARCHITECTURE.md` (structure and routes), `COMPONENT_SPECIFICATION.md`, `design/previews/README.md` |
-| Last updated | 2026-12-08 (AI-01 and MU-01 removed) |
+| Last updated | 2026-12-09 (UI refinement note) |
 
 Wireframe codes: **P-** panel (7-inch), **M-** iPhone, **D-** desktop, **S-** power states, **V-** visualization studies. "—" means not wireframed in Phase 3B; the screen follows the patterns of the listed sibling. **Build** is the phase in which the screen is first built (4 = prototype with simulator; later phases add real data).
 
 Every screen must define five states (`DESIGN_DIRECTION.md` §6.5): **loading** (layout-matching skeleton), **empty**, **error**, **offline** (client lost the server) and **partial** (some devices offline).
 
 As built in Phase 4 (M9): **loading** is the boot screen ("ROOM OS · Starting…"), "Loading…" in lists that fetch on open, and a static bar while a screen downloads on first visit (skeletons were not needed: the simulator answers in milliseconds; revisit with Phase 5 timings). **Offline** is one app-wide banner (`LinkBanner`: last known state with its time, Try again, requests refused with "Not connected to ROOM OS, so nothing was sent.", a full reload on reconnect) rather than per-screen variants. **Error** is per list where a request can fail (climate history, routine history, Diagnostics log), the boot error with Try again, and a route-level "This screen could not be opened" with Reload and Go to Home. **Partial** is per device (offline cards, sheets and hub outages).
+
+> **UI refinement (2026-12-09, awaiting owner review; record `docs/phases/PHASE-05-UI-REFINEMENT.md`).** Removed screens: first-run setup, sign-in, the PIN dialog, More, and the Home greeting, scene, next-routine and activity widgets. Customize became **Settings → Appearance**, Diagnostics became **Settings → Diagnostics**. Battery and administrative screens are deferred. Where this inventory differs, the refinement wins.
 
 ---
 

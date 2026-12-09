@@ -5,6 +5,26 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed — UI refinement (owner request 2026-12-09; branch `phase-5/ui-refinement`, awaiting review)
+
+- **Home** shows only the bedroom view (now about 58 % of the panel), master power as one slim row, and the seven lights, each with a name button, a **horizontal brightness slider** and a power switch. No scrolling on the 1280 × 720 panel or the compact panel at standard text size.
+- **Brightness sliders** for every dimmable light, on Home and in the light sheet: the percentage is shown; stepped IR/RF lights snap to their remote's levels and send once on release; Bluetooth lights send at most every 150 ms while dragging; nothing is sent when a release changes nothing; an unknown state shows an empty track. The brightness stepper is gone.
+- **Top bar** on the panel, tablet and desktop: navigation, the Simulation indicator, **temperature and humidity**, and the clock. Icons only on the compact panel and with larger text.
+- **Settings** has General, **Appearance** (was Customize) and **Diagnostics** tabs; old addresses redirect.
+- Clutter removed: per-row status tags replaced by one footnote; notes appear only for sending, offline, unknown, failed or an effect.
+- A portrait kiosk window no longer forces the landscape panel layout.
+
+### Removed — UI refinement
+
+- Home scene cards, next-routine card, activity widget and greeting (scenes stay on **Scenes**).
+- **Owner PIN**, PIN-protected settings, **sign-in** and **first-run setup** screens; the **More** screen. The backend's PIN code is unchanged and unused (backend work paused).
+- Deferred, with no UI for now: battery status, battery settings and simulator, restart, shut down, updates, backup and restore, reset, manual clock.
+
+### Fixed — UI refinement
+
+- `useNow` re-subscribed on every render, which could loop ("Maximum update depth exceeded").
+- The simulator's demo start no longer stores a PIN.
+
 ### Added — Phase 5: Production backend (simulation only; branch `phase-5/backend`, awaiting approval)
 
 - **Backend service** (`backend/`, version 0.5.0): Python 3.11, FastAPI, Uvicorn, Pydantic v2 and SQLite (WAL) with versioned migrations; JSON logs; `uv` lockfile; ruff, mypy `--strict` and pytest in CI (`.github/workflows/backend.yml`).
