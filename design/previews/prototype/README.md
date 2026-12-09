@@ -1,92 +1,80 @@
-# ROOM OS — Phase 4 prototype screenshots
+# ROOM OS — prototype screenshots (UI refinement)
 
-Captured from the working prototype by `npm run screenshots` (in `frontend/`). Every image shows **placeholder artwork and simulated devices**: nothing here is the real bedroom, real hardware or a measurement on the Raspberry Pi. The time is fixed at 19:42 so the set is repeatable.
+Captured from the working prototype by `npm run screenshots` (in `frontend/`). Every image shows **placeholder artwork and simulated devices**: nothing here is the real bedroom, real hardware or a measurement on the Raspberry Pi. The time is fixed at 19:42 so the set is repeatable. Touchscreen images are at the kiosk scale (1280 × 720 physical pixels for the main set).
 
 These are still pictures. The interactive prototype is reviewed through the private preview or the local development server (`frontend/README.md`).
 
 ## Touchscreen 1280 × 720 (kiosk scale 1.25)
 
-### Home: greeting, four scenes, the climate widget, master power and the placeholder room with hotspots
+### Home: the room view dominates; master power and one row per light (brightness slider with its percentage, power switch); temperature and humidity in the top bar
 
-![Home: greeting, four scenes, the climate widget, master power and the placeholder room with hotspots](panel-01-home.png)
+![Home: the room view dominates; master power and one row per light (brightness slider with its percentage, power switch); temperature and humidity in the top bar](panel-01-home.png)
+
+### Tapping a light opens its full controls: an RF ceiling light with a stepped brightness slider (10 levels, assumed state) and white presets
+
+![Tapping a light opens its full controls: an RF ceiling light with a stepped brightness slider (10 levels, assumed state) and white presets](panel-02-home-light-rf.png)
+
+### Tapping the bed strip in the room opens its controls: continuous brightness, colour and white (confirmed state)
+
+![Tapping the bed strip in the room opens its controls: continuous brightness, colour and white (confirmed state)](panel-03-home-light-ble.png)
 
 ### Devices: all seven simulated lights with transport, confidence and SIM tags; groups and master power
 
-![Devices: all seven simulated lights with transport, confidence and SIM tags; groups and master power](panel-02-devices.png)
+![Devices: all seven simulated lights with transport, confidence and SIM tags; groups and master power](panel-04-devices.png)
 
-### Device sheet for the BLE strip: controls built from its capabilities
+### A one-way IR light: assumed state, five-level brightness slider and the remote’s preset colours
 
-![Device sheet for the BLE strip: controls built from its capabilities](panel-03-device-sheet.png)
+![A one-way IR light: assumed state, five-level brightness slider and the remote’s preset colours](panel-05-device-sheet-ir.png)
 
-### Device sheet for a one-way IR light: assumed state, stepped brightness and preset colours
+### Scenes (now only here, not on Home): run at once with Undo, favourites, edit and capture
 
-![Device sheet for a one-way IR light: assumed state, stepped brightness and preset colours](panel-04-device-sheet-ir.png)
-
-### Scenes: run at once with Undo, favourites, edit and capture
-
-![Scenes: run at once with Undo, favourites, edit and capture](panel-05-scenes.png)
+![Scenes (now only here, not on Home): run at once with Undo, favourites, edit and capture](panel-06-scenes.png)
 
 ### Scene editor: per-light settings and a no-send room preview
 
-![Scene editor: per-light settings and a no-send room preview](panel-06-scene-editor.png)
+![Scene editor: per-light settings and a no-send room preview](panel-07-scene-editor.png)
 
 ### Routines: next run, status, test run and pause
 
-![Routines: next run, status, test run and pause](panel-07-routines.png)
+![Routines: next run, status, test run and pause](panel-08-routines.png)
 
 ### Routine editor: when, only if, then, options
 
-![Routine editor: when, only if, then, options](panel-08-routine-editor.png)
+![Routine editor: when, only if, then, options](panel-09-routine-editor.png)
 
 ### Climate: simulated temperature and humidity, comfort ranges and 24 h history
 
-![Climate: simulated temperature and humidity, comfort ranges and 24 h history](panel-09-climate.png)
+![Climate: simulated temperature and humidity, comfort ranges and 24 h history](panel-10-climate.png)
 
-### Customize: accent, motion, text size, contrast, Home layout and units
+### Settings › General (no PIN): display and sleep, room and time, units, about
 
-![Customize: accent, motion, text size, contrast, Home layout and units](panel-10-customize.png)
+![Settings › General (no PIN): display and sleep, room and time, units, about](panel-11-settings.png)
 
-### More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model
+### Settings › Appearance: accent, motion, text size, contrast and room view
 
-![More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model](panel-11-more.png)
+![Settings › Appearance: accent, motion, text size, contrast and room view](panel-12-settings-appearance.png)
 
-### Settings locked behind the owner PIN
+### Settings › Diagnostics: system, hubs, lights, activity and labelled simulator controls
 
-![Settings locked behind the owner PIN](panel-12-settings-locked.png)
+![Settings › Diagnostics: system, hubs, lights, activity and labelled simulator controls](panel-13-settings-diagnostics.png)
 
-### Owner PIN pad (demo PIN 1234 in the simulation)
+### Simulated RF bridge outage on Home: the four ceiling lights say Offline and their sliders are disabled
 
-![Owner PIN pad (demo PIN 1234 in the simulation)](panel-13-pin.png)
-
-### Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system
-
-![Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system](panel-14-settings.png)
-
-### Diagnostics with labelled simulator controls
-
-![Diagnostics with labelled simulator controls](panel-15-diagnostics.png)
-
-### First-run setup: welcome
-
-![First-run setup: welcome](panel-16-setup.png)
+![Simulated RF bridge outage on Home: the four ceiling lights say Offline and their sliders are disabled](panel-14-fault.png)
 
 ### Link to ROOM OS lost: last known state, requests refused, Try again
 
-![Link to ROOM OS lost: last known state, requests refused, Try again](panel-17-link-lost.png)
-
-### Simulated RF bridge outage: four ceiling lights offline, partial master power
-
-![Simulated RF bridge outage: four ceiling lights offline, partial master power](panel-18-fault.png)
+![Link to ROOM OS lost: last known state, requests refused, Try again](panel-15-link-lost.png)
 
 ### Screen sleep: ambient clock after two minutes idle (the next touch only wakes)
 
-![Screen sleep: ambient clock after two minutes idle (the next touch only wakes)](panel-19-ambient.png)
+![Screen sleep: ambient clock after two minutes idle (the next touch only wakes)](panel-16-ambient.png)
 
 ## Touchscreen fallback 1280 × 720 at scale 1.5 (853 × 480)
 
-### Home at the compact fallback scale
+### Home at the compact fallback scale (icon-only navigation, 50 px = 9 mm rows)
 
-![Home at the compact fallback scale](compact-01-home.png)
+![Home at the compact fallback scale (icon-only navigation, 50 px = 9 mm rows)](compact-01-home.png)
 
 ### Devices at the compact fallback scale
 
@@ -94,17 +82,17 @@ These are still pictures. The interactive prototype is reviewed through the priv
 
 ## iPhone portrait (390 × 844)
 
-### Home on an iPhone
+### Home on an iPhone: room, climate, master power and light rows
 
-![Home on an iPhone](phone-01-home.png)
+![Home on an iPhone: room, climate, master power and light rows](phone-01-home.png)
+
+### Light controls on an iPhone
+
+![Light controls on an iPhone](phone-02-home-light.png)
 
 ### Devices on an iPhone
 
-![Devices on an iPhone](phone-02-devices.png)
-
-### Device sheet on an iPhone
-
-![Device sheet on an iPhone](phone-03-device-sheet.png)
+![Devices on an iPhone](phone-03-devices.png)
 
 ### Scenes on an iPhone
 
@@ -114,13 +102,13 @@ These are still pictures. The interactive prototype is reviewed through the priv
 
 ![Routines on an iPhone](phone-05-routines.png)
 
-### Climate on an iPhone
+### Climate on an iPhone (from the climate chip on Home)
 
-![Climate on an iPhone](phone-06-climate.png)
+![Climate on an iPhone (from the climate chip on Home)](phone-06-climate.png)
 
-### More on an iPhone
+### Settings on an iPhone
 
-![More on an iPhone](phone-07-more.png)
+![Settings on an iPhone](phone-07-settings.png)
 
 ## iPhone landscape (844 × 390)
 
