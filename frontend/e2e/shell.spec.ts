@@ -40,6 +40,14 @@ test.describe('application shell', () => {
     const bar = page.locator('.topbar')
     await expect(bar.getByRole('navigation', { name: 'Main' })).toBeVisible()
     await expect(page.locator('.rail')).toHaveCount(0)
+    if (mode === 'panel' && (await page.locator('html').getAttribute('data-compact')) !== 'true') {
+      // The standard 1280 × 720 touchscreen keeps both the icon and the word on every tab.
+      const items = bar.locator('.nav-item')
+      for (let i = 0; i < (await items.count()); i++) {
+        await expect(items.nth(i).locator('svg')).toBeVisible()
+        await expect(items.nth(i).locator('.nav-item__label')).toBeVisible()
+      }
+    }
     // Screen-reader-only words sit between the visible values; browsers may add spaces there.
     const climate = bar.getByRole('link', { name: /^Climate:\s+\S+ °F\s*,\s*humidity\s+\d+ %/ })
     await expect(climate).toBeVisible()

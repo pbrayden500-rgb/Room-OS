@@ -28,7 +28,6 @@ Useful URL options (put them before the `#`):
 | -------------- | ----------------------------------------------------------------------- |
 | `?kiosk=1`     | Raspberry Pi kiosk behaviour: idle sleep, night dimming, on-screen keys |
 | `?frame=panel` | Shows the 1024 × 576 touchscreen layout scaled to fit this screen       |
-| `?setup=skip`  | Marks the simulated room as set up (kept for tests; sets no PIN)        |
 | `?seed=7`      | Makes the simulator repeatable (tests use it)                           |
 
 The simulator saves its state in this browser's local storage. Clearing this site's data starts again.
@@ -44,7 +43,7 @@ cd backend && uv sync && uv run room-os
 cd frontend && npm run dev:backend
 ```
 
-The app no longer shows setup, sign-in or a PIN. The service still contains its Phase 5 PIN and session code, unused while no PIN is set; backend changes are paused until the UI refinement is reviewed. By default the service accepts only this computer (loopback); reaching it from phones on the home network is open question Q-33. If the app cannot reach the room controls, it says so and offers **Try again**.
+There is no setup, sign-in or PIN, in the app or the service. The service accepts this computer and devices on the home network, and refuses everything else (see `backend/README.md`, "Who can use it"). If it refuses a screen, the start screen says so and why; if it cannot be reached, the app says so and offers **Try again**.
 
 To try the production arrangement, build with `npm run build:pi` (output in `dist-pi/`) and start the service with `ROOMOS_STATIC_DIR=../frontend/dist-pi`; the service then serves the app itself on one address.
 

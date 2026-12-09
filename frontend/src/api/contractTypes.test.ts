@@ -40,7 +40,6 @@ const checks = {
   ClimateReading: same<Same<S['ClimateReading'], Z.ClimateReading>>(),
   LogEntry: same<Same<S['LogEntry'], Z.LogEntry>>(),
   UpdateInfo: same<Same<S['UpdateInfo'], Z.UpdateInfo>>(),
-  SetupData: same<Same<S['SetupData'], Z.SetupData>>(),
   ApiErrorBody: same<Same<S['ApiErrorBody'], Z.ApiErrorBody>>(),
   RoomManifest: same<Same<S['RoomManifest'], RoomManifest>>(),
   Snapshot: same<Same<S['Snapshot'], Snapshot>>(),

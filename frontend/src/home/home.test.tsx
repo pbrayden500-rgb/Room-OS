@@ -93,7 +93,7 @@ describe('Home', () => {
       expect(s).toHaveAttribute('aria-valuemax', String(d.capabilities.brightness.max))
     }
     act(() => patchState('L-04', { power: true, brightness: 70, confidence: 'assumed' }))
-    expect(slider('Central ceiling 1')).toHaveAttribute('aria-valuetext', '70%')
+    expect(slider('Ceiling 1')).toHaveAttribute('aria-valuetext', '70%')
     expect(within(row('L-04')).getByText('70%')).toBeInTheDocument()
   })
 
@@ -101,7 +101,7 @@ describe('Home', () => {
     patchState('L-04', { power: true, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Central ceiling 1') // RF: 10 levels from 10 to 100
+    const s = slider('Ceiling 1') // RF: 10 levels from 10 to 100
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(63, 10, 100) })
     fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(66, 10, 100) })
     fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(84, 10, 100) })
@@ -144,7 +144,7 @@ describe('Home', () => {
     patchState('L-04', { power: true, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Central ceiling 1')
+    const s = slider('Ceiling 1')
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(50, 10, 100) })
     fireEvent.pointerUp(s, { pointerId: 1 })
     expect(send).not.toHaveBeenCalled()
@@ -154,7 +154,7 @@ describe('Home', () => {
     patchState('L-04', { power: false, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Central ceiling 1')
+    const s = slider('Ceiling 1')
     expect(s).toHaveAttribute('aria-valuetext', '50% (not in use)')
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(50, 10, 100) })
     fireEvent.pointerUp(s, { pointerId: 1 })
@@ -184,7 +184,7 @@ describe('Home', () => {
     patchState('L-06', { online: false })
     renderHome()
     expect(within(row('L-06')).getByText('Offline')).toBeInTheDocument()
-    expect(slider('Desk ceiling')).toHaveAttribute('aria-disabled', 'true')
+    expect(slider('Desk')).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('opens a light’s full controls from its name', () => {

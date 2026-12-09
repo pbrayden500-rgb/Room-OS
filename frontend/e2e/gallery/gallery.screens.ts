@@ -94,7 +94,7 @@ const SHOTS: Shot[] = [
     device: 'panel',
     route: '/',
     kiosk: true,
-    act: openFromHome('Desk ceiling'),
+    act: openFromHome('Desk'),
     caption:
       'Tapping a light opens its full controls: an RF ceiling light with a stepped brightness slider (10 levels, assumed state) and white presets',
   },

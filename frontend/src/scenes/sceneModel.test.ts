@@ -100,6 +100,18 @@ describe('scene model', () => {
     expect(actions.find((a) => a.deviceId === 'L-04')!.patch).toEqual({ power: false })
   })
 
+  it('never captures an effect the light does not declare', () => {
+    const strip = dev('L-03')
+    const on = { ...stateForAction(strip, { power: true, brightness: 50 }, AT) }
+    const odd = { ...on, mode: 'effect' as const, effect: 'not-a-govee-effect' }
+    const { actions } = captureActions([strip], { 'L-03': odd })
+    expect(actions[0]!.patch).toEqual({ power: true, brightness: 50 })
+    const real = { ...on, mode: 'effect' as const, effect: 'rainbow' }
+    expect(captureActions([strip], { 'L-03': real }).actions[0]!.patch).toMatchObject({
+      effect: 'rainbow',
+    })
+  })
+
   it('keeps colour, white and effect exclusive and snaps to the device', () => {
     const strip = dev('L-03')
     let p = mergePatch(

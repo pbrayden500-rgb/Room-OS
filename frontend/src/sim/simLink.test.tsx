@@ -18,7 +18,6 @@ beforeEach(async () => {
   useRoom.getState().reset()
   useNotices.setState({ items: [] })
   sim = new SimApi({ persist: false, timers: false, seed: 5, latencyScale: 0 })
-  sim.sim.completeDemoSetup()
   api = withSimLink(sim)
   setApi(api)
   await useRoom.getState().connect(api)

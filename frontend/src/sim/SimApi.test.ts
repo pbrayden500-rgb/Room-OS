@@ -405,62 +405,22 @@ describe('routines and the clock', () => {
   })
 })
 
-describe('owner PIN and protected actions', () => {
-  // The UI no longer sets or asks for a PIN (UI refinement); the contract keeps these
-  // methods to match the paused backend, and with no PIN set they accept any value.
-  it('sets no PIN for the demo room, so protected actions are open', async () => {
-    const { api } = make()
-    api.sim.completeDemoSetup()
-    expect(api.snapshot().system).toMatchObject({ setupComplete: true, pinSet: false })
-    expect(await api.verifyPin('0')).toBe(true)
-  })
-
-  it('locks PIN entry for 60 s after five wrong attempts', async () => {
-    const { api } = make()
-    api.setPin('1234')
-    expect(await api.verifyPin('1234')).toBe(true)
-    for (let i = 0; i < 5; i++) expect(await api.verifyPin('0000')).toBe(false)
-    await expect(api.verifyPin('1234')).rejects.toMatchObject({ code: 'rate_limited' })
-    vi.advanceTimersByTime(61_000)
-    expect(await api.verifyPin('1234')).toBe(true)
-  })
-
-  it('protects restart, import and reset with the PIN', async () => {
-    const { api } = make()
-    await api.completeSetup({
-      homeName: 'Bedroom',
-      ownerName: '',
-      pin: '4321',
-      temperatureUnit: 'C',
-      clock: '24h',
-      sleepAfterWallSec: 120,
-      ambientClock: true,
-    })
-    expect(api.snapshot().system).toMatchObject({ setupComplete: true, pinSet: true })
-    await expect(api.restart('1111')).rejects.toMatchObject({ code: 'forbidden' })
-    await expect(api.resetAll('1111')).rejects.toMatchObject({ code: 'forbidden' })
-    await api.changePin('4321', '98765')
-    expect(await api.verifyPin('98765')).toBe(true)
-  })
-})
-
 describe('configuration, room versions and persistence', () => {
   it('exports and imports configuration with validation', async () => {
     const { api } = make()
-    api.sim.completeDemoSetup()
     const json = await api.exportConfig()
     const cfg = JSON.parse(json) as { scenes: Array<{ name: string }>; simulated: boolean }
     expect(cfg.simulated).toBe(true)
     cfg.scenes[0]!.name = 'Play'
-    await api.importConfig(JSON.stringify(cfg), '1234')
+    await api.importConfig(JSON.stringify(cfg))
     expect(api.snapshot().scenes[0]!.name).toBe('Play')
-    await expect(api.importConfig('{nope', '1234')).rejects.toMatchObject({ code: 'invalid' })
-    await expect(
-      api.importConfig(JSON.stringify({ format: 'other' }), '1234'),
-    ).rejects.toMatchObject({ code: 'invalid' })
+    await expect(api.importConfig('{nope')).rejects.toMatchObject({ code: 'invalid' })
+    await expect(api.importConfig(JSON.stringify({ format: 'other' }))).rejects.toMatchObject({
+      code: 'invalid',
+    })
     const bad = JSON.parse(json) as { groups: Array<{ deviceIds: string[] }> }
     bad.groups[0]!.deviceIds.push('L-99')
-    await expect(api.importConfig(JSON.stringify(bad), '1234')).rejects.toMatchObject({
+    await expect(api.importConfig(JSON.stringify(bad))).rejects.toMatchObject({
       code: 'invalid',
     })
   })
@@ -496,7 +456,7 @@ describe('configuration, room versions and persistence', () => {
     expect(b.snapshot().devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
   })
 
-  it('keeps data saved before the assistant and music sync were removed', async () => {
+  it('keeps data saved before the assistant, music sync and PIN were removed', async () => {
     const a = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
     await a.updateDevice('L-04', { name: 'Big light' })
     a.flush()
@@ -511,21 +471,23 @@ describe('configuration, room versions and persistence', () => {
     for (const d of old.devices) d.capabilities.music = 'none'
     old.states['L-03']!.source = 'music'
     old.log.push({ ...old.log[0]!, category: 'assistant' })
+    old.settings.pinOnPanel = true // the owner PIN and setup were removed later
+    Object.assign(old, { pin: 'ab12', setupComplete: true })
     writeJson('sim.old', old)
     const b = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
     const snap = b.snapshot()
     expect(Snapshot.safeParse(snap).success).toBe(true)
     expect(snap.devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
     expect('assistant' in snap.settings).toBe(false)
+    expect('pinOnPanel' in snap.settings).toBe(false)
     expect(snap.devices.every((d) => !('music' in d.capabilities))).toBe(true)
   })
 
   it('imports a configuration file exported before the assistant was removed', async () => {
     const { api } = make()
-    api.sim.completeDemoSetup()
     const cfg = JSON.parse(await api.exportConfig()) as { settings: Record<string, unknown> }
     cfg.settings.assistant = { enabled: false }
-    await api.importConfig(JSON.stringify(cfg), '1234')
+    await api.importConfig(JSON.stringify(cfg))
     expect(Settings.safeParse(api.snapshot().settings).success).toBe(true)
   })
 })

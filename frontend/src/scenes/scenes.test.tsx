@@ -143,7 +143,7 @@ describe('scene editor', () => {
   it('edits one light with only the controls it supports, and previews without sending', async () => {
     renderAt('/scenes/scene-study')
     const send = vi.spyOn(api, 'sendCommand')
-    // Central ceiling 1 is selected: an RF light with stepped brightness and white presets.
+    // Ceiling 1 is selected: an RF light with stepped brightness and white presets.
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Brightness' }), { key: 'ArrowLeft' })
     expect(screen.getByText('On · 70% · 4000 K')).toBeInTheDocument()
     expect(screen.queryByRole('slider', { name: 'Colour' })).toBeNull()

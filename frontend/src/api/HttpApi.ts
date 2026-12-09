@@ -8,7 +8,8 @@
  *   delivered right after it, so an older snapshot never overwrites a newer event.
  * - While the link is not `online`, requests fail at once with `offline`, as in the
  *   simulator; nothing is queued in the browser to run later.
- * - Sign-in uses an HttpOnly session cookie set by the service; this code never sees it.
+ * - There is no sign-in: the service accepts requests only from the home network and its own
+ *   pages; a refused screen gets `forbidden`, explained on the start screen.
  * - Every snapshot and event is validated against the Zod contract before the UI sees it.
  */
 import {
@@ -37,7 +38,6 @@ import {
   type Scene,
   type SceneActivation,
   type Settings,
-  type SetupData,
   type StateCorrection,
   type SystemStatus,
   type UpdateInfo,
@@ -45,11 +45,10 @@ import {
 import type { components } from './openapi'
 
 type Schemas = components['schemas']
-export type ClientKind = Schemas['SignInRequest']['kind']
 
 export const OFFLINE_MESSAGE = 'Not connected to ROOM OS, so nothing was sent.'
 /** WebSocket close codes used by the service (backend/src/roomos/api/ws.py). */
-export const CLOSE = { unauthenticated: 4401, forbidden: 4403, tooSlow: 4408, restart: 4503 }
+export const CLOSE = { tooSlow: 4408, restart: 4503 }
 /** Reconnect delays in ms: quick at first (a service restart takes about a second). */
 const BACKOFF_MS = [300, 700, 1500, 3000, 5000, 10_000]
 /** The first connection gives up after this long so the start screen can say why. */
@@ -96,7 +95,6 @@ export class HttpApi implements RoomApi {
   private readonly WS: typeof WebSocket
   private readonly listeners = new Set<(e: ApiEvent) => void>()
   private readonly linkListeners = new Set<(l: LinkState) => void>()
-  private readonly authListeners = new Set<(message: string) => void>()
 
   private ws: WebSocket | null = null
   private lastSeq = 0
@@ -131,12 +129,6 @@ export class HttpApi implements RoomApi {
   onLinkChange(listener: (link: LinkState) => void): () => void {
     this.linkListeners.add(listener)
     return () => this.linkListeners.delete(listener)
-  }
-
-  /** Called when this browser is (or becomes) signed out; the UI shows the sign-in screen. */
-  onAuthRequired(listener: (message: string) => void): () => void {
-    this.authListeners.add(listener)
-    return () => this.authListeners.delete(listener)
   }
 
   private setLink(link: LinkState) {
@@ -209,7 +201,7 @@ export class HttpApi implements RoomApi {
     }
     this.ws = ws
     ws.onmessage = (m) => this.onMessage(ws, m.data)
-    ws.onclose = (e) => this.onClose(ws, e.code, e.reason)
+    ws.onclose = () => this.onClose(ws)
     ws.onerror = () => {
       // onclose follows and decides what to do.
     }
@@ -272,25 +264,43 @@ export class HttpApi implements RoomApi {
     else this.deliver(parsed.data)
   }
 
-  private onClose(ws: WebSocket, code: number, reason: string) {
+  private onClose(ws: WebSocket) {
     if (ws !== this.ws) return
     this.ws = null
     this.stopPing()
     this.pendingSnapshot = null
     this.releaseHeld(Number.MAX_SAFE_INTEGER) // drop held events: a fresh snapshot follows
     if (this.stopped) return
-    if (code === CLOSE.unauthenticated || code === CLOSE.forbidden) {
-      const err = apiError(
-        code === CLOSE.unauthenticated ? 'unauthenticated' : 'forbidden',
-        reason || (code === CLOSE.unauthenticated ? 'Sign in to ROOM OS.' : 'Not allowed.'),
-      )
-      this.setLink('offline')
-      if (this.waiters.length) this.failWaiters(err)
-      else if (code === CLOSE.unauthenticated) this.authListeners.forEach((l) => l(err.message))
-      if (!this.waiters.length && code === CLOSE.forbidden)
-        this.authListeners.forEach((l) => l(err.message))
+    if (this.waiters.length && !this.everConnected) {
+      // The first connection failed. The service refuses a refused upgrade before accepting
+      // it, which a browser reports only as a failed connection, so ask over HTTP why.
+      void this.refusal().then((refused) => {
+        if (refused && this.waiters.length) {
+          this.setLink('offline')
+          this.failWaiters(refused)
+        } else this.retryFirstConnect()
+      })
       return
     }
+    this.scheduleReconnect()
+  }
+
+  /** The service's reason for refusing this screen (403), or null if it is just unreachable. */
+  private async refusal(): Promise<ApiError | null> {
+    try {
+      const res = await this.fetchFn(`${this.base}/health`, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+      if (res.status !== 403) return null
+      const parsed = ApiErrorBody.safeParse(await res.json().catch(() => null))
+      return parsed.success ? new ApiError(parsed.data) : apiError('forbidden', 'Not allowed.')
+    } catch {
+      return null
+    }
+  }
+
+  private retryFirstConnect() {
+    if (this.stopped) return
     if (
       this.waiters.length &&
       !this.everConnected &&
@@ -376,7 +386,6 @@ export class HttpApi implements RoomApi {
     try {
       res = await this.fetchFn(this.base + path, {
         method,
-        credentials: 'same-origin',
         headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -396,7 +405,6 @@ export class HttpApi implements RoomApi {
     } catch {
       err = apiError('rejected', `ROOM OS refused the request (HTTP ${res.status}).`)
     }
-    if (err.code === 'unauthenticated') this.authListeners.forEach((l) => l(err.message))
     throw err
   }
 
@@ -413,27 +421,6 @@ export class HttpApi implements RoomApi {
 
   private static id(s: string): string {
     return encodeURIComponent(s)
-  }
-
-  // ---- access -------------------------------------------------------------------------------
-  /** Makes this browser a trusted ROOM OS screen (owner PIN once; cookie kept by the browser). */
-  async signIn(pin: string, kind: ClientKind = 'personal'): Promise<void> {
-    const body: Schemas['SignInRequest'] = { pin, kind }
-    await this.raw('POST', '/auth/session', body)
-  }
-
-  async signOut(): Promise<void> {
-    await this.raw('DELETE', '/auth/session')
-  }
-
-  async authStatus(): Promise<Schemas['AuthStatus']> {
-    return (await (await this.raw('GET', '/auth/status')).json()) as Schemas['AuthStatus']
-  }
-
-  /** Ends the owner unlock on the service (the UI locked, or the timer ran out). */
-  async lockOwner(): Promise<void> {
-    if (this.link !== 'online') return
-    await this.raw('POST', '/auth/lock').catch(() => undefined)
   }
 
   // ---- RoomApi ------------------------------------------------------------------------------
@@ -511,23 +498,8 @@ export class HttpApi implements RoomApi {
     return this.call('PUT', '/settings', settings)
   }
 
-  async verifyPin(pin: string): Promise<boolean> {
-    const body: Schemas['PinRequest'] = { pin }
-    const r = await this.call<Schemas['PinResult']>('POST', '/auth/pin', body)
-    return r.ok
-  }
-
-  async changePin(currentPin: string, newPin: string): Promise<void> {
-    const body: Schemas['ChangePinRequest'] = { currentPin, newPin }
-    await this.call('PUT', '/auth/pin', body)
-  }
-
-  async completeSetup(data: SetupData): Promise<void> {
-    await this.call('POST', '/setup', data)
-  }
-
-  setClock(isoTime: string, pin: string): Promise<SystemStatus> {
-    const body: Schemas['ClockRequest'] = { pin, time: isoTime }
+  setClock(isoTime: string): Promise<SystemStatus> {
+    const body: Schemas['ClockRequest'] = { time: isoTime }
     return this.call('PUT', '/system/clock', body)
   }
 
@@ -539,16 +511,12 @@ export class HttpApi implements RoomApi {
     return this.call('GET', '/system/update')
   }
 
-  applyUpdate(pin: string): Promise<UpdateInfo> {
-    return this.call('POST', '/system/update', { pin })
+  async restart(): Promise<void> {
+    await this.call('POST', '/system/restart')
   }
 
-  async restart(pin: string): Promise<void> {
-    await this.call('POST', '/system/restart', { pin })
-  }
-
-  async shutdown(pin: string): Promise<void> {
-    await this.call('POST', '/system/shutdown', { pin })
+  async shutdown(): Promise<void> {
+    await this.call('POST', '/system/shutdown')
   }
 
   async exportConfig(): Promise<string> {
@@ -556,7 +524,7 @@ export class HttpApi implements RoomApi {
     return JSON.stringify(data, null, 2)
   }
 
-  async importConfig(json: string, pin: string): Promise<void> {
+  async importConfig(json: string): Promise<void> {
     let config: unknown
     try {
       config = JSON.parse(json)
@@ -565,11 +533,7 @@ export class HttpApi implements RoomApi {
     }
     if (typeof config !== 'object' || config === null || Array.isArray(config))
       throw apiError('invalid', 'That file is not a ROOM OS configuration.')
-    await this.call('PUT', '/config', { pin, config })
-  }
-
-  async resetAll(pin: string): Promise<void> {
-    await this.call('POST', '/system/reset', { pin })
+    await this.call('PUT', '/config', { config })
   }
 }
 

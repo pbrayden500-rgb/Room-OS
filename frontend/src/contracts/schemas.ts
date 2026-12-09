@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 
-export const CONTRACT_VERSION = '0.3.0'
+export const CONTRACT_VERSION = '0.4.0'
 
 // ---- Primitives -------------------------------------------------------------
 export const DeviceId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)
@@ -60,7 +60,6 @@ export const ErrorCode = z.enum([
   'forbidden',
   'conflict',
   /** Not signed in (HTTP 401): this browser needs the owner PIN once. */
-  'unauthenticated',
   /** Too many requests or PIN attempts (HTTP 429); try again shortly. */
   'rate_limited',
 ])
@@ -107,7 +106,7 @@ export const Capabilities = z.strictObject({
 
 export const Device = z.strictObject({
   id: DeviceId,
-  /** Editable, location-based display name, e.g. "Desk ceiling". */
+  /** Editable, location-based display name, e.g. "Desk". */
   name: Name,
   location: z.string().max(40),
   kind: z.literal('light'),
@@ -348,7 +347,6 @@ export const Settings = z.strictObject({
     clock: z.enum(['12h', '24h']),
   }),
   /** Ask for the owner PIN on the panel before editing and settings. */
-  pinOnPanel: z.boolean(),
   sun: z.strictObject({
     sunrise: HHMM,
     sunset: HHMM,
@@ -384,8 +382,6 @@ export const SystemStatus = z.strictObject({
     minutesRemaining: z.int().min(0).nullable(),
   }),
   hubs: z.array(Hub),
-  setupComplete: z.boolean(),
-  pinSet: z.boolean(),
   routinesHeld: z.boolean(),
   startedAt: IsoTime,
 })
@@ -412,16 +408,6 @@ export const UpdateInfo = z.strictObject({
   available: z.string().max(40).nullable(),
   notes: z.string().max(500),
   simulated: z.boolean(),
-})
-
-export const SetupData = z.strictObject({
-  homeName: Name,
-  ownerName: z.string().trim().max(40),
-  pin: z.string().regex(/^\d{4,8}$/),
-  temperatureUnit: z.enum(['C', 'F']),
-  clock: z.enum(['12h', '24h']),
-  sleepAfterWallSec: z.int().min(0).max(3600),
-  ambientClock: z.boolean(),
 })
 
 // ---- Inferred types ---------------------------------------------------------------
@@ -462,4 +448,3 @@ export type SystemStatus = z.infer<typeof SystemStatus>
 export type ClimateReading = z.infer<typeof ClimateReading>
 export type LogEntry = z.infer<typeof LogEntry>
 export type UpdateInfo = z.infer<typeof UpdateInfo>
-export type SetupData = z.infer<typeof SetupData>

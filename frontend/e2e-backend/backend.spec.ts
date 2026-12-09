@@ -2,19 +2,13 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
  * The real service with the real browser client. Tests run in order on one database:
- * the panel opens straight on Home (no setup, PIN or sign-in), controls, °F/12h defaults,
- * and recovery after a service restart.
- *
- * The service itself is unchanged (backend work is paused for the UI review): it still has
- * its PIN and session code, but with no PIN set it lets a local client in without signing
- * in, and its old `pin` fields accept any value. The UI never sends one.
+ * the panel opens straight on Home (there is no setup, PIN or sign-in), controls, °F/12h
+ * defaults, recovery after a service restart, and the local-network protections that
+ * replace sign-in (cross-site requests and foreign pages are refused).
  */
 test.describe.configure({ mode: 'serial' })
 
-/** Any non-empty value satisfies the service's legacy `pin` field while no PIN is set. */
-const NO_PIN = '0'
-
-/** The wall panel: one browser that keeps its session cookie, as the kiosk does. */
+/** The wall panel, as the kiosk opens it. */
 let panel: BrowserContext
 let page: Page
 
@@ -41,10 +35,9 @@ test('the panel opens on Home with no setup, PIN or sign-in, and talks to the se
   await page.goto('/#/')
   await expect(page.locator('.lc-row')).toHaveCount(7)
   await expect(page.getByText(/Welcome to ROOM OS|Sign in to ROOM OS|Owner PIN/)).toHaveCount(0)
-  const status = await (await page.request.get('/api/v1/auth/status')).json()
-  expect(status.setupComplete).toBe(false)
+  expect((await page.request.get('/api/v1/auth/status')).status()).toBe(404) // no sign-in
   const snap = await (await page.request.get('/api/v1/snapshot')).json()
-  expect(snap.system.pinSet).toBe(false)
+  expect(snap.system).not.toHaveProperty('pinSet')
 
   // A Home slider reaches the service: the Bluetooth strip reports its new level back.
   const slider = page.getByRole('slider', { name: 'Bed strip brightness' })
@@ -91,13 +84,13 @@ test('temperature shows in °F and times in 12-hour format by default', async ()
 test('the screen reconnects and resyncs after a service restart', async () => {
   await page.goto('/#/devices')
   const l04 = page.locator('.device-card[data-device="L-04"] .device-card__main')
-  await expect(l04).toHaveAccessibleName(/Central ceiling 1 , Off/)
+  await expect(l04).toHaveAccessibleName(/Ceiling 1 , Off/)
   const before = (await (await page.request.get('/api/v1/snapshot')).json()).system.startedAt
-  const r = await page.request.post('/api/v1/system/restart', { data: { pin: NO_PIN } })
+  const r = await page.request.post('/api/v1/system/restart')
   expect(r.status()).toBe(202)
   // After a restart nothing about a one-way light is assumed: the screen shows that by itself,
   // without a reload, once its WebSocket has reconnected and loaded the fresh snapshot.
-  await expect(l04).toHaveAccessibleName(/Central ceiling 1 , Unknown/, { timeout: 15_000 })
+  await expect(l04).toHaveAccessibleName(/Ceiling 1 , Unknown/, { timeout: 15_000 })
   await expect(page.locator('.link-banner')).toHaveCount(0, { timeout: 15_000 })
   const after = (await (await page.request.get('/api/v1/snapshot')).json()).system.startedAt
   expect(after).not.toBe(before)
@@ -112,4 +105,23 @@ test('a second browser on this computer needs no sign-in either', async ({ brows
   await expect(page.getByText(/Sign in|Owner PIN|locked/)).toHaveCount(0)
   expect(problems).toEqual([])
   await context.close()
+})
+
+test('requests from another website are refused, so a web page cannot work the lights', async ({
+  request,
+}) => {
+  const command = { deviceId: 'L-04', patch: { power: true }, source: 'phone' }
+  const evil = await request.post('/api/v1/commands', {
+    data: command,
+    headers: { Origin: 'http://evil.example' },
+  })
+  expect(evil.status()).toBe(403)
+  expect(await evil.json()).toMatchObject({ code: 'forbidden' })
+  const plain = await request.post('/api/v1/commands', {
+    data: 'power=on',
+    headers: { 'Content-Type': 'text/plain' },
+  })
+  expect(plain.status()).toBe(403) // a form or text body never reaches a handler
+  const nameless = await request.get('/api/v1/health', { headers: { Host: 'rebind.example' } })
+  expect(nameless.status()).toBe(403) // DNS-rebinding defence: unknown host names are refused
 })

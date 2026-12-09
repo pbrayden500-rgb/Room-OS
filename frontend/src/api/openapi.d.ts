@@ -20,123 +20,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Auth Status */
-        get: operations["auth_status_api_v1_auth_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sign In
-         * @description Makes this browser a trusted ROOM OS client (enter the owner PIN once).
-         */
-        post: operations["sign_in_api_v1_auth_session_post"];
-        /** Sign Out */
-        delete: operations["sign_out_api_v1_auth_session_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Sessions */
-        get: operations["list_sessions_api_v1_auth_sessions_get"];
-        put?: never;
-        post?: never;
-        /**
-         * Sign Out Others
-         * @description Signs out every other screen and phone (for example after changing the PIN).
-         */
-        delete: operations["sign_out_others_api_v1_auth_sessions_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/pin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change Pin */
-        put: operations["change_pin_api_v1_auth_pin_put"];
-        /**
-         * Verify Pin
-         * @description Checks the owner PIN. A correct PIN unlocks owner actions for 5 minutes.
-         */
-        post: operations["verify_pin_api_v1_auth_pin_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/lock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Lock Owner */
-        post: operations["lock_owner_api_v1_auth_lock_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete Setup
-         * @description First-run setup. Allowed once, from the ROOM OS touchscreen itself (by default).
-         */
-        post: operations["complete_setup_api_v1_setup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/snapshot": {
         parameters: {
             query?: never;
@@ -474,8 +357,7 @@ export interface paths {
         /** Check Update */
         get: operations["check_update_api_v1_system_update_get"];
         put?: never;
-        /** Apply Update */
-        post: operations["apply_update_api_v1_system_update_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -511,28 +393,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Shutdown */
-        post: operations["shutdown_api_v1_system_shutdown_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         /**
-         * Reset All
-         * @description Erases everything (PIN, sessions, scenes, routines, history) and starts first-run setup.
+         * Shutdown
+         * @description Logged only until Phase 6: nothing is powered off.
          */
-        post: operations["reset_all_api_v1_system_reset_post"];
+        post: operations["shutdown_api_v1_system_shutdown_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -606,7 +471,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "offline" | "hub_offline" | "timeout" | "rejected" | "unsupported" | "invalid" | "state_unknown" | "not_found" | "forbidden" | "conflict" | "unauthenticated" | "rate_limited";
+            code: "offline" | "hub_offline" | "timeout" | "rejected" | "unsupported" | "invalid" | "state_unknown" | "not_found" | "forbidden" | "conflict" | "rate_limited";
             /** Message */
             message: string;
         };
@@ -648,19 +513,6 @@ export interface components {
             /** Height */
             height: number;
         };
-        /** AuthStatus */
-        AuthStatus: {
-            /** Setupcomplete */
-            setupComplete: boolean;
-            /** Authenticated */
-            authenticated: boolean;
-            /** Kind */
-            kind: ("panel" | "personal") | null;
-            /** Owneruntil */
-            ownerUntil: string | null;
-            /** Contractversion */
-            contractVersion: string;
-        };
         /** BrightnessCapability */
         BrightnessCapability: {
             /**
@@ -683,13 +535,6 @@ export interface components {
             colorTemp?: components["schemas"]["ColorTempCapability"];
             effects?: components["schemas"]["EffectsCapability"];
         };
-        /** ChangePinRequest */
-        ChangePinRequest: {
-            /** Currentpin */
-            currentPin: string;
-            /** Newpin */
-            newPin: string;
-        };
         /** ClimateReading */
         ClimateReading: {
             /** Sensorid */
@@ -707,8 +552,6 @@ export interface components {
         ClockRequest: {
             /** Time */
             time: string;
-            /** Pin */
-            pin: string;
         };
         /** ClockStatus */
         ClockStatus: {
@@ -974,8 +817,6 @@ export interface components {
         };
         /** ImportRequest */
         ImportRequest: {
-            /** Pin */
-            pin: string;
             /** Config */
             config: {
                 [key: string]: unknown;
@@ -1143,16 +984,6 @@ export interface components {
             stage: "queued" | "sending" | "verifying";
             /** Since */
             since: string;
-        };
-        /** PinRequest */
-        PinRequest: {
-            /** Pin */
-            pin: string;
-        };
-        /** PinResult */
-        PinResult: {
-            /** Ok */
-            ok: boolean;
         };
         /** PowerCapability */
         PowerCapability: {
@@ -1418,64 +1249,13 @@ export interface components {
             /** Value */
             value: number;
         };
-        /** SessionInfo */
-        SessionInfo: {
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "panel" | "personal";
-            /** Createdat */
-            createdAt: string;
-            /** Lastseenat */
-            lastSeenAt: string;
-            /** Current */
-            current: boolean;
-        };
         /** Settings */
         Settings: {
             /** Homename */
             homeName: string;
             display: components["schemas"]["DisplaySettings"];
             units: components["schemas"]["Units"];
-            /** Pinonpanel */
-            pinOnPanel: boolean;
             sun: components["schemas"]["SunSettings"];
-        };
-        /** SetupData */
-        SetupData: {
-            /** Homename */
-            homeName: string;
-            /** Ownername */
-            ownerName: string;
-            /** Pin */
-            pin: string;
-            /**
-             * Temperatureunit
-             * @enum {string}
-             */
-            temperatureUnit: "C" | "F";
-            /**
-             * Clock
-             * @enum {string}
-             */
-            clock: "12h" | "24h";
-            /** Sleepafterwallsec */
-            sleepAfterWallSec: number;
-            /** Ambientclock */
-            ambientClock: boolean;
-        };
-        /** SignInRequest */
-        SignInRequest: {
-            /** Pin */
-            pin: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "panel" | "personal";
         };
         /** Snapshot */
         Snapshot: {
@@ -1525,7 +1305,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "offline" | "hub_offline" | "timeout" | "rejected" | "unsupported" | "invalid" | "state_unknown" | "not_found" | "forbidden" | "conflict" | "unauthenticated" | "rate_limited";
+            code: "offline" | "hub_offline" | "timeout" | "rejected" | "unsupported" | "invalid" | "state_unknown" | "not_found" | "forbidden" | "conflict" | "rate_limited";
             /** Message */
             message: string;
             /** At */
@@ -1590,10 +1370,6 @@ export interface components {
             power: components["schemas"]["PowerStatus"];
             /** Hubs */
             hubs: components["schemas"]["Hub"][];
-            /** Setupcomplete */
-            setupComplete: boolean;
-            /** Pinset */
-            pinSet: boolean;
             /** Routinesheld */
             routinesHeld: boolean;
             /** Startedat */
@@ -1898,690 +1674,7 @@ export interface operations {
                     "application/json": components["schemas"]["Health"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    auth_status_api_v1_auth_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthStatus"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    sign_in_api_v1_auth_session_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignInRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthStatus"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    sign_out_api_v1_auth_session_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    list_sessions_api_v1_auth_sessions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionInfo"][];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    sign_out_others_api_v1_auth_sessions_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    change_pin_api_v1_auth_pin_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePinRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    verify_pin_api_v1_auth_pin_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PinRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PinResult"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    lock_owner_api_v1_auth_lock_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    complete_setup_api_v1_setup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetupData"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthStatus"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2646,16 +1739,7 @@ export interface operations {
                     "application/json": components["schemas"]["Snapshot"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2724,16 +1808,7 @@ export interface operations {
                     "application/json": components["schemas"]["CommandAck"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2802,16 +1877,7 @@ export interface operations {
                     "application/json": components["schemas"]["CommandAck"][];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2882,16 +1948,7 @@ export interface operations {
                     "application/json": components["schemas"]["DeviceState"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2962,16 +2019,7 @@ export interface operations {
                     "application/json": components["schemas"]["Device"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3042,16 +2090,7 @@ export interface operations {
                     "application/json": components["schemas"]["Group"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3116,16 +2155,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3196,16 +2226,7 @@ export interface operations {
                     "application/json": components["schemas"]["Scene"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3270,16 +2291,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3350,16 +2362,7 @@ export interface operations {
                     "application/json": components["schemas"]["SceneActivation"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3426,16 +2429,7 @@ export interface operations {
                     "application/json": components["schemas"]["RoutineRun"][];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3506,16 +2500,7 @@ export interface operations {
                     "application/json": components["schemas"]["Routine"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3580,16 +2565,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3656,16 +2632,7 @@ export interface operations {
                     "application/json": components["schemas"]["RoutineRun"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3732,16 +2699,7 @@ export interface operations {
                     "application/json": components["schemas"]["ClimateReading"][];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3810,16 +2768,7 @@ export interface operations {
                     "application/json": components["schemas"]["RoomManifest"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3884,16 +2833,7 @@ export interface operations {
                     "application/json": components["schemas"]["RoomVersionInfo"][];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3960,16 +2900,7 @@ export interface operations {
                     "application/json": components["schemas"]["RoomManifest"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4038,16 +2969,7 @@ export interface operations {
                     "application/json": components["schemas"]["Settings"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4116,16 +3038,7 @@ export interface operations {
                     "application/json": components["schemas"]["SystemStatus"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4192,16 +3105,7 @@ export interface operations {
                     "application/json": components["schemas"]["LogEntry"][];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4266,94 +3170,7 @@ export interface operations {
                     "application/json": components["schemas"]["UpdateInfo"];
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    apply_update_api_v1_system_update_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PinRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpdateInfo"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4407,11 +3224,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PinRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             202: {
@@ -4422,16 +3235,7 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4485,11 +3289,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PinRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             202: {
@@ -4500,94 +3300,7 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Invalid or unsupported request */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    reset_all_api_v1_system_reset_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PinRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4652,16 +3365,7 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4728,16 +3432,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description PIN required, wrong or locked */
+            /** @description Refused: not from the local network, an unknown host name or another site */
             403: {
                 headers: {
                     [name: string]: unknown;

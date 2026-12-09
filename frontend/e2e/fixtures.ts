@@ -7,7 +7,7 @@ export async function openApp(
   route = '/',
   opts: { kiosk?: boolean; query?: string } = {},
 ) {
-  const params = new URLSearchParams({ setup: 'skip', seed: '7' })
+  const params = new URLSearchParams({ seed: '7' })
   if (opts.kiosk) params.set('kiosk', '1')
   if (opts.query) for (const [k, v] of new URLSearchParams(opts.query)) params.set(k, v)
   await page.goto(`/?${params.toString()}#${route}`)

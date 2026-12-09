@@ -43,14 +43,15 @@ export function Boot({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // ROOM OS has no sign-in: a service that still asks for one refuses this screen.
-  if (status === 'signin')
+  // ROOM OS has no sign-in. The service refuses screens that are not on the home network,
+  // that use an unknown address for it, or that come through another web site.
+  if (status === 'error' && errorCode === 'forbidden')
     return (
       <div className="boot" role="alert">
-        <p className="boot__title">This screen cannot reach the room controls</p>
+        <p className="boot__title">ROOM OS did not accept this screen</p>
         <p className="t-muted">
-          The ROOM OS service did not accept this screen. ROOM OS works only on the room&apos;s
-          trusted local network; check the service&apos;s network settings.
+          {error} ROOM OS works only on the room&apos;s home Wi-Fi network. Connect to it and open
+          ROOM OS by the Pi&apos;s address or name.
         </p>
         <button className="btn btn--primary" type="button" onClick={() => window.location.reload()}>
           Try again

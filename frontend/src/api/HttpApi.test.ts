@@ -108,20 +108,14 @@ describe('HttpApi', () => {
     expect(spy).toHaveBeenCalled()
   })
 
-  it('rejects connect with unauthenticated when the service closes with 4401', async () => {
-    const { api } = make()
+  it('rejects connect with forbidden when the service refuses this screen', async () => {
+    const body = { code: 'forbidden', message: 'ROOM OS is only available on the home network.' }
+    const { api, fetchFn } = make(async () => new Response(JSON.stringify(body), { status: 403 }))
     const p = api.connect()
-    latest().close(CLOSE.unauthenticated, 'Sign in to ROOM OS with the owner PIN.')
-    await expect(p).rejects.toMatchObject({ code: 'unauthenticated' })
+    latest().close(1006, '') // a browser sees a refused upgrade only as a failed connection
+    await expect(p).rejects.toMatchObject(body)
+    expect(fetchFn.mock.calls[0]![0]).toBe('/api/v1/health')
     expect(api.link).toBe('offline')
-  })
-
-  it('tells the UI when a running screen is signed out', async () => {
-    const { api } = await connected()
-    const signedOut = vi.fn()
-    api.onAuthRequired(signedOut)
-    latest().close(CLOSE.unauthenticated, 'Signed out')
-    expect(signedOut).toHaveBeenCalledWith('Signed out')
   })
 
   it('reconnects after a service restart and hands over the fresh snapshot', async () => {
@@ -157,22 +151,19 @@ describe('HttpApi', () => {
     expect((err as ApiError).code).toBe('offline')
   })
 
-  it('maps REST errors to ApiError and signals 401', async () => {
+  it('maps REST errors to ApiError', async () => {
     const { api } = await connected()
-    const signedOut = vi.fn()
-    api.onAuthRequired(signedOut)
     const fetchFn = vi.fn<typeof fetch>(
       async () =>
-        new Response(JSON.stringify({ code: 'unauthenticated', message: 'Sign in.' }), {
-          status: 401,
+        new Response(JSON.stringify({ code: 'forbidden', message: 'Not from this network.' }), {
+          status: 403,
         }),
     )
     ;(api as unknown as { fetchFn: typeof fetch }).fetchFn = fetchFn
-    await expect(api.listRoutineRuns(5)).rejects.toMatchObject({ code: 'unauthenticated' })
-    expect(signedOut).toHaveBeenCalled()
+    await expect(api.listRoutineRuns(5)).rejects.toMatchObject({ code: 'forbidden' })
   })
 
-  it('sends commands as JSON with the session cookie and returns the ack', async () => {
+  it('sends commands as JSON and returns the ack', async () => {
     const ack = { commandId: 'cmd_1', deviceId: 'L-04', status: 'pending' }
     const { api, fetchFn } = await connected()
     fetchFn.mockResolvedValueOnce(new Response(JSON.stringify(ack), { status: 202 }))
@@ -180,7 +171,10 @@ describe('HttpApi', () => {
     expect(r).toEqual(ack)
     const [url, init] = fetchFn.mock.calls[0]!
     expect(url).toBe('/api/v1/commands')
-    expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+    expect(init).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    })
     expect(JSON.parse(String(init!.body))).toEqual({
       deviceId: 'L-04',
       patch: { power: true },
@@ -196,7 +190,7 @@ describe('HttpApi', () => {
 
   it('refuses a configuration file that is not JSON before sending it', async () => {
     const { api, fetchFn } = await connected()
-    await expect(api.importConfig('{nope', '2468')).rejects.toMatchObject({ code: 'invalid' })
+    await expect(api.importConfig('{nope')).rejects.toMatchObject({ code: 'invalid' })
     expect(fetchFn).not.toHaveBeenCalled()
   })
 

@@ -124,7 +124,7 @@ const CONFIDENCE_TEXT: Record<Confidence, string> = {
   unknown: 'state unknown',
 }
 
-/** Spoken description for screen readers, e.g. "Desk ceiling, on, 60%, assumed". */
+/** Spoken description for screen readers, e.g. "Desk, on, 60%, assumed". */
 export function describeLook(name: string, look: DeviceLook): string {
   const parts = [name, look.text.replace(' · ', ', ').toLowerCase()]
   if (look.status === 'on' || look.status === 'off') parts.push(CONFIDENCE_TEXT[look.confidence])

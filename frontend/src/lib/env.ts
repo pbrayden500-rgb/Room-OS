@@ -28,7 +28,7 @@ function query(): URLSearchParams {
 
 /**
  * The private Claude preview passes only a plain `#name` to the page (no query string), so
- * artifact builds also accept `#demo` (skip setup) and `#panel` (panel frame + skip setup).
+ * artifact builds also accept `#panel` (the panel frame).
  */
 function previewHash(): string {
   if (BUILD_TARGET !== 'artifact') return ''
@@ -42,11 +42,6 @@ function previewHash(): string {
 /** `?kiosk=1` marks the Raspberry Pi kiosk (panel mode, idle sleep on). */
 export function kioskFlag(): boolean {
   return query().get('kiosk') === '1'
-}
-
-/** `?setup=skip` completes first-run setup with demo defaults (used by tests and reviews). */
-export function skipSetupFlag(): boolean {
-  return query().get('setup') === 'skip' || ['demo', 'panel'].includes(previewHash())
 }
 
 /** `?frame=panel` previews the 1024 × 576 kiosk layout scaled to fit any screen. */

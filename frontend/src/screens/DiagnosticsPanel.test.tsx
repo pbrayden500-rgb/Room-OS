@@ -51,7 +51,6 @@ function renderApp(path: string) {
 
 describe('no first-run setup', () => {
   it('opens Home straight away, without setup, PIN or sign-in', () => {
-    expect(useRoom.getState().system?.setupComplete).toBe(false)
     const router = renderApp('/')
     expect(router.state.location.pathname).toBe('/')
     expect(screen.getByText('Home screen')).toBeInTheDocument()

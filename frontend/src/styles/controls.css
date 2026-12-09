@@ -435,6 +435,24 @@
   display: block;
 }
 
+/* On a fill slider the thumb is a subtle grip at the fill's edge that shows where to drag
+   (owner refinement, 2026-12-09). It stays inside the track at 0% and 100%. */
+.fill-slider:not(.fill-slider--marker) .fill-slider__thumb {
+  display: block;
+  top: calc(var(--inset, 0px) + 25%);
+  bottom: calc(var(--inset, 0px) + 25%);
+  left: clamp(5px, var(--pct), calc(100% - 5px));
+  width: 4px;
+  margin-left: -2px;
+  background: var(--c-text);
+  box-shadow: 0 0 0 2px var(--c-bg);
+  opacity: 0.85;
+}
+
+.fill-slider.is-empty .fill-slider__thumb {
+  display: none;
+}
+
 .fill-slider__value {
   position: absolute;
   inset: 0 var(--sp-4) 0 auto;

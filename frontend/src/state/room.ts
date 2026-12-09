@@ -26,8 +26,7 @@ import type {
   SystemStatus,
 } from '../contracts/schemas'
 
-/** `signin`: this browser is not signed in to the ROOM OS service (HTTP only). */
-export type ConnStatus = 'idle' | 'connecting' | 'ready' | 'error' | 'signin'
+export type ConnStatus = 'idle' | 'connecting' | 'ready' | 'error'
 
 export type ActivityEvent = Extract<
   ApiEvent,
@@ -122,10 +121,6 @@ export const useRoom = create<RoomStore>((set, get) => ({
       // Events were missed while the link was down: reload everything.
       if (link === 'online') void get().resync(api)
     })
-    // Signed out on the service (session revoked or expired): show the sign-in screen.
-    const unauth = api.onAuthRequired?.((message) =>
-      set({ status: 'signin', error: message, errorCode: 'unauthenticated' }),
-    )
     try {
       get().applySnapshot(await api.connect())
     } catch (e) {
@@ -134,7 +129,6 @@ export const useRoom = create<RoomStore>((set, get) => ({
     return () => {
       unsubscribe()
       unlink()
-      unauth?.()
     }
   },
 
@@ -144,8 +138,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
       return true
     } catch (e) {
       // Only the start screens change; a running UI keeps its last known state.
-      if (get().status !== 'ready' || (e instanceof ApiError && e.code === 'unauthenticated'))
-        get().fail(e)
+      if (get().status !== 'ready') get().fail(e)
       return false
     }
   },
@@ -153,7 +146,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
   fail: (e) => {
     const code = e instanceof ApiError ? e.code : null
     set({
-      status: code === 'unauthenticated' ? 'signin' : 'error',
+      status: 'error',
       error: e instanceof Error ? e.message : 'Could not reach ROOM OS.',
       errorCode: code,
     })

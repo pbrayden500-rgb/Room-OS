@@ -105,7 +105,8 @@ export function patchFromState(device: Device, state: DeviceState): StatePatch |
   const caps = device.capabilities
   const patch: StatePatch = { power: true }
   if (caps.brightness && s.brightness !== null) patch.brightness = s.brightness
-  if (s.mode === 'effect' && s.effect && caps.effects) patch.effect = s.effect
+  if (s.mode === 'effect' && caps.effects?.list.some((e) => e.id === s.effect))
+    patch.effect = s.effect!
   else if (s.mode === 'color' && s.color && caps.color) patch.color = { ...s.color }
   else if (s.mode === 'white' && s.colorTemp !== null && caps.colorTemp)
     patch.colorTemp = s.colorTemp

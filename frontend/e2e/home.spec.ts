@@ -14,7 +14,7 @@ test.describe('home light controls', () => {
 
   test('a stepped ceiling light snaps to its levels when dragged', async ({ page }) => {
     await openApp(page, '/')
-    const slider = page.getByRole('slider', { name: 'Central ceiling 1 brightness' })
+    const slider = page.getByRole('slider', { name: 'Ceiling 1 brightness' })
     await slider.scrollIntoViewIfNeeded()
     const box = (await slider.boundingBox())!
     const y = box.y + box.height / 2

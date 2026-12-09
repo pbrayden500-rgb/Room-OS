@@ -115,14 +115,10 @@ function rf(id: string, name: string, location: string, aliases: string[]): Devi
 }
 
 export const DEVICES: Device[] = [
-  rf('L-04', 'Central ceiling 1', 'Ceiling, centre', [
-    'centre ceiling',
-    'ceiling one',
-    'main light',
-  ]),
-  rf('L-05', 'Central ceiling 2', 'Ceiling, centre', ['ceiling two', 'main lights']),
-  rf('L-06', 'Desk ceiling', 'Ceiling above the desk', ['desk light', 'desk']),
-  rf('L-07', 'Fish tank ceiling', 'Ceiling above the fish tank', ['fish tank', 'tank light']),
+  rf('L-04', 'Ceiling 1', 'Ceiling, centre', ['centre ceiling', 'ceiling one', 'main light']),
+  rf('L-05', 'Ceiling 2', 'Ceiling, centre', ['ceiling two', 'main lights']),
+  rf('L-06', 'Desk', 'Ceiling above the desk', ['desk light', 'desk']),
+  rf('L-07', 'Fish tank', 'Ceiling above the fish tank', ['fish tank', 'tank light']),
   {
     id: 'L-03',
     name: 'Bed strip',

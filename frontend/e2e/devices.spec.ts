@@ -75,7 +75,7 @@ test.describe('devices and controls', () => {
     await page.getByRole('button', { name: 'New group' }).click()
     const sheet = page.getByRole('dialog', { name: 'New group' })
     await sheet.getByLabel('Name', { exact: true }).fill('Reading')
-    await sheet.getByText('Desk ceiling').click()
+    await sheet.getByRole('checkbox', { name: /^Desk\b/ }).click()
     await sheet.getByRole('button', { name: 'Save group' }).click()
     await expect(page.getByRole('button', { name: /^Edit group Reading\b/ })).toBeVisible()
 

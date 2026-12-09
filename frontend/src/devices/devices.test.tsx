@@ -82,6 +82,28 @@ describe('device sheet', () => {
     expect(within(d).getByRole('button', { name: 'Fix shown state' })).toBeInTheDocument()
   })
 
+  it('keeps link, hub, profile and IDs in collapsed technical details', () => {
+    openSheet('L-04')
+    const d = dialog()
+    expect(within(d).getByText('SIM')).toBeInTheDocument() // simulation stays visible
+    expect(within(d).queryByText('Provisional')).toBeNull()
+    expect(within(d).queryByText(/via rf-bridge/)).toBeNull()
+    const more = within(d).getByRole('button', { name: 'Technical details' })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(more)
+    expect(within(d).getByText('RF via rf-bridge')).toBeInTheDocument()
+    expect(within(d).getByText('Provisional (placeholder values)')).toBeInTheDocument()
+    expect(within(d).getByText('L-04')).toBeInTheDocument()
+  })
+
+  it('offers only the effects the light declares', () => {
+    openSheet('L-01')
+    const names = within(within(dialog()).getByRole('group', { name: 'Effects' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+    expect(names).toEqual(['Flash', 'Strobe', 'Fade', 'Smooth'])
+  })
+
   it('a stepped slider moves one supported level per key press', async () => {
     patchState('L-01', { brightness: 60, power: true })
     openSheet('L-01')
@@ -161,7 +183,7 @@ describe('device sheet', () => {
     openSheet('L-04')
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Name and location' }))
     const name = within(dialog()).getByLabelText(/^Name/)
-    fireEvent.change(name, { target: { value: 'Desk ceiling' } })
+    fireEvent.change(name, { target: { value: 'Desk' } })
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'Save name' }))
     })
@@ -241,7 +263,7 @@ describe('master power and groups', () => {
       await vi.advanceTimersByTimeAsync(10)
     })
     const restored = send.mock.calls.map((c) => c[0].deviceId).sort()
-    // Bed strip, Accent A and Desk ceiling were on before.
+    // Bed strip, Accent A and Desk were on before.
     expect(restored).toEqual(expect.arrayContaining(['L-01', 'L-03', 'L-06']))
     expect(send.mock.calls.find((c) => c[0].deviceId === 'L-03')?.[0].patch).toMatchObject({
       power: true,
@@ -261,7 +283,7 @@ describe('master power and groups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New group' }))
     const d = dialog()
     fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'Desk' } })
-    fireEvent.click(within(d).getByLabelText(/Desk ceiling/))
+    fireEvent.click(within(d).getByLabelText(/^Desk\b/))
     fireEvent.click(within(d).getByLabelText(/Accent A/))
     await act(async () => {
       fireEvent.click(within(d).getByRole('button', { name: 'Save group' }))

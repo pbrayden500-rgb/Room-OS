@@ -31,18 +31,13 @@ const REQUESTS = new Set<string>([
   'listRoomVersions',
   'restoreRoomVersion',
   'saveSettings',
-  'verifyPin',
-  'changePin',
-  'completeSetup',
   'setClock',
   'getLog',
   'checkForUpdates',
-  'applyUpdate',
   'restart',
   'shutdown',
   'exportConfig',
   'importConfig',
-  'resetAll',
 ] satisfies (keyof RoomApi)[])
 
 /** How long a failed request takes before it reports `offline` (a short connect timeout). */

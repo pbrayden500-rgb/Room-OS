@@ -38,7 +38,6 @@ const EXPORTED = {
   ClimateReading: S.ClimateReading,
   LogEntry: S.LogEntry,
   UpdateInfo: S.UpdateInfo,
-  SetupData: S.SetupData,
   RoomManifest,
 } as const
 

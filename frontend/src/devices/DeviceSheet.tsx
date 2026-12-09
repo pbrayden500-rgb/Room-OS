@@ -8,7 +8,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Tag } from '../components/Badges'
 import { ColorDisc } from '../components/controls/ColorDisc'
-import { ConfidenceChip, TransportBadge } from '../components/controls/ConfidenceChip'
+import { ConfidenceChip } from '../components/controls/ConfidenceChip'
 import { FillSlider } from '../components/controls/FillSlider'
 import { PowerSwitch } from '../components/controls/PowerSwitch'
 import { SwatchGrid } from '../components/controls/SwatchGrid'
@@ -261,7 +261,7 @@ function RenameForm({ device }: { device: Device }) {
       }}
     >
       <label className="field" htmlFor={nameId}>
-        <span className="field__label">Name (by location, e.g. “Desk ceiling”)</span>
+        <span className="field__label">Name (by location, e.g. “Desk”)</span>
         <input
           id={nameId}
           className="input"
@@ -479,7 +479,8 @@ export function DeviceControls({
           )}
         </Section>
       ) : null}
-      {caps.effects ? (
+      {/* Only the effects this light has; a light with none shows no Effects section. */}
+      {caps.effects?.list.length ? (
         <Section title="Effects">
           <div className="chips" role="group" aria-label="Effects">
             {caps.effects.list.map((e) => (
@@ -556,13 +557,7 @@ export function DeviceSheet({ deviceId }: { deviceId: string }) {
       <div className="dsheet__chips">
         <ConfidenceChip look={look} stage={state.pending?.stage} />
         <span className="dsheet__state">{look.text}</span>
-        <TransportBadge transport={device.transport} />
         {device.simulated ? <Tag tone="sim">SIM</Tag> : null}
-        {device.profileStatus === 'provisional' ? (
-          <Tag dashed title="Capabilities are placeholders until the real light is tested.">
-            Provisional
-          </Tag>
-        ) : null}
       </div>
       <StatusLine
         device={device}
@@ -587,7 +582,8 @@ export function DeviceSheet({ deviceId }: { deviceId: string }) {
         <Disclosure label="Name and location" icon={<Pencil aria-hidden="true" />}>
           <RenameForm device={device} />
         </Disclosure>
-        <Disclosure label="Details">
+        {/* Link, hub, IDs, profile and capabilities: collapsed until asked for. */}
+        <Disclosure label="Technical details">
           <Details device={device} result={result} />
         </Disclosure>
       </div>

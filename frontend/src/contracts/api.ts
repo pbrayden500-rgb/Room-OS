@@ -29,7 +29,6 @@ import {
   type CommandSource,
   type DeviceUpdate,
   type ErrorCode,
-  type SetupData,
   type StateCorrection,
   type UpdateInfo,
 } from './schemas'
@@ -132,28 +131,16 @@ export interface RoomApi {
   listRoomVersions(): Promise<RoomVersionInfo[]>
   restoreRoomVersion(n: number): Promise<RoomManifest>
 
-  // Settings, system, access
+  // Settings and system. There is no PIN or sign-in: ROOM OS is for the trusted home network
+  // only, and the service refuses other networks and other sites (docs/SECURITY_PLAN.md).
   saveSettings(settings: Settings): Promise<Settings>
-  verifyPin(pin: string): Promise<boolean>
-  changePin(currentPin: string, newPin: string): Promise<void>
-  completeSetup(data: SetupData): Promise<void>
-  setClock(isoTime: string, pin: string): Promise<SystemStatus>
+  setClock(isoTime: string): Promise<SystemStatus>
   getLog(limit: number): Promise<LogEntry[]>
   checkForUpdates(): Promise<UpdateInfo>
-  applyUpdate(pin: string): Promise<UpdateInfo>
-  restart(pin: string): Promise<void>
-  shutdown(pin: string): Promise<void>
+  restart(): Promise<void>
+  shutdown(): Promise<void>
   exportConfig(): Promise<string>
-  importConfig(json: string, pin: string): Promise<void>
-  resetAll(pin: string): Promise<void>
-
-  // Access to the real service (HTTP only; the simulator has no sessions)
-  /** Makes this browser a trusted ROOM OS screen with the owner PIN (a session cookie). */
-  signIn?(pin: string): Promise<void>
-  /** Ends the owner unlock on the service when the screen locks. */
-  lockOwner?(): Promise<void>
-  /** Called when this browser is signed out (or was never signed in). */
-  onAuthRequired?(listener: (message: string) => void): () => void
+  importConfig(json: string): Promise<void>
 }
 
 export { CONTRACT_VERSION }

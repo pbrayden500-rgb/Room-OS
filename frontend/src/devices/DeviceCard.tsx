@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Tag } from '../components/Badges'
-import { ConfidenceChip, TransportBadge } from '../components/controls/ConfidenceChip'
+import { ConfidenceChip } from '../components/controls/ConfidenceChip'
 import { PowerSwitch } from '../components/controls/PowerSwitch'
 import type { Device, DeviceState } from '../contracts/schemas'
 import { rgbCss } from '../lib/color'
@@ -52,7 +52,6 @@ export function DeviceCard({
       </div>
       <div className="device-card__foot">
         <ConfidenceChip look={look} stage={state?.pending?.stage} />
-        <TransportBadge transport={device.transport} />
         {showSim && device.simulated ? <Tag tone="sim">SIM</Tag> : null}
       </div>
     </article>

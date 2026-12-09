@@ -25,7 +25,6 @@ import {
   Group,
   Routine,
   Scene,
-  SetupData,
   Settings,
   StateCorrection,
   type ApiErrorBody,
@@ -48,8 +47,7 @@ import {
   type UpdateInfo,
 } from '../contracts/schemas'
 import { APP_VERSION, newId } from '../lib/env'
-import { sha256Sync } from '../lib/sha256'
-import { readJson, removeKey, writeJson } from '../lib/storage'
+import { readJson, writeJson } from '../lib/storage'
 import { placeholderManifest } from '../room/placeholderManifest'
 import { climateAt, climateSeries, type ClimateOffset } from './climate'
 import {
@@ -101,6 +99,10 @@ type Loose = Record<string, unknown>
 function withoutRemovedFeatures(d: SimData) {
   const gone = (src: unknown) => src === 'assistant' || src === 'music'
   delete (d.settings as unknown as Loose | undefined)?.assistant
+  // The owner PIN and first-run setup were removed (2026-12-09).
+  delete (d.settings as unknown as Loose | undefined)?.pinOnPanel
+  delete (d as unknown as Loose).pin
+  delete (d as unknown as Loose).setupComplete
   for (const dev of d.devices ?? [])
     delete (dev.capabilities as unknown as Loose | undefined)?.music
   for (const st of Object.values(d.states ?? {})) {
@@ -142,8 +144,6 @@ interface SimData {
   climateOffset: ClimateOffset
   log: LogEntry[]
   runs: RoutineRun[]
-  pin: { salt: string; hash: string } | null
-  setupComplete: boolean
   sched: {
     lastTick: number
     ranKeys: string[]
@@ -218,10 +218,8 @@ function freshData(nowMs: number): SimData {
     climateOffset: { temperatureC: 0, humidity: 0 },
     log: [],
     runs: [],
-    pin: null,
-    setupComplete: false,
     sched: { lastTick: nowMs, ranKeys: [], lastTemp: null, lastHumidity: null },
-    update: { available: '0.4.1-sim' },
+    update: { available: null },
     startedAt: iso,
   }
 }
@@ -251,8 +249,6 @@ export class SimApi implements RoomApi {
   private lanes = new Map<string, Promise<unknown>>()
   private queued = new Map<string, QueueItem>()
   private saveTimer: ReturnType<typeof setTimeout> | null = null
-  private pinFailures = 0
-  private pinLockedUntil = 0
   private heldNotified = false
   private connected = false
   private linkUp = true
@@ -410,8 +406,6 @@ export class SimApi implements RoomApi {
             : null,
       },
       hubs: clone(this.data.hubs),
-      setupComplete: this.data.setupComplete,
-      pinSet: this.data.pin !== null,
       routinesHeld: !this.data.clock.trusted,
       startedAt: this.data.startedAt,
     }
@@ -1133,64 +1127,7 @@ export class SimApi implements RoomApi {
     return clone(this.data.settings)
   }
 
-  async verifyPin(pin: string): Promise<boolean> {
-    const now = Date.now()
-    if (now < this.pinLockedUntil)
-      throw err(
-        'rate_limited',
-        `Too many attempts. Try again in ${Math.ceil((this.pinLockedUntil - now) / 1000)} s.`,
-      )
-    if (!this.data.pin) return true
-    const ok = sha256Sync(`${this.data.pin.salt}:${pin}`) === this.data.pin.hash
-    if (ok) {
-      this.pinFailures = 0
-      return true
-    }
-    this.pinFailures++
-    if (this.pinFailures >= 5) {
-      this.pinFailures = 0
-      this.pinLockedUntil = now + 60_000
-      this.log('warn', 'security', 'PIN entry locked for 60 s after 5 wrong attempts.')
-    }
-    return false
-  }
-
-  private async requirePin(pin: string) {
-    if (!(await this.verifyPin(pin))) throw err('forbidden', 'Incorrect PIN.')
-  }
-
-  setPin(pin: string) {
-    const salt = newId('salt')
-    this.data.pin = { salt, hash: sha256Sync(`${salt}:${pin}`) }
-  }
-
-  async changePin(currentPin: string, newPin: string): Promise<void> {
-    await this.requirePin(currentPin)
-    if (!/^\d{4,8}$/.test(newPin)) throw err('invalid', 'A PIN has 4 to 8 digits.')
-    this.setPin(newPin)
-    this.emitSystem()
-    this.log('info', 'security', 'Owner PIN changed.')
-  }
-
-  async completeSetup(data: SetupData): Promise<void> {
-    const parsed = SetupData.safeParse(data)
-    if (!parsed.success)
-      throw err('invalid', parsed.error.issues[0]?.message ?? 'Invalid setup data.')
-    const d = parsed.data
-    this.setPin(d.pin)
-    const s = this.data.settings
-    s.homeName = d.homeName
-    s.units = { temperature: d.temperatureUnit, clock: d.clock }
-    s.display.sleepAfterWallSec = d.sleepAfterWallSec
-    s.display.ambientClock = d.ambientClock
-    this.data.setupComplete = true
-    this.emit({ type: 'settings', settings: s })
-    this.emitSystem()
-    this.log('info', 'system', 'First-run setup completed.')
-  }
-
-  async setClock(isoTime: string, pin: string): Promise<SystemStatus> {
-    await this.requirePin(pin)
+  async setClock(isoTime: string): Promise<SystemStatus> {
     const t = Date.parse(isoTime)
     if (!Number.isFinite(t)) throw err('invalid', 'Invalid time.')
     this.data.clock = {
@@ -1220,22 +1157,11 @@ export class SimApi implements RoomApi {
     }
   }
 
-  async applyUpdate(pin: string): Promise<UpdateInfo> {
-    await this.requirePin(pin)
-    if (!this.data.update.available) return this.checkForUpdates()
-    await this.delay(2500)
-    this.log('info', 'system', `Simulated update to ${this.data.update.available} “installed”.`)
-    this.data.update.available = null
-    return this.checkForUpdates()
-  }
-
-  async restart(pin: string): Promise<void> {
-    await this.requirePin(pin)
+  async restart(): Promise<void> {
     this.simulateRestart()
   }
 
-  async shutdown(pin: string): Promise<void> {
-    await this.requirePin(pin)
+  async shutdown(): Promise<void> {
     this.log('warn', 'system', 'Shutdown requested (simulated; nothing is powered off).')
   }
 
@@ -1306,8 +1232,7 @@ export class SimApi implements RoomApi {
     )
   }
 
-  async importConfig(json: string, pin: string): Promise<void> {
-    await this.requirePin(pin)
+  async importConfig(json: string): Promise<void> {
     let raw: unknown
     try {
       raw = JSON.parse(json)
@@ -1321,7 +1246,10 @@ export class SimApi implements RoomApi {
     const scenes = Scene.array().safeParse(o.scenes)
     const routines = Routine.array().safeParse(o.routines)
     const room = RoomManifest.safeParse(o.room)
-    if (o.settings && typeof o.settings === 'object') delete (o.settings as Loose).assistant
+    if (o.settings && typeof o.settings === 'object') {
+      delete (o.settings as Loose).assistant
+      delete (o.settings as Loose).pinOnPanel // backups from before the PIN was removed
+    }
     const settings = Settings.safeParse(o.settings)
     const bad = [groups, scenes, routines, room, settings].find((r) => !r.success)
     if (bad && !bad.success)
@@ -1349,13 +1277,6 @@ export class SimApi implements RoomApi {
     this.emit({ type: 'room', room: this.data.room })
     this.emit({ type: 'settings', settings: this.data.settings })
     this.log('info', 'system', 'Configuration imported.')
-  }
-
-  async resetAll(pin: string): Promise<void> {
-    await this.requirePin(pin)
-    this.disconnect()
-    removeKey(this.storageKey)
-    this.data = freshData(Date.now())
   }
 
   // ---- Internal access for SimControls -------------------------------------------------
@@ -1550,19 +1471,6 @@ export class SimControls {
       'system',
       'Safe shutdown at critical battery (simulated; nothing was powered off).',
     )
-  }
-
-  /**
-   * Marks the simulated room as set up (`?setup=skip`, `#demo`, `#panel`). No PIN is set:
-   * the UI refinement removed the owner PIN, and with no PIN the protected API methods
-   * (kept so the contract matches the paused backend) accept any value.
-   */
-  completeDemoSetup() {
-    const d = this.d
-    if (d.setupComplete) return
-    d.setupComplete = true
-    this.api._emitSystem()
-    this.api.log('info', 'system', 'Demo room applied (no PIN).')
   }
 }
 
