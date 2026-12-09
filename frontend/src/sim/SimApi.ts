@@ -1552,14 +1552,17 @@ export class SimControls {
     )
   }
 
-  /** Demo setup used by "Use demo setup" and `?setup=skip`. Demo PIN: 1234. */
+  /**
+   * Marks the simulated room as set up (`?setup=skip`, `#demo`, `#panel`). No PIN is set:
+   * the UI refinement removed the owner PIN, and with no PIN the protected API methods
+   * (kept so the contract matches the paused backend) accept any value.
+   */
   completeDemoSetup() {
     const d = this.d
     if (d.setupComplete) return
-    this.api.setPin('1234')
     d.setupComplete = true
     this.api._emitSystem()
-    this.api.log('info', 'system', 'Demo setup applied (prototype PIN 1234).')
+    this.api.log('info', 'system', 'Demo room applied (no PIN).')
   }
 }
 

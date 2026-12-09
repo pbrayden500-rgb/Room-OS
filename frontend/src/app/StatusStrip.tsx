@@ -1,42 +1,41 @@
-import { BatteryCharging, BatteryLow, BatteryMedium, Thermometer } from 'lucide-react'
+import { Droplets, Thermometer } from 'lucide-react'
+import { Link } from 'react-router'
 import { SimBadge } from '../components/Badges'
 import { formatClock, formatTemp } from '../lib/format'
 import { useNow } from '../lib/useNow'
 import { useChrome } from '../state/chrome'
-import { LOW_BATTERY_PERCENT } from '../power/displayModel'
 import { useRoom } from '../state/room'
 
-function Battery() {
-  const power = useRoom((s) => s.system?.power)
-  if (!power || power.provider !== 'simulated_battery' || power.batteryPercent === null) return null
-  const pct = power.batteryPercent
-  const Icon = power.charging
-    ? BatteryCharging
-    : pct <= LOW_BATTERY_PERCENT
-      ? BatteryLow
-      : BatteryMedium
-  const label = `Simulated battery ${pct}%${power.charging ? ', charging' : power.source === 'battery' ? ', on battery' : ''}`
-  return (
-    <span
-      className={`strip__item${pct <= LOW_BATTERY_PERCENT && !power.charging ? ' strip__item--warn' : ''}`}
-      title={label}
-      aria-label={label}
-    >
-      <Icon aria-hidden="true" />
-      {pct}%
-    </span>
-  )
-}
-
-function Climate() {
+/**
+ * Room temperature and humidity, linking to Climate. The sensor is simulated until the
+ * real one is connected, and the title says so.
+ */
+export function ClimateChip({ className = '' }: { className?: string }) {
   const climate = useRoom((s) => s.climate)
   const unit = useRoom((s) => s.settings?.units.temperature ?? 'F')
+  const simulated = useRoom((s) => s.system?.mode !== 'hardware')
   if (!climate) return null
+  const temp = formatTemp(climate.temperatureC, unit)
+  const hum = `${Math.round(climate.humidity)} %`
   return (
-    <span className="strip__item strip__hide-compact" title="Room temperature (simulated sensor)">
+    <Link
+      to="/climate"
+      className={`climate-chip ${className}`}
+      title={simulated ? 'Room climate (simulated sensor)' : 'Room climate'}
+    >
+      {/* Spoken as "Climate: 66.0 °F, humidity 51 %"; visible text in the same order (WCAG 2.5.3). */}
       <Thermometer aria-hidden="true" />
-      {formatTemp(climate.temperatureC, unit)}
-    </span>
+      <span className="climate-chip__value">
+        <span className="sr-only">Climate: </span>
+        {temp}
+      </span>
+      <Droplets aria-hidden="true" className="climate-chip__hum-icon" />
+      <span className="climate-chip__value">
+        <span className="sr-only">, humidity </span>
+        {hum}
+      </span>
+      {simulated ? <span className="sr-only"> (simulated sensor)</span> : null}
+    </Link>
   )
 }
 
@@ -64,14 +63,17 @@ function Clock() {
   )
 }
 
-/** Panel/tablet status strip (G-01). `inline` renders only the status items (desktop top bar). */
+/**
+ * Status items: the global simulation indicator, room climate and the clock. `inline`
+ * renders only the items (the top bar); otherwise a strip with the screen title (phone
+ * landscape, beside the rail).
+ */
 export function StatusStrip({ inline = false }: { inline?: boolean }) {
   const title = useChrome((s) => s.title)
   const items = (
     <>
       <SimBadge />
-      <Climate />
-      <Battery />
+      <ClimateChip />
       <Clock />
     </>
   )

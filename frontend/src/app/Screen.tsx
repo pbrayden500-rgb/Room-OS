@@ -3,8 +3,8 @@ import { SimBadge } from '../components/Badges'
 import { useChrome } from '../state/chrome'
 
 /**
- * Screen scaffold. Sets the status-strip title (panel/tablet) and renders a large
- * header on phones and desktops, where the status strip is not shown.
+ * Screen scaffold. Sets the document title (and the strip title on phones in landscape)
+ * and renders a large header on phones in portrait, tablets and desktops.
  */
 export function Screen({
   title,
@@ -21,7 +21,7 @@ export function Screen({
   flush?: boolean
   className?: string
   headerExtra?: ReactNode
-  /** False when the screen renders its own heading (Home's greeting). */
+  /** False when the screen renders its own heading (Home). */
   header?: boolean
 }) {
   const setTitle = useChrome((s) => s.setTitle)

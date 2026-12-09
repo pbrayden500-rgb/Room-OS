@@ -19,10 +19,9 @@ const ROUTES: [route: string, title: RegExp][] = [
   ['/routines/routine-wake', /^Edit routine/],
   ['/routines/new', /^New routine/],
   ['/climate', /^Climate/],
-  ['/customize', /^Customize/],
-  ['/more', /^More/],
   ['/settings', /^Settings/],
-  ['/diagnostics', /^Diagnostics/],
+  ['/settings?tab=appearance', /^Settings/],
+  ['/settings?tab=diagnostics', /^Settings/],
   ['/no-such-page', /^Page not found/],
 ]
 
@@ -56,7 +55,7 @@ test.describe('accessibility and layout sweep', () => {
   test('kiosk home passes axe', async ({ page }) => {
     await openApp(page, '/', { kiosk: true })
     await expect(page.locator('html')).toHaveAttribute('data-kiosk', 'true')
-    await expect(page.locator('[data-scene]').first()).toBeVisible()
+    await expect(page.locator('.lc-row').first()).toBeVisible()
     await audit(page)
   })
 
@@ -68,7 +67,7 @@ test.describe('accessibility and layout sweep', () => {
   })
 
   test('the link-lost banner passes axe and does not overflow', async ({ page }) => {
-    await openApp(page, '/diagnostics')
+    await openApp(page, '/settings?tab=diagnostics')
     await page.getByRole('switch', { name: 'Link to ROOM OS' }).click()
     await page.evaluate(() => (window.location.hash = '/devices'))
     await expect(page.locator('.link-banner')).toBeVisible()
@@ -76,22 +75,15 @@ test.describe('accessibility and layout sweep', () => {
     await audit(page)
   })
 
-  test('the owner PIN dialog passes axe', async ({ page }) => {
-    await openApp(page, '/settings')
-    await page.getByRole('button', { name: 'Unlock', exact: true }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+  test('a light sheet opened from Home passes axe', async ({ page }) => {
+    await openApp(page, '/')
+    await page.getByRole('button', { name: /^Bed strip.*More controls$/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Bed strip' })).toBeVisible()
     await audit(page)
-  })
-
-  test('first-run setup passes axe at each step it can reach', async ({ page }) => {
-    await page.goto('/?seed=7#/')
-    await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
-    await audit(page)
-    await expectNoHorizontalOverflow(page)
   })
 
   test('high contrast and larger text pass axe on Home and Lights', async ({ page }) => {
-    await openApp(page, '/customize')
+    await openApp(page, '/settings?tab=appearance')
     await page.getByRole('switch', { name: /High-contrast/ }).click()
     await page.getByRole('switch', { name: /Larger text/ }).click()
     for (const route of ['/', '/devices']) {

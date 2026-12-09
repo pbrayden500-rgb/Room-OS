@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createHashRouter, createMemoryRouter, type RouteObject } from 'react-router'
+import { createHashRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router'
 import { BUILD_TARGET } from '../lib/env'
 import { DevicesScreen } from '../screens/DevicesScreen'
 import { HomeScreen } from '../screens/HomeScreen'
@@ -18,12 +18,8 @@ function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>,
 }
 
 export const routes: RouteObject[] = [
-  {
-    path: '/setup',
-    lazy: screen(() => import('../screens/SetupScreen'), 'SetupScreen'),
-    hydrateFallbackElement: <RouteLoading />,
-    errorElement: <RouteError />,
-  },
+  // First-run setup was removed (UI refinement): old links land on Home.
+  { path: '/setup', element: <Navigate to="/" replace /> },
   {
     path: '/',
     element: <AppShell />,
@@ -53,18 +49,13 @@ export const routes: RouteObject[] = [
             lazy: screen(() => import('../screens/ClimateScreen'), 'ClimateScreen'),
           },
           {
-            path: 'customize',
-            lazy: screen(() => import('../screens/CustomizeScreen'), 'CustomizeScreen'),
-          },
-          { path: 'more', lazy: screen(() => import('../screens/MoreScreen'), 'MoreScreen') },
-          {
             path: 'settings',
             lazy: screen(() => import('../screens/SettingsScreen'), 'SettingsScreen'),
           },
-          {
-            path: 'diagnostics',
-            lazy: screen(() => import('../screens/DiagnosticsScreen'), 'DiagnosticsScreen'),
-          },
+          // Customize, More and Diagnostics now live in Settings: old links still work.
+          { path: 'customize', element: <Navigate to="/settings?tab=appearance" replace /> },
+          { path: 'diagnostics', element: <Navigate to="/settings?tab=diagnostics" replace /> },
+          { path: 'more', element: <Navigate to="/settings" replace /> },
           { path: '*', element: <NotFound /> },
         ],
       },

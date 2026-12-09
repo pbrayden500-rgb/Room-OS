@@ -33,7 +33,9 @@ export function detectLayout(v: ViewportInfo): LayoutInfo {
   const forced = v.forced && v.forced !== 'auto' ? v.forced : undefined
   let mode: LayoutMode
   if (forced) mode = forced
-  else if (v.kiosk) mode = 'panel'
+  // The kiosk panel is landscape. The panel layout (room beside the light list, top bar)
+  // needs a landscape screen, so a portrait kiosk window falls back to normal detection.
+  else if (v.kiosk && landscape) mode = 'panel'
   else if (!landscape) mode = v.width < 600 ? 'phone' : 'tablet'
   else if (v.height <= 450) mode = 'phone'
   else if (v.coarsePointer && v.width >= 1000 && v.height >= 700) mode = 'tablet'

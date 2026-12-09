@@ -68,24 +68,27 @@ describe('device sheet', () => {
     expect(within(d).queryByRole('button', { name: 'Fix shown state' })).toBeNull()
   })
 
-  it('shows a stepper and white presets for an RF ceiling light, and no colour', () => {
+  it('shows a stepped brightness slider and white presets for an RF ceiling light, and no colour', () => {
     openSheet('L-04')
     const d = dialog()
-    expect(within(d).getByRole('group', { name: 'Brightness' })).toHaveTextContent(/of 10/)
+    const slider = within(d).getByRole('slider', { name: 'Brightness' })
+    expect(slider).toHaveAttribute('aria-valuemin', '10')
+    expect(slider).toHaveAttribute('aria-valuemax', '100')
+    expect(within(d).getByText(/10 levels, as the remote offers them/)).toBeInTheDocument()
     expect(within(d).getByRole('group', { name: 'White presets' })).toBeInTheDocument()
-    expect(within(d).queryByRole('slider')).toBeNull()
+    expect(within(d).getAllByRole('slider')).toHaveLength(1)
     expect(within(d).queryByText('Colour')).toBeNull()
     expect(within(d).queryByRole('group', { name: 'Effects' })).toBeNull()
     expect(within(d).getByRole('button', { name: 'Fix shown state' })).toBeInTheDocument()
   })
 
-  it('a stepper tap sends one step', async () => {
+  it('a stepped slider moves one supported level per key press', async () => {
     patchState('L-01', { brightness: 60, power: true })
     openSheet('L-01')
     const send = vi.spyOn(api, 'sendCommand')
-    const group = within(dialog()).getByRole('group', { name: 'Brightness' })
-    expect(group).toHaveTextContent('~3 of 5 · 60%')
-    fireEvent.click(within(group).getByRole('button', { name: 'Brightness up' }))
+    const slider = within(dialog()).getByRole('slider', { name: 'Brightness' })
+    expect(slider).toHaveAttribute('aria-valuetext', '60%')
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
     expect(send).toHaveBeenCalledWith({
       deviceId: 'L-01',
       patch: { brightness: 80 },
@@ -111,9 +114,9 @@ describe('device sheet', () => {
     const d = dialog()
     const send = vi.spyOn(api, 'sendCommand')
     const correct = vi.spyOn(api, 'correctState')
-    expect(
-      within(d).getByRole('group', { name: 'Brightness' }).querySelectorAll('button:disabled'),
-    ).toHaveLength(2)
+    const slider = within(d).getByRole('slider', { name: 'Brightness' })
+    expect(slider).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
     expect(within(d).getByText(/Controls unlock/)).toBeInTheDocument()
     await act(async () => {
       fireEvent.click(within(d).getByRole('button', { name: 'It is off' }))

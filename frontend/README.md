@@ -20,7 +20,7 @@ npm ci            # install the exact locked versions
 npm run dev       # http://localhost:5173
 ```
 
-The first visit opens first-run setup. Choose **Skip with the demo setup (PIN 1234)** to go straight to Home, or add `?setup=skip`.
+The app opens on Home. There is no first-run setup, sign-in or owner PIN (removed in the UI refinement; ROOM OS is for the trusted local network only).
 
 Useful URL options (put them before the `#`):
 
@@ -28,12 +28,12 @@ Useful URL options (put them before the `#`):
 | -------------- | ----------------------------------------------------------------------- |
 | `?kiosk=1`     | Raspberry Pi kiosk behaviour: idle sleep, night dimming, on-screen keys |
 | `?frame=panel` | Shows the 1024 × 576 touchscreen layout scaled to fit this screen       |
-| `?setup=skip`  | Skips first-run setup with demo defaults (owner PIN 1234)               |
+| `?setup=skip`  | Marks the simulated room as set up (kept for tests; sets no PIN)        |
 | `?seed=7`      | Makes the simulator repeatable (tests use it)                           |
 
-The simulator saves its state in this browser's local storage. **Settings → System → Erase everything** (PIN 1234) or clearing site data starts again.
+The simulator saves its state in this browser's local storage. Clearing this site's data starts again.
 
-Fault and hardware situations are simulated from **More → Diagnostics → Simulator controls**: lights offline or unreliable, a light's own remote used, hub and sensor outages, the link to ROOM OS lost, the clock lost, a simulated battery, a restart.
+Fault and hardware situations are simulated from **Settings → Diagnostics → Simulator controls**: lights offline or unreliable, a light's own remote used, hub and sensor outages, the link to ROOM OS lost, the clock lost, a restart.
 
 ## Start against the backend
 
@@ -44,7 +44,7 @@ cd backend && uv sync && uv run room-os
 cd frontend && npm run dev:backend
 ```
 
-The first visit opens first-run setup, which now creates the owner PIN on the service. A browser that has no session shows **Sign in to ROOM OS** and asks for that PIN. The session is an HttpOnly cookie that page scripts cannot read.
+The app no longer shows setup, sign-in or a PIN. The service still contains its Phase 5 PIN and session code, unused while no PIN is set; backend changes are paused until the UI refinement is reviewed. By default the service accepts only this computer (loopback); reaching it from phones on the home network is open question Q-33. If the app cannot reach the room controls, it says so and offers **Try again**.
 
 To try the production arrangement, build with `npm run build:pi` (output in `dist-pi/`) and start the service with `ROOMOS_STATIC_DIR=../frontend/dist-pi`; the service then serves the app itself on one address.
 
@@ -61,7 +61,7 @@ The generator lives in `tools/openapi-types/` with its own lockfile, so its Type
 
 ## Review on an iPhone
 
-**Private Claude preview (no computer needed).** The owner has a private preview link (an artifact visible only to the owner's account; see the Phase 4 report). It runs this same app, built with `npm run build:artifact`, with placeholder art only. Differences from the local app: addresses cannot carry options, so the preview opens with first-run setup (or add `#demo` to the link to skip it, or `#panel` for the panel layout scaled to fit); downloads are blocked there, so **Save configuration file** becomes **Copy configuration**; state is kept per browser.
+**Private Claude preview (no computer needed).** The owner has a private preview link (an artifact visible only to the owner's account; see the Phase 4 report). It runs this same app, built with `npm run build:artifact`, with placeholder art only. Differences from the local app: addresses cannot carry options, so the preview opens on Home (add `#panel` to the link for the panel layout scaled to fit); downloads are blocked there, so **Save configuration file** becomes **Copy configuration**; state is kept per browser.
 
 **Same Wi-Fi as a computer running the app.** On the computer:
 
@@ -92,7 +92,7 @@ npm run perf             # development-machine timings; needs `npx vite preview 
 | `src/contracts/` | Zod schemas and the `RoomApi` interface (the contract the backend implements)   |
 | `src/api/`       | `HttpApi` (REST + WebSocket client) and the generated OpenAPI types             |
 | `src/sim/`       | The device simulator behind `RoomApi`, and the simulated link to ROOM OS        |
-| `src/state/`     | Room store (fed only by API snapshots and events), UI, preferences, owner PIN   |
+| `src/state/`     | Room store (fed only by API snapshots and events), UI and preferences           |
 | `src/room/`      | Room view: CSS and static-canvas compositors, hotspots, artwork manifest        |
 | `src/devices/`   | Device sheet, master power, groups                                              |
 | `src/screens/`   | One file per screen; all but Home, Devices and Scenes load on first visit       |

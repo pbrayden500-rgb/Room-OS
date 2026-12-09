@@ -1,8 +1,8 @@
 import {
   CalendarClock,
   House,
-  LayoutGrid,
   Lightbulb,
+  Settings,
   Sparkles,
   Thermometer,
   type LucideIcon,
@@ -12,7 +12,7 @@ export interface NavItem {
   to: string
   label: string
   icon: LucideIcon
-  /** Hidden in the phone tab bar (moved into More, INFORMATION_ARCHITECTURE §2). */
+  /** Shown in the phone tab bar. Climate is reached from the climate chip on phones. */
   phone: boolean
 }
 
@@ -22,5 +22,5 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/scenes', label: 'Scenes', icon: Sparkles, phone: true },
   { to: '/routines', label: 'Routines', icon: CalendarClock, phone: true },
   { to: '/climate', label: 'Climate', icon: Thermometer, phone: false },
-  { to: '/more', label: 'More', icon: LayoutGrid, phone: true },
+  { to: '/settings', label: 'Settings', icon: Settings, phone: true },
 ]

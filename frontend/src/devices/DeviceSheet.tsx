@@ -11,7 +11,6 @@ import { ColorDisc } from '../components/controls/ColorDisc'
 import { ConfidenceChip, TransportBadge } from '../components/controls/ConfidenceChip'
 import { FillSlider } from '../components/controls/FillSlider'
 import { PowerSwitch } from '../components/controls/PowerSwitch'
-import { Stepper } from '../components/controls/Stepper'
 import { SwatchGrid } from '../components/controls/SwatchGrid'
 import { Sheet } from '../components/Sheet'
 import type { CommandResult, Device, DeviceState, StatePatch } from '../contracts/schemas'
@@ -20,7 +19,6 @@ import { DeviceIcon } from '../lib/icons'
 import { useNow } from '../lib/useNow'
 import { formatAgo } from '../lib/format'
 import { deviceLook } from '../room/lightModel'
-import { steppedValues } from '../sim/lightLogic'
 import {
   correctShownState,
   togglePower,
@@ -29,6 +27,7 @@ import {
 } from '../state/actions'
 import { useRoom } from '../state/room'
 import { useUi } from '../state/ui'
+import { BrightnessSlider, brightnessLevels } from './BrightnessSlider'
 import { usePatchSender } from './usePatchSender'
 
 /** Nine quick colours beside the disc (3 × 3, about the height of the disc). */
@@ -399,31 +398,13 @@ export function DeviceControls({
     <>
       {caps.brightness ? (
         <Section title="Brightness">
-          {caps.brightness.mode === 'continuous' ? (
-            <FillSlider
-              label="Brightness"
-              value={shown.brightness ?? caps.brightness.max}
-              min={caps.brightness.min}
-              max={caps.brightness.max}
-              format={(v) => `${v}%`}
-              disabled={disabled}
-              onInput={(v) => send({ brightness: v }, false)}
-              onCommit={(v) => send({ brightness: v })}
-            />
-          ) : (
-            <Stepper
-              label="Brightness"
-              values={steppedValues(
-                caps.brightness.min,
-                caps.brightness.max,
-                caps.brightness.steps ?? 5,
-              )}
-              value={shown.brightness}
-              assumed={assumed}
-              disabled={disabled}
-              onStep={(v) => send({ brightness: v })}
-            />
-          )}
+          <BrightnessSlider device={device} state={state} send={send} label="Brightness" />
+          {caps.brightness.mode === 'stepped' ? (
+            <p className="t-xs t-muted">
+              {brightnessLevels(device)?.length} levels, as the remote offers them
+              {assumed ? '; the light cannot report back, so the level shown is assumed' : ''}.
+            </p>
+          ) : null}
         </Section>
       ) : null}
       {caps.color ? (

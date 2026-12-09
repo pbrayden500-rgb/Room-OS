@@ -60,7 +60,14 @@ function PowerButtons({
   )
 }
 
-export function MasterPower({ className = '' }: { className?: string }) {
+/** `bar`: one slim row without the card and ring (Home's light column). */
+export function MasterPower({
+  className = '',
+  bar = false,
+}: {
+  className?: string
+  bar?: boolean
+}) {
   const devices = useRoom((s) => s.devices)
   const states = useRoom((s) => s.states)
   const source = useCommandSource()
@@ -68,7 +75,7 @@ export function MasterPower({ className = '' }: { className?: string }) {
   const Icon = KIND_ICON[sum.kind]
   return (
     <section
-      className={`power-card power-card--${sum.kind} ${className}`}
+      className={`power-card power-card--${sum.kind}${bar ? ' power-card--bar' : ''} ${className}`}
       aria-labelledby="master-title"
     >
       <span className="power-card__ring" aria-hidden="true">

@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
 import { SheetHost } from '../devices/SheetHost'
@@ -7,7 +7,6 @@ import { useLayout } from './LayoutContext'
 import { LinkBanner } from './LinkBanner'
 import { NAV_ITEMS, type NavItem } from './nav'
 import { StatusStrip } from './StatusStrip'
-import { useRoom } from '../state/room'
 
 function NavEntry({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -19,21 +18,26 @@ function NavEntry({ item }: { item: NavItem }) {
   )
 }
 
+/**
+ * The panel, tablets and desktops use one horizontal top bar: navigation on the left,
+ * the simulation indicator, room climate and the clock on the right. Phones in landscape
+ * keep the narrow side rail (height is scarce), and phones in portrait the bottom tab bar.
+ */
 export function AppShell() {
   const { mode, orientation } = useLayout()
   const location = useLocation()
   const loading = useNavigation().state === 'loading'
   const phonePortrait = mode === 'phone' && orientation === 'portrait'
+  const rail = mode === 'phone' && orientation === 'landscape'
+  const topbar = mode !== 'phone'
   const fixedHome = location.pathname === '/' && mode !== 'phone'
   useFailureToasts()
-  const setupDone = useRoom((s) => s.system?.setupComplete ?? true)
-  if (!setupDone) return <Navigate to="/setup" replace />
   return (
     <div className="app">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {mode === 'desktop' ? (
+      {topbar ? (
         <header className="topbar">
           <span className="topbar__brand">ROOM OS</span>
           <nav className="topbar__nav" aria-label="Main">
@@ -45,16 +49,15 @@ export function AppShell() {
             <StatusStrip inline />
           </div>
         </header>
-      ) : !phonePortrait ? (
+      ) : rail ? (
         <nav className="rail" aria-label="Main">
-          <span className="rail__brand">ROOM OS</span>
           {NAV_ITEMS.map((item) => (
             <NavEntry key={item.to} item={item} />
           ))}
         </nav>
       ) : null}
       <div className="main">
-        {mode !== 'desktop' && !phonePortrait ? <StatusStrip /> : null}
+        {rail ? <StatusStrip /> : null}
         <LinkBanner />
         <main
           id="main"

@@ -25,6 +25,10 @@ describe('detectLayout', () => {
     expect(detectLayout(v(1440, 900, false, true)).mode).toBe('panel')
   })
 
+  it('does not force the landscape panel layout onto a portrait kiosk window', () => {
+    expect(detectLayout(v(390, 844, true, true)).mode).toBe('phone')
+  })
+
   it('detects iPhone portrait and landscape', () => {
     expect(detectLayout(v(390, 844, true))).toMatchObject({
       mode: 'phone',

@@ -15,6 +15,7 @@ import type {
 import type { ClockFormat, TempUnit } from '../lib/format'
 import { formatClock, formatTemp } from '../lib/format'
 import { actionText } from '../scenes/sceneModel'
+import { nextOccurrence, type SunTimes } from '../sim/scheduler'
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -163,4 +164,18 @@ export function validateRoutine(r: Routine, others: Routine[], scenes: Scene[]):
     if (a.type === 'scene' && !scenes.some((s) => s.id === a.sceneId))
       return 'Choose a scene for each “Run a scene” action.'
   return null
+}
+
+/** The routine that runs next, and when (null when none is scheduled). */
+export function nextRoutine(
+  routines: Routine[],
+  nowMs: number,
+  sun: SunTimes,
+): { routine: Routine; at: number } | null {
+  let best: { routine: Routine; at: number } | null = null
+  for (const r of routines) {
+    const at = nextOccurrence(r, nowMs, sun)
+    if (at !== null && (!best || at < best.at)) best = { routine: r, at }
+  }
+  return best
 }

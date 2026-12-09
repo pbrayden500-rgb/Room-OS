@@ -41,7 +41,7 @@ test.describe('devices and controls', () => {
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(vp.width + 1)
     const min = MIN_TARGET[await layoutMode(page)]!
-    for (const b of await sheet.locator('.chip, .stepper button, .swatch').all()) {
+    for (const b of await sheet.locator('.chip, .swatch, .fill-slider').all()) {
       if (!(await b.isVisible())) continue
       const r = (await b.boundingBox())!
       expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(min - 0.5)

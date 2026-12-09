@@ -1,35 +1,40 @@
 import { expect, test } from '@playwright/test'
-import { layoutMode, openApp } from './fixtures'
-import { MIN_TARGET } from './viewports'
+import { layoutMode, minTarget, openApp } from './fixtures'
 
 test.describe('home and scenes', () => {
   test('Home fits the panel without scrolling', async ({ page }) => {
     await openApp(page, '/')
     test.skip((await layoutMode(page)) !== 'panel', 'The no-scroll rule applies to the panel')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('.lc-row')).toHaveCount(7)
     const fit = await page.evaluate(() => {
       const grid = document.querySelector('.home__grid')!
-      const bottoms = [...grid.children].map((c) => c.getBoundingClientRect().bottom)
+      const list = document.querySelector('.lc__list')!
+      const rows = [...document.querySelectorAll('.lc-row, .lc__foot')]
+      const bottoms = [...grid.children, ...rows].map((c) => c.getBoundingClientRect().bottom)
       const toolbar = document.querySelector('.room-view__toolbar')!.getBoundingClientRect()
       return {
         overflow: grid.scrollHeight - grid.clientHeight,
+        listOverflow: list.scrollHeight - list.clientHeight,
         maxBottom: Math.max(...bottoms, toolbar.bottom),
         vh: window.innerHeight,
         page: (document.scrollingElement ?? document.documentElement).scrollHeight,
       }
     })
     expect(fit.overflow).toBeLessThanOrEqual(1)
+    expect(fit.listOverflow).toBeLessThanOrEqual(1)
     expect(fit.maxBottom).toBeLessThanOrEqual(fit.vh)
     expect(fit.page).toBeLessThanOrEqual(fit.vh)
   })
 
-  test('Home offers scenes, a widget and master power', async ({ page }) => {
+  test('Home shows the room, master power and the lights; scenes live on Scenes', async ({
+    page,
+  }) => {
     await openApp(page, '/')
-    await expect(
-      page.getByRole('region', { name: 'Scenes' }).getByRole('button', { name: /^Run / }),
-    ).toHaveCount(4)
-    await expect(page.getByRole('button', { name: /Next routine/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Room view' })).toBeVisible()
     await expect(page.getByRole('group', { name: 'All lights' })).toBeVisible()
+    await expect(page.locator('.lc-row')).toHaveCount(7)
+    await expect(page.getByRole('button', { name: /^Run / })).toHaveCount(0)
+    await expect(page.getByText(/Next routine|Latest activity/)).toHaveCount(0)
     // The assistant and music sync were removed (2026-12-08).
     await expect(page.getByRole('button', { name: /assistant|Ask/i })).toHaveCount(0)
   })
@@ -47,7 +52,7 @@ test.describe('home and scenes', () => {
 
   test('tile buttons are large enough to touch', async ({ page }) => {
     await openApp(page, '/scenes')
-    const min = MIN_TARGET[await layoutMode(page)]!
+    const min = await minTarget(page)
     for (const b of await page.locator('.scene-tile__action, .scene-capture').all()) {
       const r = (await b.boundingBox())!
       expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(min - 0.5)

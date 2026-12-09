@@ -3,13 +3,11 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmHost } from '../components/ConfirmHost'
 import { Toaster } from '../components/Toaster'
-import { greetingFor } from '../home/Greeting'
-import { nextRoutine } from '../home/HomeWidget'
+import { nextRoutine } from '../routines/routineModel'
 import { resetStorageForTests } from '../lib/storage'
-import { HomeScreen } from '../screens/HomeScreen'
 import { SceneEditorScreen } from '../screens/SceneEditorScreen'
 import { ScenesScreen } from '../screens/ScenesScreen'
-import { DEFAULT_ROUTINES, DEFAULT_SCENES } from '../sim/defaults'
+import { DEFAULT_ROUTINES } from '../sim/defaults'
 import { SimApi } from '../sim/SimApi'
 import { activationText } from '../state/actions'
 import { setApi } from '../state/api'
@@ -17,7 +15,6 @@ import { useNotices } from '../state/notices'
 import { DEFAULT_PREFS, usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
 import { useUi } from '../state/ui'
-import { pickHomeScenes } from './useScenes'
 
 let api: SimApi
 
@@ -53,7 +50,7 @@ afterEach(() => {
 function renderAt(path: string) {
   const router = createMemoryRouter(
     [
-      { path: '/', element: <HomeScreen /> },
+      { path: '/', element: <p>Home screen</p> },
       { path: '/scenes', element: <ScenesScreen /> },
       { path: '/scenes/:id', element: <SceneEditorScreen /> },
       { path: '/devices', element: <p>Devices screen</p> },
@@ -146,9 +143,8 @@ describe('scene editor', () => {
   it('edits one light with only the controls it supports, and previews without sending', async () => {
     renderAt('/scenes/scene-study')
     const send = vi.spyOn(api, 'sendCommand')
-    // Central ceiling 1 is selected: an RF light with a stepper and white presets.
-    const group = screen.getByRole('group', { name: 'Brightness' })
-    fireEvent.click(within(group).getByRole('button', { name: 'Brightness down' }))
+    // Central ceiling 1 is selected: an RF light with stepped brightness and white presets.
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Brightness' }), { key: 'ArrowLeft' })
     expect(screen.getByText('On · 70% · 4000 K')).toBeInTheDocument()
     expect(screen.queryByRole('slider', { name: 'Colour' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Scene preview' })).toBeInTheDocument()
@@ -195,50 +191,12 @@ describe('scene editor', () => {
   })
 })
 
-describe('home', () => {
-  it('shows a greeting, four scenes, the next routine and master power', () => {
-    renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Good evening.')
-    const scenes = screen.getByRole('region', { name: 'Scenes' })
-    expect(within(scenes).getAllByRole('button', { name: /^Run / })).toHaveLength(4)
-    expect(screen.getByRole('button', { name: /Next routine.*Lights out/ })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'All lights' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Room view' })).toBeInTheDocument()
-  })
-
-  it('says when timed routines are paused because the clock is not set', () => {
-    useRoom.setState((s) => ({
-      system: s.system && { ...s.system, clock: { ...s.system.clock, trusted: false } },
-    }))
-    renderAt('/')
-    expect(screen.getByRole('button', { name: /clock not set/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bedroom')
-  })
-})
-
 describe('helpers', () => {
-  it('greets by time of day', () => {
-    expect([6, 13, 19, 23, 3].map(greetingFor)).toEqual([
-      'Good morning.',
-      'Good afternoon.',
-      'Good evening.',
-      'Good night.',
-      'Good night.',
-    ])
-  })
-
   it('finds the next routine', () => {
     const now = new Date(2026, 11, 7, 21, 0).getTime() // Monday 21:00
     const next = nextRoutine(DEFAULT_ROUTINES, now, { sunrise: '07:15', sunset: '17:20' })
     expect(next?.routine.id).toBe('routine-lights-out')
     expect(new Date(next!.at).getHours()).toBe(23)
-  })
-
-  it('puts chosen scenes first, else favourites', () => {
-    expect(pickHomeScenes(DEFAULT_SCENES, ['scene-sleep', 'gone'], 4).map((s) => s.id)).toEqual([
-      'scene-sleep',
-    ])
-    expect(pickHomeScenes(DEFAULT_SCENES, [], 4)).toHaveLength(4)
   })
 
   it('words partial activations honestly', () => {

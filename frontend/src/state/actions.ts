@@ -18,7 +18,6 @@ import type {
 import { useLayout } from '../app/LayoutContext'
 import { getApi } from './api'
 import { notify } from './notices'
-import { ownerPin, useOwner } from './owner'
 import { useRoom } from './room'
 import { confirmAction, useUi } from './ui'
 
@@ -412,20 +411,6 @@ export async function saveSettings(settings: Settings): Promise<boolean> {
     await getApi().saveSettings(settings)
     return true
   } catch (e) {
-    // Room-wide settings need the owner on the real service. If its unlock has ended (or was
-    // never given on this screen), ask for the PIN once and try again.
-    if (e instanceof ApiError && e.code === 'forbidden') {
-      useOwner.getState().lock()
-      const pin = await ownerPin('Changing room-wide settings needs the owner PIN.')
-      if (!pin) return false
-      try {
-        await getApi().saveSettings(settings)
-        return true
-      } catch (e2) {
-        report(e2)
-        return false
-      }
-    }
     report(e)
     return false
   }

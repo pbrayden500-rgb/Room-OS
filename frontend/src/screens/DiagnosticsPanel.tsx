@@ -1,16 +1,14 @@
 /**
- * Diagnostics (DG-01, simulated): system state, adapters and hubs, each light's health,
- * recent activity, and the simulator controls used to review fault handling. Pi health
+ * Settings › Diagnostics (DG-01, simulated): system state, adapters and hubs, each light's
+ * health, recent activity, and the simulator controls used to review fault handling. Pi health
  * (temperature, CPU, memory) is read on the Pi from Phase 6; the browser has no such
  * values, so none are shown rather than invented.
  */
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Screen } from '../app/Screen'
 import { Tag, type TagTone } from '../components/Badges'
 import { TransportBadge } from '../components/controls/ConfidenceChip'
-import { FillSlider } from '../components/controls/FillSlider'
-import { Choice, Field, Row, Section, Toggle } from '../components/Form'
+import { Choice, Row, Section, Toggle } from '../components/Form'
 import type { LogEntry } from '../contracts/schemas'
 import { formatAgo, formatClock } from '../lib/format'
 import { useNow } from '../lib/useNow'
@@ -61,12 +59,6 @@ function SystemSection() {
         </dd>
         <dt>Routines</dt>
         <dd>{system.routinesHeld ? 'Held' : 'Running'}</dd>
-        <dt>Power</dt>
-        <dd>
-          {system.power.provider === 'wall'
-            ? 'Wall power'
-            : `Simulated battery ${system.power.batteryPercent} % · ${system.power.source === 'battery' ? 'on battery' : 'on wall power'}`}
-        </dd>
       </dl>
       <p className="t-xs t-muted">
         Pi temperature, processor, memory, Wi-Fi and Bluetooth health are read on the Pi from Phase
@@ -230,8 +222,6 @@ function SimulatorSection({ api }: { api: SimApi }) {
   const system = useRoom((s) => s.system)
   const sensorOnline = useRoom((s) => s.sensors.some((x) => x.online))
   if (!system) return null
-  const power = system.power
-  const battery = power.provider === 'simulated_battery'
   return (
     <Section title="Simulator controls" aside={<Tag tone="sim">Review aid</Tag>}>
       <p className="t-sm t-muted">
@@ -332,45 +322,6 @@ function SimulatorSection({ api }: { api: SimApi }) {
           onChange={(v) => api.sim.setClockTrusted(v === 'set')}
         />
       </Row>
-      <Row label="Battery" hint="A future feature; no battery hardware is approved">
-        <Toggle
-          label="Simulated battery"
-          on={battery}
-          onChange={(on) =>
-            api.sim.setPower(
-              on
-                ? { provider: 'simulated_battery', source: 'wall' }
-                : { provider: 'wall', source: 'wall', batteryPercent: 100 },
-            )
-          }
-        />
-      </Row>
-      {battery ? (
-        <>
-          <Row label="Power source">
-            <Choice
-              label="Power source"
-              value={power.source}
-              options={[
-                { value: 'wall', label: 'Wall' },
-                { value: 'battery', label: 'Battery' },
-              ]}
-              onChange={(source) => api.sim.setPower({ source })}
-            />
-          </Row>
-          <Field label="Battery charge">
-            <FillSlider
-              label="Battery charge"
-              value={power.batteryPercent ?? 100}
-              min={0}
-              max={100}
-              format={(v) => `${v} %`}
-              onCommit={(batteryPercent) => api.sim.setPower({ batteryPercent })}
-            />
-          </Field>
-        </>
-      ) : null}
-
       <div className="settings__actions settings__actions--start">
         <button
           type="button"
@@ -393,10 +344,10 @@ function SimulatorSection({ api }: { api: SimApi }) {
   )
 }
 
-export function DiagnosticsScreen() {
+export function DiagnosticsPanel() {
   const api = getApi()
   return (
-    <Screen title="Diagnostics" className="diagnostics form-screen">
+    <div className="diagnostics">
       <div className="form-grid">
         <div className="form-col">
           <SystemSection />
@@ -415,6 +366,6 @@ export function DiagnosticsScreen() {
           {isSimApi(api) ? <SimulatorSection api={api} /> : null}
         </div>
       </div>
-    </Screen>
+    </div>
   )
 }

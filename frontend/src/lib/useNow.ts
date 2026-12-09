@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
 /**
  * Shared clock tickers. Each step size (e.g. one minute) has one timer for the whole
@@ -48,9 +48,10 @@ function subscribe(step: number, listener: () => void): () => void {
 
 /** Current time (plus an optional simulated offset), refreshed once per `stepMs`. */
 export function useNow(stepMs = 60_000, offsetMs = 0): Date {
-  const time = useSyncExternalStore(
-    (l) => subscribe(stepMs, l),
-    () => ticker(stepMs).time,
-  )
+  // A stable subscription: re-subscribing on every render would restart a ticker whose only
+  // listener is this component, change the time, render again and loop.
+  const sub = useCallback((l: () => void) => subscribe(stepMs, l), [stepMs])
+  const snap = useCallback(() => ticker(stepMs).time, [stepMs])
+  const time = useSyncExternalStore(sub, snap)
   return useMemo(() => new Date(time + offsetMs), [time, offsetMs])
 }

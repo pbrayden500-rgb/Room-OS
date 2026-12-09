@@ -2,23 +2,24 @@
    (RESPONSIVE_LAYOUTS.md §2–4, INFORMATION_ARCHITECTURE.md §2). */
 
 :root {
-  --rail-w: 88px;
-  --strip-h: 44px;
+  --rail-w: 72px;
+  --strip-h: 40px;
+  --bar-h: 60px;
   --tab-h: 60px;
   --pad-x: var(--sp-5);
   --pad-y: var(--sp-4);
 }
 
+/* Panel: 60 CSS px = 9.1 mm at scale 1.25, the minimum touch target (DESIGN_SYSTEM §5). */
 [data-mode='panel'][data-compact='true'] {
-  --rail-w: 76px;
-  --strip-h: 40px;
+  /* 50 CSS px = 9.0 mm at scale 1.5. */
+  --bar-h: 50px;
   --pad-x: var(--sp-4);
   --pad-y: var(--sp-3);
 }
 
 [data-mode='tablet'] {
-  --rail-w: 96px;
-  --strip-h: 52px;
+  --bar-h: 64px;
   --pad-x: var(--sp-6);
   --pad-y: var(--sp-5);
 }
@@ -28,13 +29,8 @@
   --pad-y: var(--sp-3);
 }
 
-[data-mode='phone'][data-orient='landscape'] {
-  --rail-w: 72px;
-  --strip-h: 40px;
-}
-
 [data-mode='desktop'] {
-  --strip-h: 64px;
+  --bar-h: 64px;
   --pad-x: var(--sp-6);
   --pad-y: var(--sp-5);
 }
@@ -48,9 +44,15 @@
   isolation: isolate;
 }
 
-/* Rail layouts: panel, tablet, phone landscape */
+/* Top bar layouts: panel, tablet, desktop */
 [data-mode='panel'] .app,
 [data-mode='tablet'] .app,
+[data-mode='desktop'] .app {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Phone landscape: narrow rail + content */
 [data-mode='phone'][data-orient='landscape'] .app {
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
 }
@@ -58,11 +60,6 @@
 /* Phone portrait: content + bottom tab bar */
 [data-mode='phone'][data-orient='portrait'] .app {
   grid-template-rows: minmax(0, 1fr) auto;
-}
-
-/* Desktop: top bar + content */
-[data-mode='desktop'] .app {
-  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .main {
@@ -126,46 +123,22 @@
   }
 }
 
-/* ---- Rail --------------------------------------------------------------- */
+/* ---- Rail (phone landscape) ------------------------------------------- */
 .rail {
   display: none;
   flex-direction: column;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-3) var(--sp-2);
+  padding: var(--sp-2);
+  padding-left: max(var(--sp-2), env(safe-area-inset-left));
   border-right: 1px solid var(--c-line);
-  background: linear-gradient(180deg, rgba(28, 28, 26, 0.55), rgba(16, 16, 15, 0.2));
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }
 
-[data-mode='panel'] .rail,
-[data-mode='tablet'] .rail,
 [data-mode='phone'][data-orient='landscape'] .rail {
   display: flex;
-}
-
-[data-mode='phone'][data-orient='landscape'] .rail {
-  padding-left: max(var(--sp-2), env(safe-area-inset-left));
-}
-
-.rail__brand {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--c-text-muted);
-  padding: var(--sp-1) 0 var(--sp-3);
-  white-space: nowrap;
-}
-
-[data-mode='panel'][data-compact='true'] .rail {
-  padding-inline: var(--sp-1);
-}
-
-[data-mode='panel'][data-compact='true'] .rail__brand,
-[data-mode='phone'] .rail__brand {
-  display: none;
 }
 
 .nav-item {
@@ -188,19 +161,11 @@
     color var(--dur-fast) var(--ease-out);
 }
 
-[data-mode='panel'] .rail .nav-item {
-  min-height: 72px;
-}
-
-[data-mode='panel'][data-compact='true'] .rail .nav-item {
-  min-height: 64px;
-}
-
-[data-mode='phone'][data-orient='landscape'] .rail .nav-item {
+.rail .nav-item {
   min-height: 52px;
 }
 
-[data-mode='phone'][data-orient='landscape'] .rail .nav-item__label {
+.rail .nav-item__label {
   display: none;
 }
 
@@ -223,18 +188,8 @@
   color: var(--c-accent);
 }
 
-.nav-item__badge {
-  position: absolute;
-  top: 10px;
-  right: 18px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-warn);
-  box-shadow: 0 0 0 2px var(--c-bg);
-}
-
 /* ---- Status strip ------------------------------------------------------- */
+/* Phone landscape only: the screen title and status beside the rail. */
 .strip {
   height: var(--strip-h);
   display: flex;
@@ -243,11 +198,6 @@
   padding: 0 var(--pad-x);
   border-bottom: 1px solid var(--c-line);
   min-width: 0;
-}
-
-[data-mode='phone'][data-orient='portrait'] .strip,
-[data-mode='desktop'] .strip {
-  display: none;
 }
 
 .strip__title {
@@ -263,27 +213,8 @@
   flex: 1;
 }
 
-.strip__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--c-text-muted);
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.strip__item--warn {
-  color: var(--c-warn);
-}
-
-.strip__item svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.75;
-}
-
 .strip__time {
+  white-space: nowrap;
   color: var(--c-text);
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
@@ -294,10 +225,6 @@
 
 .strip__time--invalid {
   color: var(--c-warn);
-}
-
-[data-mode='panel'][data-compact='true'] .strip__hide-compact {
-  display: none;
 }
 
 /* ---- Phone tab bar ------------------------------------------------------ */
@@ -322,18 +249,21 @@
   background: transparent;
 }
 
-/* ---- Desktop top bar ---------------------------------------------------- */
+/* ---- Top bar (panel, tablet, desktop) ------------------------------------ */
 .topbar {
   display: none;
 }
 
+[data-mode='panel'] .topbar,
+[data-mode='tablet'] .topbar,
 [data-mode='desktop'] .topbar {
   display: flex;
   align-items: center;
-  gap: var(--sp-5);
-  height: var(--strip-h);
+  gap: var(--sp-4);
+  height: var(--bar-h);
   padding: 0 var(--pad-x);
-  border-bottom: 1px solid var(--c-line);
+  box-shadow: inset 0 -1px 0 var(--c-line); /* a hairline that does not shorten the nav items */
+  min-width: 0;
 }
 
 .topbar__brand {
@@ -343,35 +273,120 @@
   white-space: nowrap;
 }
 
-.topbar__nav {
-  display: flex;
-  gap: var(--sp-1);
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
+/* The panel needs the width for the navigation: the brand shows on larger screens only. */
+[data-mode='panel'] .topbar__brand,
+[data-mode='tablet'][data-orient='portrait'] .topbar__brand {
+  display: none;
 }
 
+.topbar__nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Every item is a full-height touch target; the visible pill sits inside it. */
 .topbar__nav .nav-item {
   flex-direction: row;
-  gap: 8px;
+  gap: 7px;
   width: auto;
-  min-height: 40px;
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
+  min-height: 0;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 0;
+  background: none;
   font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.topbar__nav .nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 8px 2px;
+  border-radius: var(--r-pill);
+  z-index: -1;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.topbar__nav .nav-item[aria-current='page'] {
+  background: none;
+}
+
+.topbar__nav .nav-item[aria-current='page']::before {
+  background: var(--c-accent-tint);
 }
 
 .topbar__nav .nav-item svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+}
+
+.topbar__nav .nav-item {
+  isolation: isolate;
+}
+
+[data-mode='panel'][data-compact='true'] .topbar__nav .nav-item,
+[data-mode='tablet'][data-orient='portrait'] .topbar__nav .nav-item {
+  padding: 0 14px;
+}
+
+/* Icon-only on the compact panel, and on the panel with larger text (the labels would push
+   the climate and clock off screen): square targets as tall as the bar (9 mm). */
+[data-mode='panel'][data-compact='true'] .topbar__nav .nav-item,
+[data-mode='panel'][data-text='large'] .topbar__nav .nav-item {
+  min-width: var(--bar-h);
+  justify-content: center;
+}
+
+[data-mode='panel'][data-compact='true'] .topbar__nav .nav-item__label,
+[data-mode='panel'][data-text='large'] .topbar__nav .nav-item__label,
+[data-mode='tablet'][data-orient='portrait'] .topbar__nav .nav-item__label {
+  display: none;
 }
 
 .topbar__status {
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: var(--sp-3);
+  height: 100%;
+  min-width: 0;
+}
+
+[data-mode='desktop'] .topbar__status,
+[data-mode='tablet'] .topbar__status {
   gap: var(--sp-4);
+}
+
+/* Climate chip: temperature and humidity, linking to Climate (full-height target). */
+.climate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  color: var(--c-text);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-chip svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  color: var(--c-text-muted);
+}
+
+.climate-chip__hum-icon {
+  margin-left: var(--sp-2);
+}
+
+.climate-chip:hover svg {
+  color: var(--c-accent);
 }
 
 /* ---- Screen scaffold ---------------------------------------------------- */
@@ -394,6 +409,7 @@
 }
 
 [data-mode='phone'][data-orient='portrait'] .screen__header,
+[data-mode='tablet'] .screen__header,
 [data-mode='desktop'] .screen__header {
   display: flex;
   align-items: center;
@@ -401,6 +417,7 @@
   padding: max(var(--sp-4), env(safe-area-inset-top)) 0 var(--sp-3);
 }
 
+[data-mode='tablet'] .screen__header,
 [data-mode='desktop'] .screen__header {
   padding-top: 0;
   padding-bottom: var(--sp-4);

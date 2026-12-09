@@ -12,7 +12,6 @@ export type MotionPref = 'system' | 'full' | 'reduced' | 'off'
 export type HotspotMode = 'always' | 'selected' | 'hidden'
 export type RoomViewMode = 'room' | 'list'
 export type DayNight = 'auto' | 'day' | 'night'
-export type HomeWidget = 'next-routine' | 'climate' | 'activity' | 'none'
 export type RoomQuality = 'auto' | 'live' | 'static'
 
 export interface Prefs {
@@ -29,10 +28,6 @@ export interface Prefs {
   viewpointId: string | null
   dayNight: DayNight
   roomQuality: RoomQuality
-  homeWidget: HomeWidget
-  /** Scene ids shown on the Home tiles, in order (max 6). Empty = favourites. */
-  homeSceneIds: string[]
-  showGreeting: boolean
   /** Simulate panel idle sleep on phones and desktops too (review aid). */
   sleepEverywhere: boolean
 }
@@ -50,9 +45,6 @@ export const DEFAULT_PREFS: Prefs = {
   viewpointId: null,
   dayNight: 'auto',
   roomQuality: 'auto',
-  homeWidget: 'next-routine',
-  homeSceneIds: [],
-  showGreeting: true,
   sleepEverywhere: false,
 }
 
@@ -64,10 +56,11 @@ interface PrefsStore extends Prefs {
 }
 
 function load(): Prefs {
-  const saved = readJson<Partial<Prefs>>(KEY, {})
-  // Music sync was removed (2026-12-08): a Home widget saved as 'music' falls back.
-  if ((saved.homeWidget as string | undefined) === 'music') delete saved.homeWidget
-  return { ...DEFAULT_PREFS, ...saved }
+  const saved = readJson<Record<string, unknown>>(KEY, {})
+  // Home no longer has a greeting, scene tiles or a widget (UI refinement, 2026-12-09):
+  // drop their saved values so they are not written back.
+  for (const gone of ['homeWidget', 'homeSceneIds', 'showGreeting']) delete saved[gone]
+  return { ...DEFAULT_PREFS, ...(saved as Partial<Prefs>) }
 }
 
 export const usePrefs = create<PrefsStore>((set, get) => ({

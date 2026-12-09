@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
+import { MIN_TARGET } from './viewports'
 
-/** Opens the app at a route with first-run setup skipped and a fixed simulator seed. */
+/** Opens the app at a route with a fixed simulator seed. */
 export async function openApp(
   page: Page,
   route = '/',
@@ -15,6 +16,17 @@ export async function openApp(
 
 export async function layoutMode(page: Page): Promise<string> {
   return (await page.locator('html').getAttribute('data-mode')) ?? ''
+}
+
+/**
+ * The smallest touch target for this layout, in CSS px: 9 mm on the panel (60 px at a
+ * device scale of 1.25, 50 px on the compact panel at 1.5), the platform minimum elsewhere.
+ */
+export async function minTarget(page: Page): Promise<number> {
+  const mode = await layoutMode(page)
+  const compact = (await page.locator('html').getAttribute('data-compact')) === 'true'
+  if (mode === 'panel' && compact) return 50
+  return MIN_TARGET[mode] ?? 40
 }
 
 /** Asserts the page has no horizontal overflow (nothing widens the viewport). */

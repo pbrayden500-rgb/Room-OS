@@ -2,12 +2,17 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
  * The real service with the real browser client. Tests run in order on one database:
- * first-run setup on the panel, control, persistence across a service restart, and sign-in
- * for a second browser.
+ * the panel opens straight on Home (no setup, PIN or sign-in), controls, °F/12h defaults,
+ * and recovery after a service restart.
+ *
+ * The service itself is unchanged (backend work is paused for the UI review): it still has
+ * its PIN and session code, but with no PIN set it lets a local client in without signing
+ * in, and its old `pin` fields accept any value. The UI never sends one.
  */
 test.describe.configure({ mode: 'serial' })
 
-const PIN = '2468'
+/** Any non-empty value satisfies the service's legacy `pin` field while no PIN is set. */
+const NO_PIN = '0'
 
 /** The wall panel: one browser that keeps its session cookie, as the kiosk does. */
 let panel: BrowserContext
@@ -22,11 +27,6 @@ test.afterAll(async () => {
   await panel.close()
 })
 
-async function pressPin(page: Page, pin: string) {
-  const pad = page.getByRole('group', { name: 'Number pad' })
-  for (const d of pin) await pad.getByRole('button', { name: d, exact: true }).click()
-}
-
 function watchConsole(page: Page): string[] {
   const problems: string[] = []
   page.on('console', (m) => {
@@ -36,22 +36,27 @@ function watchConsole(page: Page): string[] {
   return problems
 }
 
-test('first-run setup on the panel talks to the service', async () => {
+test('the panel opens on Home with no setup, PIN or sign-in, and talks to the service', async () => {
   const problems = watchConsole(page)
   await page.goto('/#/')
-  await expect(page.getByRole('heading', { name: 'Welcome to ROOM OS' })).toBeVisible()
-  await page.getByRole('button', { name: 'Start in simulation' }).click()
-  await page.getByLabel('Room name').fill('Bedroom')
-  await page.getByRole('button', { name: 'Choose PIN' }).click()
-  await pressPin(page, PIN)
-  await page.getByRole('dialog').getByRole('button', { name: 'Next' }).click()
-  await pressPin(page, PIN)
-  await page.getByRole('dialog').getByRole('button', { name: 'Use this PIN' }).click()
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByRole('button', { name: 'Finish setup' }).click()
-  await expect(page).toHaveURL(/#\/$/)
-  const status = await page.request.get('/api/v1/auth/status')
-  expect((await status.json()).setupComplete).toBe(true)
+  await expect(page.locator('.lc-row')).toHaveCount(7)
+  await expect(page.getByText(/Welcome to ROOM OS|Sign in to ROOM OS|Owner PIN/)).toHaveCount(0)
+  const status = await (await page.request.get('/api/v1/auth/status')).json()
+  expect(status.setupComplete).toBe(false)
+  const snap = await (await page.request.get('/api/v1/snapshot')).json()
+  expect(snap.system.pinSet).toBe(false)
+
+  // A Home slider reaches the service: the Bluetooth strip reports its new level back.
+  const slider = page.getByRole('slider', { name: 'Bed strip brightness' })
+  await slider.focus()
+  await page.keyboard.press('End')
+  await expect
+    .poll(async () => {
+      const snap = await (await page.request.get('/api/v1/snapshot')).json()
+      const st = snap.states.find((s: { deviceId: string }) => s.deviceId === 'L-03')
+      return st.pending === null ? `${st.confidence}:${st.brightness}` : 'pending'
+    })
+    .toBe('confirmed:100')
   expect(problems).toEqual([])
 })
 
@@ -88,7 +93,7 @@ test('the screen reconnects and resyncs after a service restart', async () => {
   const l04 = page.locator('.device-card[data-device="L-04"] .device-card__main')
   await expect(l04).toHaveAccessibleName(/Central ceiling 1 , Off/)
   const before = (await (await page.request.get('/api/v1/snapshot')).json()).system.startedAt
-  const r = await page.request.post('/api/v1/system/restart', { data: { pin: PIN } })
+  const r = await page.request.post('/api/v1/system/restart', { data: { pin: NO_PIN } })
   expect(r.status()).toBe(202)
   // After a restart nothing about a one-way light is assumed: the screen shows that by itself,
   // without a reload, once its WebSocket has reconnected and loaded the fresh snapshot.
@@ -98,23 +103,13 @@ test('the screen reconnects and resyncs after a service restart', async () => {
   expect(after).not.toBe(before)
 })
 
-test('a new browser must sign in with the owner PIN', async ({ browser, baseURL }) => {
+test('a second browser on this computer needs no sign-in either', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL })
   const page = await context.newPage()
   const problems = watchConsole(page)
-  await page.goto('/#/')
-  await expect(page.getByRole('heading', { name: 'Sign in to ROOM OS' })).toBeVisible()
-  await page.getByRole('button', { name: 'Enter owner PIN' }).click()
-  await pressPin(page, '1111')
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Incorrect PIN.' })).toBeVisible()
-  await pressPin(page, PIN)
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { name: 'Sign in to ROOM OS' })).toHaveCount(0)
-  await expect(page.locator('.app, main').first()).toBeVisible()
-  // The session is an HttpOnly cookie: page scripts cannot read it.
-  expect(await page.evaluate(() => document.cookie)).not.toContain('roomos_session')
-  // 401s from the wrong PIN are expected console noise from the browser; nothing else.
-  expect(problems.filter((p) => !/401|403|Failed to load resource/.test(p))).toEqual([])
+  await page.goto('/#/settings')
+  await expect(page.getByRole('heading', { name: 'Display and sleep' })).toBeVisible()
+  await expect(page.getByText(/Sign in|Owner PIN|locked/)).toHaveCount(0)
+  expect(problems).toEqual([])
   await context.close()
 })

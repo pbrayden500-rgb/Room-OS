@@ -58,8 +58,6 @@ interface Shot {
   route: string
   caption: string
   kiosk?: boolean
-  query?: string
-  setup?: boolean
   act?: (page: Page) => Promise<void>
 }
 
@@ -68,11 +66,18 @@ const openSheet = (id: string) => async (page: Page) => {
   await expect(page.getByRole('dialog')).toBeVisible()
 }
 
-const unlock = async (page: Page) => {
-  await page.getByRole('button', { name: 'Unlock', exact: true }).click()
-  for (const d of '1234') await page.getByRole('button', { name: d, exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Unlock' }).click()
-  await expect(page.getByRole('heading', { name: 'Display and sleep' })).toBeVisible()
+/** Opens a light's controls from its name on Home. */
+const openFromHome = (name: string) => async (page: Page) => {
+  await page.getByRole('button', { name: new RegExp(`^${name}.*More controls$`) }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(400)
+}
+
+/** Opens a light's controls by tapping it in the room view. */
+const tapInRoom = (id: string) => async (page: Page) => {
+  await page.locator(`.hotspot[data-device="${id}"]`).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(400)
 }
 
 const SHOTS: Shot[] = [
@@ -82,10 +87,28 @@ const SHOTS: Shot[] = [
     route: '/',
     kiosk: true,
     caption:
-      'Home: greeting, four scenes, the climate widget, master power and the placeholder room with hotspots',
+      'Home: the room view dominates; master power and one row per light (brightness slider with its percentage, power switch); temperature and humidity in the top bar',
   },
   {
-    file: 'panel-02-devices.png',
+    file: 'panel-02-home-light-rf.png',
+    device: 'panel',
+    route: '/',
+    kiosk: true,
+    act: openFromHome('Desk ceiling'),
+    caption:
+      'Tapping a light opens its full controls: an RF ceiling light with a stepped brightness slider (10 levels, assumed state) and white presets',
+  },
+  {
+    file: 'panel-03-home-light-ble.png',
+    device: 'panel',
+    route: '/',
+    kiosk: true,
+    act: tapInRoom('L-03'),
+    caption:
+      'Tapping the bed strip in the room opens its controls: continuous brightness, colour and white (confirmed state)',
+  },
+  {
+    file: 'panel-04-devices.png',
     device: 'panel',
     route: '/devices',
     kiosk: true,
@@ -93,119 +116,89 @@ const SHOTS: Shot[] = [
       'Devices: all seven simulated lights with transport, confidence and SIM tags; groups and master power',
   },
   {
-    file: 'panel-03-device-sheet.png',
-    device: 'panel',
-    route: '/devices',
-    kiosk: true,
-    act: openSheet('L-03'),
-    caption: 'Device sheet for the BLE strip: controls built from its capabilities',
-  },
-  {
-    file: 'panel-04-device-sheet-ir.png',
+    file: 'panel-05-device-sheet-ir.png',
     device: 'panel',
     route: '/devices',
     kiosk: true,
     act: openSheet('L-01'),
     caption:
-      'Device sheet for a one-way IR light: assumed state, stepped brightness and preset colours',
+      'A one-way IR light: assumed state, five-level brightness slider and the remote’s preset colours',
   },
   {
-    file: 'panel-05-scenes.png',
+    file: 'panel-06-scenes.png',
     device: 'panel',
     route: '/scenes',
     kiosk: true,
-    caption: 'Scenes: run at once with Undo, favourites, edit and capture',
+    caption:
+      'Scenes (now only here, not on Home): run at once with Undo, favourites, edit and capture',
   },
   {
-    file: 'panel-06-scene-editor.png',
+    file: 'panel-07-scene-editor.png',
     device: 'panel',
     route: '/scenes/scene-study',
     kiosk: true,
     caption: 'Scene editor: per-light settings and a no-send room preview',
   },
   {
-    file: 'panel-07-routines.png',
+    file: 'panel-08-routines.png',
     device: 'panel',
     route: '/routines',
     kiosk: true,
     caption: 'Routines: next run, status, test run and pause',
   },
   {
-    file: 'panel-08-routine-editor.png',
+    file: 'panel-09-routine-editor.png',
     device: 'panel',
     route: '/routines/routine-wake',
     kiosk: true,
     caption: 'Routine editor: when, only if, then, options',
   },
   {
-    file: 'panel-09-climate.png',
+    file: 'panel-10-climate.png',
     device: 'panel',
     route: '/climate',
     kiosk: true,
     caption: 'Climate: simulated temperature and humidity, comfort ranges and 24 h history',
   },
   {
-    file: 'panel-10-customize.png',
+    file: 'panel-11-settings.png',
     device: 'panel',
-    route: '/customize',
+    route: '/settings',
     kiosk: true,
-    caption: 'Customize: accent, motion, text size, contrast, Home layout and units',
+    caption: 'Settings › General (no PIN): display and sleep, room and time, units, about',
   },
   {
-    file: 'panel-11-more.png',
+    file: 'panel-12-settings-appearance.png',
     device: 'panel',
-    route: '/more',
+    route: '/settings?tab=appearance',
+    kiosk: true,
+    caption: 'Settings › Appearance: accent, motion, text size, contrast and room view',
+  },
+  {
+    file: 'panel-13-settings-diagnostics.png',
+    device: 'panel',
+    route: '/settings?tab=diagnostics',
     kiosk: true,
     caption:
-      'More: connection, Customize, Settings, Diagnostics; the room editor waits for the Blender model',
+      'Settings › Diagnostics: system, hubs, lights, activity and labelled simulator controls',
   },
   {
-    file: 'panel-12-settings-locked.png',
+    file: 'panel-14-fault.png',
     device: 'panel',
-    route: '/settings',
-    kiosk: true,
-    caption: 'Settings locked behind the owner PIN',
-  },
-  {
-    file: 'panel-13-pin.png',
-    device: 'panel',
-    route: '/settings',
+    route: '/settings?tab=diagnostics',
     kiosk: true,
     act: async (page) => {
-      await page.getByRole('button', { name: 'Unlock', exact: true }).click()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      for (const d of '12') await page.getByRole('button', { name: d, exact: true }).click()
+      await page.getByRole('switch', { name: 'RF bridge (provisional) online' }).click()
+      await page.evaluate(() => (window.location.hash = '/'))
+      await page.waitForTimeout(800)
     },
-    caption: 'Owner PIN pad (demo PIN 1234 in the simulation)',
-  },
-  {
-    file: 'panel-14-settings.png',
-    device: 'panel',
-    route: '/settings',
-    kiosk: true,
-    act: unlock,
     caption:
-      'Settings after unlocking: display and sleep, room and time, PIN, updates, backup, system',
+      'Simulated RF bridge outage on Home: the four ceiling lights say Offline and their sliders are disabled',
   },
   {
-    file: 'panel-15-diagnostics.png',
+    file: 'panel-15-link-lost.png',
     device: 'panel',
-    route: '/diagnostics',
-    kiosk: true,
-    caption: 'Diagnostics with labelled simulator controls',
-  },
-  {
-    file: 'panel-16-setup.png',
-    device: 'panel',
-    route: '/',
-    kiosk: true,
-    setup: true,
-    caption: 'First-run setup: welcome',
-  },
-  {
-    file: 'panel-17-link-lost.png',
-    device: 'panel',
-    route: '/diagnostics',
+    route: '/settings?tab=diagnostics',
     kiosk: true,
     act: async (page) => {
       await page.getByRole('switch', { name: 'Link to ROOM OS' }).click()
@@ -216,19 +209,7 @@ const SHOTS: Shot[] = [
     caption: 'Link to ROOM OS lost: last known state, requests refused, Try again',
   },
   {
-    file: 'panel-18-fault.png',
-    device: 'panel',
-    route: '/diagnostics',
-    kiosk: true,
-    act: async (page) => {
-      await page.getByRole('switch', { name: 'RF bridge (provisional) online' }).click()
-      await page.evaluate(() => (window.location.hash = '/devices'))
-      await page.waitForTimeout(800)
-    },
-    caption: 'Simulated RF bridge outage: four ceiling lights offline, partial master power',
-  },
-  {
-    file: 'panel-19-ambient.png',
+    file: 'panel-16-ambient.png',
     device: 'panel',
     route: '/',
     kiosk: true,
@@ -244,7 +225,7 @@ const SHOTS: Shot[] = [
     device: 'compact',
     route: '/',
     kiosk: true,
-    caption: 'Home at the compact fallback scale',
+    caption: 'Home at the compact fallback scale (icon-only navigation, 50 px = 9 mm rows)',
   },
   {
     file: 'compact-02-devices.png',
@@ -253,19 +234,24 @@ const SHOTS: Shot[] = [
     kiosk: true,
     caption: 'Devices at the compact fallback scale',
   },
-  { file: 'phone-01-home.png', device: 'phone', route: '/', caption: 'Home on an iPhone' },
   {
-    file: 'phone-02-devices.png',
+    file: 'phone-01-home.png',
+    device: 'phone',
+    route: '/',
+    caption: 'Home on an iPhone: room, climate, master power and light rows',
+  },
+  {
+    file: 'phone-02-home-light.png',
+    device: 'phone',
+    route: '/',
+    act: openFromHome('Bed strip'),
+    caption: 'Light controls on an iPhone',
+  },
+  {
+    file: 'phone-03-devices.png',
     device: 'phone',
     route: '/devices',
     caption: 'Devices on an iPhone',
-  },
-  {
-    file: 'phone-03-device-sheet.png',
-    device: 'phone',
-    route: '/devices',
-    act: openSheet('L-03'),
-    caption: 'Device sheet on an iPhone',
   },
   {
     file: 'phone-04-scenes.png',
@@ -283,9 +269,14 @@ const SHOTS: Shot[] = [
     file: 'phone-06-climate.png',
     device: 'phone',
     route: '/climate',
-    caption: 'Climate on an iPhone',
+    caption: 'Climate on an iPhone (from the climate chip on Home)',
   },
-  { file: 'phone-07-more.png', device: 'phone', route: '/more', caption: 'More on an iPhone' },
+  {
+    file: 'phone-07-settings.png',
+    device: 'phone',
+    route: '/settings',
+    caption: 'Settings on an iPhone',
+  },
   {
     file: 'phone-landscape-01-home.png',
     device: 'phone-landscape',
@@ -333,7 +324,6 @@ for (const shot of SHOTS) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.clock.install({ time: AT })
       const q = new URLSearchParams({ seed: '7' })
-      if (!shot.setup) q.set('setup', 'skip')
       if (shot.kiosk) q.set('kiosk', '1')
       await page.goto(`/?${q.toString()}#${shot.route}`)
       await expect(page.locator('html')).toHaveAttribute('data-mode', /panel|phone|tablet|desktop/)
@@ -349,9 +339,9 @@ test.afterAll(() => {
   const groups = new Map<Device, Shot[]>()
   for (const s of SHOTS) groups.set(s.device, [...(groups.get(s.device) ?? []), s])
   const lines = [
-    '# ROOM OS — Phase 4 prototype screenshots',
+    '# ROOM OS — prototype screenshots (UI refinement)',
     '',
-    'Captured from the working prototype by `npm run screenshots` (in `frontend/`). Every image shows **placeholder artwork and simulated devices**: nothing here is the real bedroom, real hardware or a measurement on the Raspberry Pi. The time is fixed at 19:42 so the set is repeatable.',
+    'Captured from the working prototype by `npm run screenshots` (in `frontend/`). Every image shows **placeholder artwork and simulated devices**: nothing here is the real bedroom, real hardware or a measurement on the Raspberry Pi. The time is fixed at 19:42 so the set is repeatable. Touchscreen images are at the kiosk scale (1280 × 720 physical pixels for the main set).',
     '',
     'These are still pictures. The interactive prototype is reviewed through the private preview or the local development server (`frontend/README.md`).',
     '',

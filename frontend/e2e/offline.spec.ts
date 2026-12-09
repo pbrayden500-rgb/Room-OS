@@ -4,7 +4,7 @@ import { expectNoHorizontalOverflow, openApp } from './fixtures'
 test('losing the link to ROOM OS shows the last known state and blocks sending', async ({
   page,
 }) => {
-  await openApp(page, '/diagnostics')
+  await openApp(page, '/settings?tab=diagnostics')
   const linkSwitch = page.getByRole('switch', { name: 'Link to ROOM OS' })
   await linkSwitch.click()
   // (Error toasts are alerts too, so match the banner by its explanation.)
@@ -26,7 +26,7 @@ test('losing the link to ROOM OS shows the last known state and blocks sending',
   await expect(page.getByText(/Still not connected/)).toBeVisible()
 
   // Restore the link: the banner goes and everything reloads.
-  await page.evaluate(() => (window.location.hash = '/diagnostics'))
+  await page.evaluate(() => (window.location.hash = '/settings?tab=diagnostics'))
   await linkSwitch.click()
   await expect(banner).toBeHidden()
   await expect(

@@ -455,7 +455,7 @@
   opacity: 0.45;
 }
 
-/* ---- Stepper ------------------------------------------------------------------ */
+/* ---- Stepper (used by ValueStepper: time and number fields) ------------------- */
 .stepper {
   display: flex;
   align-items: center;

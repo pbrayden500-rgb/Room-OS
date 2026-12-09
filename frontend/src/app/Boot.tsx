@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { getApi } from '../state/api'
 import { useRoom } from '../state/room'
-import { SignIn } from './SignIn'
 
 /** While the service cannot be reached at start, try again this often by itself. */
 const START_RETRY_MS = 5000
@@ -44,7 +43,20 @@ export function Boot({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  if (status === 'signin') return <SignIn />
+  // ROOM OS has no sign-in: a service that still asks for one refuses this screen.
+  if (status === 'signin')
+    return (
+      <div className="boot" role="alert">
+        <p className="boot__title">This screen cannot reach the room controls</p>
+        <p className="t-muted">
+          The ROOM OS service did not accept this screen. ROOM OS works only on the room&apos;s
+          trusted local network; check the service&apos;s network settings.
+        </p>
+        <button className="btn btn--primary" type="button" onClick={() => window.location.reload()}>
+          Try again
+        </button>
+      </div>
+    )
   if (status === 'error')
     return (
       <div className="boot" role="alert">

@@ -406,9 +406,18 @@ describe('routines and the clock', () => {
 })
 
 describe('owner PIN and protected actions', () => {
-  it('locks PIN entry for 60 s after five wrong attempts', async () => {
+  // The UI no longer sets or asks for a PIN (UI refinement); the contract keeps these
+  // methods to match the paused backend, and with no PIN set they accept any value.
+  it('sets no PIN for the demo room, so protected actions are open', async () => {
     const { api } = make()
     api.sim.completeDemoSetup()
+    expect(api.snapshot().system).toMatchObject({ setupComplete: true, pinSet: false })
+    expect(await api.verifyPin('0')).toBe(true)
+  })
+
+  it('locks PIN entry for 60 s after five wrong attempts', async () => {
+    const { api } = make()
+    api.setPin('1234')
     expect(await api.verifyPin('1234')).toBe(true)
     for (let i = 0; i < 5; i++) expect(await api.verifyPin('0000')).toBe(false)
     await expect(api.verifyPin('1234')).rejects.toMatchObject({ code: 'rate_limited' })

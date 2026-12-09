@@ -6,9 +6,6 @@ import { SimApi } from '../sim/SimApi'
 import { setApi } from '../state/api'
 import { DEFAULT_PREFS, usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
-import { Toaster } from '../components/Toaster'
-import { useNotices } from '../state/notices'
-import { BatteryWatcher } from './BatteryWatcher'
 import { DisplayManager } from './DisplayManager'
 import {
   backlightFor,
@@ -216,80 +213,5 @@ describe('wake-shield and idle sleep', () => {
       await vi.advanceTimersByTimeAsync(600_000)
     })
     expect(useDisplay.getState().phase).toBe('active')
-  })
-})
-
-describe('simulated battery', () => {
-  let api: SimApi
-  beforeEach(async () => {
-    vi.useFakeTimers({ now: new Date(2026, 11, 8, 14, 0), shouldAdvanceTime: false })
-    resetStorageForTests()
-    useRoom.getState().reset()
-    useNotices.setState({ items: [] })
-    useDisplay.setState({ phase: 'active', waking: false, forcedSleep: false, wakePoint: null })
-    api = new SimApi({ persist: false, timers: false, seed: 5 })
-    setApi(api)
-    await useRoom.getState().connect(api)
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-    setApi(null)
-  })
-
-  const power = (patch: Parameters<SimApi['sim']['setPower']>[0]) =>
-    act(() => api.sim.setPower(patch))
-
-  it('shows nothing on wall power without a battery', () => {
-    render(
-      <>
-        <BatteryWatcher />
-        <Toaster />
-      </>,
-    )
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-  })
-
-  it('announces battery, low battery and wall power once each', async () => {
-    render(
-      <>
-        <BatteryWatcher />
-        <Toaster />
-      </>,
-    )
-    await power({ provider: 'simulated_battery', source: 'wall', batteryPercent: 50 })
-    await power({ source: 'battery' })
-    expect(screen.getByText(/Running on battery · 50 %/)).toBeInTheDocument()
-    await power({ batteryPercent: 19 })
-    expect(screen.getByText(/Battery low · 19 %/)).toBeInTheDocument()
-    await power({ source: 'wall' })
-    expect(screen.getByText(/Wall power restored · charging · 19 %/)).toBeInTheDocument()
-  })
-
-  it('counts down at critical battery; wall power cancels it', async () => {
-    render(<BatteryWatcher />)
-    await power({ provider: 'simulated_battery', source: 'battery', batteryPercent: 4 })
-    const dialog = screen.getByRole('alertdialog', { name: 'Battery critical' })
-    expect(dialog).toHaveTextContent('shuts down safely in 60 s')
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10_000)
-    })
-    expect(dialog).toHaveTextContent('in 50 s')
-    await power({ source: 'wall' })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-  })
-
-  it('shuts down (simulated) when the countdown ends, even when hidden', async () => {
-    render(<BatteryWatcher />)
-    await power({ provider: 'simulated_battery', source: 'battery', batteryPercent: 3 })
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }))
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000)
-    })
-    expect(screen.getByRole('alertdialog', { name: 'Shut down (simulated)' })).toHaveTextContent(
-      'Nothing was powered off',
-    )
-    const log = await api.getLog(5)
-    expect(log[0]?.message).toMatch(/Safe shutdown at critical battery \(simulated/)
   })
 })

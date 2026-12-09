@@ -4,17 +4,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '../app/AppShell'
 import { OnScreenKeyboard } from '../components/OnScreenKeyboard'
-import { PinHost } from '../components/PinHost'
 import { resetStorageForTests } from '../lib/storage'
 import { SimApi } from '../sim/SimApi'
 import { setApi } from '../state/api'
 import { useNotices } from '../state/notices'
-import { useOwner } from '../state/owner'
 import { DEFAULT_PREFS, usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
 import { useUi } from '../state/ui'
-import { DiagnosticsScreen } from './DiagnosticsScreen'
-import { SetupScreen } from './SetupScreen'
+import { SettingsScreen } from './SettingsScreen'
 
 let api: SimApi
 
@@ -24,8 +21,6 @@ beforeEach(async () => {
   useRoom.getState().reset()
   useUi.setState({ sheet: null, confirm: null })
   useNotices.setState({ items: [] })
-  useOwner.getState().lock()
-  useOwner.setState({ request: null })
   api = new SimApi({ persist: false, timers: false, seed: 5 })
   setApi(api)
   await useRoom.getState().connect(api)
@@ -39,103 +34,34 @@ afterEach(() => {
 function renderApp(path: string) {
   const router = createMemoryRouter(
     [
-      { path: '/setup', element: <SetupScreen /> },
       {
         path: '/',
         element: <AppShell />,
         children: [
           { index: true, element: <p>Home screen</p> },
-          { path: 'diagnostics', element: <DiagnosticsScreen /> },
+          { path: 'settings', element: <SettingsScreen /> },
         ],
       },
     ],
     { initialEntries: [path] },
   )
-  render(
-    <>
-      <RouterProvider router={router} />
-      <PinHost />
-    </>,
-  )
+  render(<RouterProvider router={router} />)
   return router
 }
 
-const pad = () => within(screen.getByRole('group', { name: 'Number pad' }))
-async function enterPin(pin: string, confirm: string) {
-  for (const d of pin) fireEvent.click(pad().getByRole('button', { name: d }))
-  await act(async () => {
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: confirm }))
-  })
-}
-
-describe('first-run setup', () => {
-  it('opens before anything else until setup is complete', () => {
+describe('no first-run setup', () => {
+  it('opens Home straight away, without setup, PIN or sign-in', () => {
+    expect(useRoom.getState().system?.setupComplete).toBe(false)
     const router = renderApp('/')
-    expect(router.state.location.pathname).toBe('/setup')
-    expect(screen.getByRole('heading', { name: 'Welcome to ROOM OS' })).toBeInTheDocument()
-  })
-
-  it('walks through room, PIN and preferences, then saves and goes Home', async () => {
-    const complete = vi.spyOn(api, 'completeSetup')
-    const router = renderApp('/setup')
-    fireEvent.click(screen.getByRole('button', { name: 'Start in simulation' }))
-    const name = screen.getByLabelText('Room name')
-    fireEvent.change(name, { target: { value: 'Studio' } })
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Choose PIN' }))
-    await enterPin('2468', 'Next')
-    await enterPin('2468', 'Use this PIN')
-    expect(screen.getByText('Chosen. It is never shown again.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Temperature unit' })).getByRole('button', {
-        name: '°F',
-      }),
-    )
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Screen sleeps after' })).getByRole('button', {
-        name: '5 min',
-      }),
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getAllByText('Simulated', { selector: '.tag' })).toHaveLength(7)
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Placeholder art')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('7 simulated · 0 real')).toBeInTheDocument()
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Finish setup' }))
-    })
-    expect(complete).toHaveBeenCalledWith(
-      expect.objectContaining({
-        homeName: 'Studio',
-        pin: '2468',
-        temperatureUnit: 'F',
-        sleepAfterWallSec: 300,
-      }),
-    )
     expect(router.state.location.pathname).toBe('/')
-    expect(useRoom.getState().settings?.homeName).toBe('Studio')
-    expect(await api.verifyPin('2468')).toBe(true)
-  })
-
-  it('offers the demo setup as a shortcut in the simulation', async () => {
-    const router = renderApp('/setup')
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Skip with the demo setup/ }))
-    })
-    expect(router.state.location.pathname).toBe('/')
+    expect(screen.getByText('Home screen')).toBeInTheDocument()
+    expect(screen.queryByText(/Welcome to ROOM OS|PIN/)).toBeNull()
   })
 })
 
-describe('diagnostics', () => {
-  beforeEach(() => api.sim.completeDemoSetup())
-
+describe('diagnostics (Settings › Diagnostics)', () => {
   it('labels hubs and lights as simulated and shows no invented Pi readings', async () => {
-    renderApp('/diagnostics')
+    renderApp('/settings?tab=diagnostics')
     await act(async () => {})
     const hubs = screen.getByRole('region', { name: 'Adapters and hubs' })
     expect(within(hubs).getAllByText('Simulated')).toHaveLength(3)
@@ -145,7 +71,7 @@ describe('diagnostics', () => {
   })
 
   it('simulator controls take a hub offline and lose the clock', async () => {
-    renderApp('/diagnostics')
+    renderApp('/settings?tab=diagnostics')
     await act(async () => {})
     fireEvent.click(screen.getByRole('switch', { name: 'RF bridge (provisional) online' }))
     const hubs = screen.getByRole('region', { name: 'Adapters and hubs' })
@@ -161,15 +87,14 @@ describe('diagnostics', () => {
     expect(screen.getByText('Not set: time-based routines paused')).toBeInTheDocument()
   })
 
-  it('a light can be made offline and the simulated battery switched on', async () => {
-    renderApp('/diagnostics')
+  it('a light can be made offline; battery controls are deferred', async () => {
+    renderApp('/settings?tab=diagnostics')
     await act(async () => {})
     const offline = screen.getAllByRole('button', { name: 'Offline' })[0]!
     fireEvent.click(offline)
     expect(offline).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('group', { name: 'Power source' })).toBeNull()
-    fireEvent.click(screen.getByRole('switch', { name: 'Simulated battery' }))
-    expect(screen.getByRole('group', { name: 'Power source' })).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Simulated battery' })).toBeNull()
+    expect(screen.queryByText(/battery/i)).toBeNull()
   })
 })
 
