@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) is **complete and awaiting owner review** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`). Physical deployment has **not** started |
+| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) was **approved by the owner on 2026-12-13** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`); not merged into `main`. Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
 | Working branch | `phase-5/room-integration` (from `phase-5/lan-simplification` at `5f544c2`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
@@ -21,7 +21,7 @@
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
 | 4 | Interactive prototype | ✅ Approved at `a50b04f` (2026-12-08). Room editor and artwork import on hold for the Blender model |
-| 5 | Software implementation (production backend) | 🟡 Backend complete; UI refinement ✅ approved; local-network simplification complete; bedroom visualization integration **awaiting review** on `phase-5/room-integration` |
+| 5 | Software implementation (production backend) | 🟡 Backend complete; UI refinement ✅ approved; local-network simplification complete; bedroom visualization integration ✅ approved (2026-12-13) on `phase-5/room-integration` |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
 | 8 | Physical assembly | ⬜ Blocked on hardware arrival + approval |
@@ -132,3 +132,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-08 | Phase 5 milestones committed: service skeleton and SQLite store; device inventory, capabilities and command lanes; routines, clock trust, climate and restart recovery; REST and WebSocket API with auth; frontend HTTP client, sign-in and generated types; real-backend end-to-end tests; adapter contract and state-machine tests; measurements, deployment drafts and docs. **Phase 5 complete; awaiting approval** |
 | 2026-12-09 | **Targeted UI refinement** (owner request) on `phase-5/ui-refinement`: Home reduced to a larger room view, master power and light rows with brightness sliders; climate in the top bar; PIN, sign-in, setup and More removed; diagnostics and appearance moved into Settings; battery and admin features deferred. Backend paused. **Awaiting review** |
 | 2026-12-09 | **UI refinement approved.** **Local-network simplification** on `phase-5/lan-simplification`: PIN, sign-in, sessions, setup, reset and update-apply removed from the backend (contract 0.4.0, Argon2 dependency dropped); local-network checks (client address, Host, Origin, JSON) replace sign-in; shorter light names; slider grip; technical details collapsed; effects only where declared; Pi env and systemd drafts for home-network access. **Awaiting review**; physical deployment not started |
+| 2026-12-13 | **Bedroom visualization integration** on `phase-5/room-integration`: B13 package drawn by the ported Dashboard WebGL compositor (Room and Posters views), nine zones L01–L09 (L10/L11 retired), Settings → Room view, private package installer and local preview, picture check 16/16 against the Blender references, backend shutdown-hang fix. **Approved by the owner (2026-12-13)**; not merged; physical deployment not started |

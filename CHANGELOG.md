@@ -5,7 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
-### Added — Bedroom visualization integration (owner request 2026-12-13; branch `phase-5/room-integration`, awaiting review)
+### Added — Bedroom visualization integration (owner request 2026-12-13; branch `phase-5/room-integration`, approved by the owner 2026-12-13)
 
 - **The B13 bedroom on Home.** The owner's Blender visualization is drawn by a TypeScript port of the Dashboard's WebGL compositor (`frontend/src/room/lit/`): RGBE atlas (ambient, L01–L09, alpha), combined in linear Rec.709 as ambient + Σ on · brightness · colour · pass, then the AgX "Medium High Contrast" lookup. No glow overlays, no Three.js. Two views: **Room** (`main_iso`, default) and **Posters** (`poster_wall`).
 - **Nine permanent zones, L01–L09**, one simulated light each (L01–L04 brightness only; L05–L09 brightness and RGB). L10 and L11 are retired. Facing the posters: L09 left, L08 middle, L07 right.

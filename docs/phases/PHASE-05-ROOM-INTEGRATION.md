@@ -5,6 +5,9 @@ on `phase-5/lan-simplification`). Requested 2026-12-13 ("ROOM OS — Final Bedro
 Integration"). Scope: put the finished Blender visualization (B13) and the Dashboard prototype's
 WebGL compositor into the existing app. No redesign and no hardware work.
 
+**Status: approved by the owner on 2026-12-13** (Milestones A–E, including the backend
+shutdown fix). Not merged into `main`; physical deployment not started.
+
 ## Milestone A: inspection (2026-12-13)
 
 ### Inputs (owner uploads, inspected in this session)
