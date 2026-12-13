@@ -124,3 +124,13 @@ desktop.ini
 frontend/room-private/
 room-private/
 dist-*/
+
+# Private bedroom visualization (Phase 5 room integration). The B13 Blender export and the
+# Dashboard runtime package show the owner's bedroom: never commit them, their ZIPs, the
+# original EXR passes or any build that contains them. Runtime copies live in the ignored
+# frontend/room-private/ (or /var/lib/room-os/room-private on the Pi).
+*.zip
+*.exr
+**/B13/
+**/Dashboard/
+**/room-private/
