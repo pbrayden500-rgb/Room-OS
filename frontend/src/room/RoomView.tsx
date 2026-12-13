@@ -16,6 +16,7 @@ import { usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
 import { chooseFitMode, computeFit } from './fit'
 import { HotspotLayer } from './HotspotLayer'
+import { LitRoomPanel } from './lit/LitRoomPanel'
 import { deviceLook, isDaytime, type DeviceLook } from './lightModel'
 import { RENDERERS, pickRenderer } from './renderers'
 import type { Variant } from './renderers/types'
@@ -120,6 +121,7 @@ export function RoomView({
   const fade = Math.round(art.edgeFade * Math.min(clipW, clipH))
   const Renderer = RENDERERS[pickRenderer(prefs.roomQuality)]
   const placeholder = room.placeholder || art.kind === 'placeholder'
+  const lit = Boolean(room.lighting) && !showList
 
   return (
     <section
@@ -131,7 +133,11 @@ export function RoomView({
         <div className="room-view__list scroll">
           {failed !== null ? (
             <div className="room-view__failed" role="status">
-              <span>The room image could not be loaded. Showing the list instead.</span>
+              <span>
+                {failed === 'missing'
+                  ? 'The room artwork is not installed on this device. Showing the list instead.'
+                  : 'The room image could not be loaded. Showing the list instead.'}
+              </span>
               <button
                 type="button"
                 className="btn btn--sm btn--outline"
@@ -147,6 +153,19 @@ export function RoomView({
             onOpen={onOpen}
             daylight={variant === 'day'}
             title="Lights in this room"
+          />
+        </div>
+      ) : room.lighting ? (
+        <div className="room-view__canvas room-view__canvas--lit">
+          <LitRoomPanel
+            room={room}
+            viewId={viewpoint.id}
+            selectedId={selectedId}
+            onOpen={onOpen}
+            onError={onError}
+            onViewChange={(id) => prefs.set({ viewpointId: id })}
+            previewStates={previewStates}
+            targetSize={hotspotTarget(mode)}
           />
         </div>
       ) : (
@@ -202,7 +221,7 @@ export function RoomView({
       <div
         className="room-view__toolbar"
         style={
-          showList || clipW <= 0
+          showList || lit || clipW <= 0
             ? undefined
             : {
                 left: clip.x0,
@@ -213,7 +232,12 @@ export function RoomView({
               }
         }
       >
-        {placeholder && !showList ? (
+        {lit && room.lighting?.synthetic ? (
+          <Tag dashed title="Synthetic test artwork, not the real room.">
+            Synthetic art
+          </Tag>
+        ) : null}
+        {placeholder && !showList && !lit ? (
           <Tag dashed title="Generic placeholder artwork, not the real room and not to scale.">
             Placeholder art
           </Tag>

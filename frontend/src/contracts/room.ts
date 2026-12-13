@@ -147,6 +147,18 @@ export const Model3d = z.strictObject({
     .max(64),
 })
 
+/**
+ * The room is drawn by the WebGL compositor from a lighting package (Dashboard runtime format,
+ * B13 export): dashboard.json, RGBE atlases, hit masks and the display lookup. The owner's
+ * package is private and installed outside Git; `synthetic` marks the test package.
+ * Element ids are then the zone ids (L01…L09) and `element.deviceId` maps each zone to a device.
+ */
+export const RoomLighting = z.strictObject({
+  method: z.literal('rgbe-atlas-v1'),
+  package: AssetSrc,
+  synthetic: z.boolean(),
+})
+
 export const RoomManifest = z
   .strictObject({
     schema: z.literal(ROOM_SCHEMA),
@@ -158,6 +170,7 @@ export const RoomManifest = z
     elements: z.array(LightElement).max(64),
     model3d: Model3d.nullable(),
     version: z.strictObject({ n: z.int().min(1), savedAt: IsoTime, by: z.string().max(40) }),
+    lighting: RoomLighting.optional(),
   })
   .superRefine((m, ctx) => {
     const vpIds = new Set(m.viewpoints.map((v) => v.id))
@@ -192,3 +205,4 @@ export type Viewpoint = z.infer<typeof Viewpoint>
 export type LightElement = z.infer<typeof LightElement>
 export type Model3d = z.infer<typeof Model3d>
 export type RoomManifest = z.infer<typeof RoomManifest>
+export type RoomLighting = z.infer<typeof RoomLighting>

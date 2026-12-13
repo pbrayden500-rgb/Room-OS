@@ -18,6 +18,11 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 350,
+    // room-verify.html: the room picture check (not linked from the app; not in the preview).
+    rollupOptions:
+      mode === 'artifact'
+        ? undefined
+        : { input: { main: 'index.html', verify: 'room-verify.html' } },
   },
   server: {
     port: 5173,

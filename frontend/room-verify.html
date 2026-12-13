@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ROOM OS – room picture check</title>
+  </head>
+  <body
+    style="
+      background: #10100f;
+      color: #f1efea;
+      font:
+        14px system-ui,
+        sans-serif;
+      margin: 16px;
+    "
+  >
+    <h1 style="font-size: 18px">Room picture check</h1>
+    <p>
+      Draws lighting presets with the app's own compositor on this device's GPU and compares every
+      pixel with the reference images. Pass: mean difference under 1/255 and at most 0.1 % of pixels
+      more than 8/255 off.
+    </p>
+    <div id="out">running…</div>
+    <script type="module" src="/src/verify/main.ts"></script>
+  </body>
+</html>

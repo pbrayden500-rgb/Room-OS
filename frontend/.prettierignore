@@ -8,3 +8,5 @@ package-lock.json
 public/room
 src/styles/tokens.css
 src/api/openapi.d.ts
+room-private
+e2e/fixtures

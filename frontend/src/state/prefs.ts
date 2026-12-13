@@ -28,6 +28,8 @@ export interface Prefs {
   viewpointId: string | null
   dayNight: DayNight
   roomQuality: RoomQuality
+  /** Ghosted ceiling strips over the bedroom's main view (B13 presentation guide). */
+  ceilingGuide: boolean
   /** Simulate panel idle sleep on phones and desktops too (review aid). */
   sleepEverywhere: boolean
 }
@@ -45,6 +47,7 @@ export const DEFAULT_PREFS: Prefs = {
   viewpointId: null,
   dayNight: 'auto',
   roomQuality: 'auto',
+  ceilingGuide: true,
   sleepEverywhere: false,
 }
 

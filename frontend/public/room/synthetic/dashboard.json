@@ -1,0 +1,652 @@
+{
+ "source": "SYNTHETIC test package (tools/room-package/make_synthetic_package.py): abstract shapes, invented positions, Reinhard tone curve instead of AgX.",
+ "synthetic": true,
+ "zones": [
+  {
+   "id": "L01",
+   "name": "Entrance ceiling light",
+   "kind": "fixed_color",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": false
+   },
+   "default_color_linear": [
+    1.0,
+    0.81,
+    0.62
+   ]
+  },
+  {
+   "id": "L02",
+   "name": "Suspended desk light",
+   "kind": "fixed_color",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": false
+   },
+   "default_color_linear": [
+    1.0,
+    0.81,
+    0.62
+   ]
+  },
+  {
+   "id": "L03",
+   "name": "Suspended aquarium light",
+   "kind": "fixed_color",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": false
+   },
+   "default_color_linear": [
+    1.0,
+    0.81,
+    0.62
+   ]
+  },
+  {
+   "id": "L04",
+   "name": "Middle ceiling light",
+   "kind": "fixed_color",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": false
+   },
+   "default_color_linear": [
+    1.0,
+    0.81,
+    0.62
+   ]
+  },
+  {
+   "id": "L05",
+   "name": "Monitor LED bars",
+   "kind": "multicolor_led",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": true
+   },
+   "default_color_linear": [
+    0.97,
+    0.98,
+    1.0
+   ]
+  },
+  {
+   "id": "L06",
+   "name": "Under-bed LED strip",
+   "kind": "multicolor_led",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": true
+   },
+   "default_color_linear": [
+    1.0,
+    0.75,
+    0.5
+   ]
+  },
+  {
+   "id": "L07",
+   "name": "Right poster light",
+   "kind": "multicolor_led",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": true
+   },
+   "default_color_linear": [
+    1.0,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "id": "L08",
+   "name": "Middle poster light",
+   "kind": "multicolor_led",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": true
+   },
+   "default_color_linear": [
+    1.0,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "id": "L09",
+   "name": "Left poster light",
+   "kind": "multicolor_led",
+   "capabilities": {
+    "on_off": true,
+    "brightness": true,
+    "color": true
+   },
+   "default_color_linear": [
+    1.0,
+    0.7,
+    0.42
+   ]
+  }
+ ],
+ "zone_order": [
+  "L01",
+  "L02",
+  "L03",
+  "L04",
+  "L05",
+  "L06",
+  "L07",
+  "L08",
+  "L09"
+ ],
+ "multicolor": [
+  "L05",
+  "L06",
+  "L07",
+  "L08",
+  "L09"
+ ],
+ "presets": {
+  "all_off": {
+   "description": "Every light off",
+   "zones": {
+    "L01": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L02": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L03": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L04": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L05": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": [
+      0.97,
+      0.98,
+      1.0
+     ]
+    },
+    "L06": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.75,
+      0.5
+     ]
+    },
+    "L07": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L08": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L09": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    }
+   }
+  },
+  "all_on_default": {
+   "description": "Every light on, default colours",
+   "zones": {
+    "L01": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L02": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L03": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L04": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L05": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      0.97,
+      0.98,
+      1.0
+     ]
+    },
+    "L06": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.75,
+      0.5
+     ]
+    },
+    "L07": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L08": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L09": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    }
+   }
+  },
+  "mixed_rgb": {
+   "description": "Mixed colours",
+   "zones": {
+    "L01": {
+     "on": true,
+     "brightness": 0.5,
+     "color_linear": null
+    },
+    "L02": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L03": {
+     "on": false,
+     "brightness": 1.0,
+     "color_linear": null
+    },
+    "L04": {
+     "on": true,
+     "brightness": 0.5,
+     "color_linear": null
+    },
+    "L05": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      0.1,
+      1,
+      0.15
+     ]
+    },
+    "L06": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1,
+      0.05,
+      0.7
+     ]
+    },
+    "L07": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      1,
+      0.04,
+      0.02
+     ]
+    },
+    "L08": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      0.05,
+      1,
+      0.1
+     ]
+    },
+    "L09": {
+     "on": true,
+     "brightness": 1.0,
+     "color_linear": [
+      0.04,
+      0.12,
+      1
+     ]
+    }
+   }
+  },
+  "dimmed": {
+   "description": "Every light at 35 %",
+   "zones": {
+    "L01": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": null
+    },
+    "L02": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": null
+    },
+    "L03": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": null
+    },
+    "L04": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": null
+    },
+    "L05": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": [
+      0.97,
+      0.98,
+      1.0
+     ]
+    },
+    "L06": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": [
+      1.0,
+      0.75,
+      0.5
+     ]
+    },
+    "L07": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L08": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    },
+    "L09": {
+     "on": true,
+     "brightness": 0.35,
+     "color_linear": [
+      1.0,
+      0.7,
+      0.42
+     ]
+    }
+   }
+  }
+ },
+ "views": {
+  "main_iso": {
+   "title": "Room",
+   "zones": {
+    "L01": {
+     "policy": "status_marker",
+     "hotspot_norm": [
+      0.3,
+      0.47
+     ],
+     "marker": {
+      "anchor_norm": [
+       0.3,
+       0.47
+      ],
+      "radius_norm": 0.018
+     }
+    },
+    "L02": {
+     "policy": "status_marker",
+     "hotspot_norm": [
+      0.72,
+      0.4
+     ],
+     "marker": {
+      "anchor_norm": [
+       0.72,
+       0.4
+      ],
+      "radius_norm": 0.018
+     }
+    },
+    "L03": {
+     "policy": "status_marker",
+     "hotspot_norm": [
+      0.4,
+      0.3
+     ],
+     "marker": {
+      "anchor_norm": [
+       0.4,
+       0.3
+      ],
+      "radius_norm": 0.018
+     }
+    },
+    "L04": {
+     "policy": "status_marker",
+     "hotspot_norm": [
+      0.53,
+      0.37
+     ],
+     "marker": {
+      "anchor_norm": [
+       0.53,
+       0.37
+      ],
+      "radius_norm": 0.018
+     }
+    },
+    "L05": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.8,
+      0.44
+     ]
+    },
+    "L06": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.37,
+      0.61
+     ]
+    },
+    "L07": {
+     "policy": "poster_wall_group"
+    },
+    "L08": {
+     "policy": "poster_wall_group"
+    },
+    "L09": {
+     "policy": "poster_wall_group"
+    }
+   },
+   "has_ceiling_overlay": true
+  },
+  "poster_wall": {
+   "title": "Poster wall",
+   "zones": {
+    "L01": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.43,
+      0.07
+     ]
+    },
+    "L02": {
+     "policy": "out_of_view"
+    },
+    "L03": {
+     "policy": "out_of_view"
+    },
+    "L04": {
+     "policy": "out_of_view"
+    },
+    "L05": {
+     "policy": "out_of_view"
+    },
+    "L06": {
+     "policy": "out_of_view"
+    },
+    "L09": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.19,
+      0.42
+     ],
+     "label": "L09",
+     "label_norm": [
+      0.22,
+      0.25
+     ]
+    },
+    "L08": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.5,
+      0.42
+     ],
+     "label": "L08",
+     "label_norm": [
+      0.53,
+      0.25
+     ]
+    },
+    "L07": {
+     "policy": "light",
+     "hotspot_norm": [
+      0.81,
+      0.42
+     ],
+     "label": "L07",
+     "label_norm": [
+      0.8400000000000001,
+      0.25
+     ]
+    }
+   },
+   "has_ceiling_overlay": false
+  }
+ },
+ "poster_group": {
+  "title": "Poster wall",
+  "subtitle": "Facing the posters",
+  "order_left_to_right": [
+   "L09",
+   "L08",
+   "L07"
+  ],
+  "position_labels": {
+   "L09": "Left",
+   "L08": "Middle",
+   "L07": "Right"
+  },
+  "opens_view": "poster_wall"
+ },
+ "retired_ids": {
+  "L10": "nightstand lamp is decor (retired)",
+  "L11": "the aquarium has no light of its own (retired)"
+ },
+ "layers": {
+  "atlas_grid": [
+   4,
+   3
+  ],
+  "order": [
+   "Ambient",
+   "L01",
+   "L02",
+   "L03",
+   "L04",
+   "L05",
+   "L06",
+   "L07",
+   "L08",
+   "L09",
+   "(unused)",
+   "alpha"
+  ],
+  "encoding": "RGBE, alpha tile in red",
+  "lut": {
+   "file": "display_lut.png",
+   "size": 64,
+   "tiles": [
+    8,
+    8
+   ],
+   "log2_lo": -12.5,
+   "log2_hi": 7.0,
+   "mid_grey": 0.18
+  },
+  "sizes": [
+   240,
+   480
+  ]
+ },
+ "background": [
+  0.06,
+  0.06,
+  0.06
+ ]
+}

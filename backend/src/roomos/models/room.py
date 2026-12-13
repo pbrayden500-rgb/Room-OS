@@ -178,6 +178,23 @@ class RoomVersion(Strict_):
     by: Annotated[str, StringConstraints(max_length=40)]
 
 
+class RoomLighting(Strict_):
+    """
+    The room is drawn by the WebGL compositor from a lighting package (Dashboard runtime format,
+    B13 export): a folder with dashboard.json, the RGBE atlases, hit masks and the display lookup.
+    The owner's package is private and installed outside Git; `synthetic` marks the test package.
+    """
+
+    method: Literal["rgbe-atlas-v1"]
+    package: AssetSrc
+    synthetic: bool
+
+    @model_validator(mode="after")
+    def _paths(self) -> RoomLighting:
+        _no_parent(self.package)
+        return self
+
+
 class RoomManifest(Strict_):
     schema_: Literal[2] = Field(alias="schema")
     id: EntityId
@@ -188,6 +205,7 @@ class RoomManifest(Strict_):
     elements: Annotated[list[LightElement], Field(max_length=64)]
     model3d: Model3d | None
     version: RoomVersion
+    lighting: RoomLighting | None = None
 
     model_config = ConfigDict(
         extra="forbid",

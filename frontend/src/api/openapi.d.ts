@@ -1055,6 +1055,26 @@ export interface components {
             /** B */
             b: number;
         };
+        /**
+         * RoomLighting
+         * @description The room is drawn by the WebGL compositor from a lighting package (Dashboard runtime format,
+         *     B13 export): a folder with dashboard.json, the RGBE atlases, hit masks and the display lookup.
+         *     The owner's package is private and installed outside Git; `synthetic` marks the test package.
+         */
+        RoomLighting: {
+            /**
+             * Method
+             * @constant
+             */
+            method: "rgbe-atlas-v1";
+            /**
+             * Package
+             * @description Relative path inside the room package, or local:<id>. No URLs.
+             */
+            package: string;
+            /** Synthetic */
+            synthetic: boolean;
+        };
         /** RoomManifest */
         RoomManifest: {
             /**
@@ -1076,6 +1096,7 @@ export interface components {
             elements: components["schemas"]["LightElement"][];
             model3d: components["schemas"]["Model3d"] | null;
             version: components["schemas"]["RoomVersion"];
+            lighting?: components["schemas"]["RoomLighting"];
         };
         /** RoomVersion */
         RoomVersion: {

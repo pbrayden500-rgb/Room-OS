@@ -100,6 +100,8 @@ def write_inventory(tmp: Path, mutate: Callable[[dict[str, Any]], None]) -> Path
 def api_config(tmp_path: Path) -> AppConfig:
     return AppConfig(
         data_dir=tmp_path / "api-data",
+        # Never the developer's real private room package.
+        room_assets_dir=tmp_path / "room-private",
         sim_latency_scale=0,
         readback_interval_s=0,
         climate_interval_s=3600,

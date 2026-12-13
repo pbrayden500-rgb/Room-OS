@@ -62,6 +62,9 @@ class AppConfig:
     room_path: Path = REPO_ROOT / "config" / "room" / "placeholder-room.json"
     #: Built frontend to serve at `/` (optional; development uses the Vite server instead).
     static_dir: Path | None = None
+    #: Private room artwork served at `/room-private/` (never part of a build or of Git).
+    #: `/var/lib/room-os/room-private` on the Pi; development uses the git-ignored folder.
+    room_assets_dir: Path = REPO_ROOT / "frontend" / "room-private"
     #: Development default: this machine only. The Pi sets 0.0.0.0 so phones and computers on
     #: the home network can connect (they are still checked against `allowed_networks`).
     host: str = "127.0.0.1"
@@ -119,6 +122,7 @@ class AppConfig:
             inventory_path=Path(_env("INVENTORY", str(defaults.inventory_path))),
             room_path=Path(_env("ROOM", str(defaults.room_path))),
             static_dir=Path(static) if static else None,
+            room_assets_dir=Path(_env("ROOM_ASSETS_DIR", str(defaults.room_assets_dir))),
             host=_env("HOST", defaults.host),
             port=int(_env("PORT", str(defaults.port))),
             clock_trust=trust,

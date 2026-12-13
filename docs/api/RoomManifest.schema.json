@@ -656,6 +656,30 @@
         "by"
       ],
       "additionalProperties": false
+    },
+    "lighting": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "const": "rgbe-atlas-v1"
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(local:[A-Za-z0-9_-]{1,64}|[A-Za-z0-9_][A-Za-z0-9_./-]{0,399})$"
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method",
+        "package",
+        "synthetic"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -707,3 +707,240 @@
 [data-mode='panel'][data-compact='true'] .switch {
   width: var(--touch-min);
 }
+
+/* ---- Bedroom compositor (B13 lighting package, room/lit/) ------------------------------------
+   One square view, never cropped, centred in the dark background. Markers stay small and only
+   the room's own pixels carry light: no glow, no extra brightening. */
+.room-view__canvas--lit {
+  display: grid;
+}
+
+.lit-room {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.lit-room__frame {
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lit-room__canvas,
+.lit-room__static,
+.lit-room__ceiling,
+.lit-room__marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lit-room__canvas {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.lit-room__static,
+.lit-room__ceiling,
+.lit-room__marks {
+  pointer-events: none;
+}
+
+.lit-room__ceiling {
+  opacity: 0.85;
+}
+
+.lit-room__note {
+  position: absolute;
+  inset: var(--sp-2) var(--sp-2) auto;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--c-scrim);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+/* status markers (L01–L04 in the main view) */
+.lit-mark__dot {
+  stroke: var(--c-text);
+  stroke-opacity: 0.55;
+  stroke-width: 0.0035;
+  transition: fill var(--dur-light) var(--ease-out);
+}
+
+.lit-mark--off .lit-mark__dot {
+  stroke-opacity: 0.35;
+}
+
+.lit-mark--unknown .lit-mark__dot,
+.lit-mark--offline .lit-mark__dot {
+  fill: transparent;
+  stroke-dasharray: 0.006 0.005;
+}
+
+.lit-mark--offline .lit-mark__dot {
+  stroke: var(--c-danger);
+  stroke-opacity: 0.8;
+}
+
+.lit-mark__sel {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 0.005;
+}
+
+.lit-mark__id {
+  fill: var(--c-text);
+  fill-opacity: 0.7;
+  font: var(--fw-semibold) 0.022px var(--font-ui);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--c-bg);
+  stroke-width: 0.004;
+  stroke-opacity: 0.8;
+}
+
+/* invisible, focusable targets over each light */
+.lit-hotspot {
+  position: absolute;
+  z-index: var(--z-hotspot);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lit-hotspot:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -6px;
+}
+
+/* poster view: tag beside each poster light */
+.lit-tag {
+  position: absolute;
+  z-index: var(--z-hotspot);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+  transform: translateY(-50%);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--c-scrim);
+  color: var(--c-text);
+  font: var(--fw-semibold) var(--fs-xs) var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lit-tag.is-selected {
+  border-color: var(--c-accent);
+}
+
+.lit-tag:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.lit-tag__dot,
+.lit-group__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(241, 239, 234, 0.45);
+}
+
+.lit-tag--unknown .lit-tag__dot,
+.lit-tag--offline .lit-tag__dot,
+.lit-group__light--unknown .lit-group__dot,
+.lit-group__light--offline .lit-group__dot {
+  background: transparent !important;
+  box-shadow: 0 0 0 1px var(--c-text-faint);
+}
+
+.lit-tag__state {
+  color: var(--c-text-muted);
+  font-weight: var(--fw-medium);
+}
+
+/* main view: poster lights as a group in the empty top-right corner, outside the room */
+.lit-group {
+  position: absolute;
+  z-index: var(--z-hotspot);
+  top: 2%;
+  right: 1%;
+  width: min(36%, 220px);
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  background: rgba(28, 28, 26, 0.72);
+}
+
+.lit-group__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: var(--fw-semibold) var(--fs-sm) var(--font-ui);
+  cursor: pointer;
+}
+
+.lit-group__head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--c-text-muted);
+}
+
+.lit-group__title {
+  flex: 1;
+  text-align: left;
+}
+
+.lit-group__lights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.lit-group__light {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: var(--sp-1) 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--c-text);
+  font: var(--fw-semibold) var(--fs-xs) var(--font-ui);
+  cursor: pointer;
+}
+
+.lit-group__light.is-selected {
+  border-color: var(--c-accent);
+  background: var(--c-accent-tint);
+}
+
+.lit-group__light:focus-visible,
+.lit-group__head:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+}
+
+.lit-group__pos {
+  color: var(--c-text-muted);
+  font-weight: var(--fw-regular);
+}

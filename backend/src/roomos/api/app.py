@@ -139,9 +139,32 @@ def create_app(config: AppConfig | None = None, core: RoomCore | None = None) ->
 
     app.openapi = openapi  # type: ignore[method-assign]
 
+    _mount_room_assets(app, cfg.room_assets_dir)
     if cfg.static_dir is not None:
         _mount_frontend(app, cfg.static_dir)
     return app
+
+
+#: File types the private room package may contain (data and images only).
+ROOM_ASSET_TYPES = {".png": "image/png", ".json": "application/json", ".webp": "image/webp"}
+
+
+def _mount_room_assets(app: FastAPI, root: Path) -> None:
+    """
+    Serves the owner's private room package (installed outside Git and outside any build) at
+    `/room-private/`. Read-only, local network only (the security middleware applies), images
+    and JSON only, no directory listings. Missing files are a plain 404: the app then shows the
+    list of lights instead of the room image.
+    """
+
+    @app.get("/room-private/{path:path}", include_in_schema=False)
+    def room_asset(path: str) -> Response:  # sync: file checks run in the threadpool
+        base = root.resolve()
+        target = (base / path).resolve()
+        kind = ROOM_ASSET_TYPES.get(target.suffix.lower())
+        if kind is None or not target.is_relative_to(base) or not target.is_file():
+            raise StarletteHTTPException(404)
+        return FileResponse(target, media_type=kind, headers={"Cache-Control": "no-cache"})
 
 
 def _mount_frontend(app: FastAPI, root: Path) -> None:

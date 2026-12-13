@@ -4050,6 +4050,36 @@
         ],
         "title": "Rgb"
       },
+      "RoomLighting": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "const": "rgbe-atlas-v1",
+            "title": "Method"
+          },
+          "package": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "pattern": "^(local:[A-Za-z0-9_-]{1,64}|[A-Za-z0-9_][A-Za-z0-9_./-]{0,399})$",
+            "title": "Package",
+            "description": "Relative path inside the room package, or local:<id>. No URLs."
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "package",
+          "synthetic"
+        ],
+        "title": "RoomLighting",
+        "description": "The room is drawn by the WebGL compositor from a lighting package (Dashboard runtime format,\nB13 export): a folder with dashboard.json, the RGBE atlases, hit masks and the display lookup.\nThe owner's package is private and installed outside Git; `synthetic` marks the test package."
+      },
       "RoomManifest": {
         "properties": {
           "schema": {
@@ -4106,6 +4136,9 @@
           },
           "version": {
             "$ref": "#/components/schemas/RoomVersion"
+          },
+          "lighting": {
+            "$ref": "#/components/schemas/RoomLighting"
           }
         },
         "additionalProperties": false,
