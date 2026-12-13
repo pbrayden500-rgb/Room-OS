@@ -116,6 +116,10 @@ class Inventory(Strict_):
     devices: Annotated[list[InventoryDevice], Field(max_length=64)]
     sensors: Annotated[list[InventorySensor], Field(max_length=16)] = []
     defaults: InventoryDefaults = InventoryDefaults()
+    #: Earlier device ids and the device each became (stored scenes, groups, routines and room
+    #: layouts that use an old id are rewritten on load instead of losing the light). Entries
+    #: whose new id is not in this inventory are ignored.
+    legacyIds: dict[DeviceId, DeviceId] = {}
 
     @model_validator(mode="after")
     def _references(self) -> Inventory:
@@ -137,6 +141,10 @@ class Inventory(Strict_):
             if s.hubId is not None and s.hubId not in hub_ids:
                 raise ValueError(f"{s.id}: unknown hub {s.hubId}")
         device_ids = {d.id for d in self.devices}
+        for old, new in self.legacyIds.items():
+            # A mapping to a device the owner later removed is ignored on load, not refused.
+            if old in device_ids or old == new:
+                raise ValueError(f"legacyIds: {old} → {new} must map a retired id to a new one")
         for g in self.defaults.groups:
             missing = [i for i in g.deviceIds if i not in device_ids]
             if missing:

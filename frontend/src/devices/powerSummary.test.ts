@@ -36,8 +36,8 @@ describe('powerSummary', () => {
   it('all on', () => {
     expect(powerSummary(DEVICES, states(allOn))).toMatchObject({
       kind: 'all-on',
-      on: 7,
-      text: 'All 7 on',
+      on: 9,
+      text: 'All 9 on',
     })
   })
 
@@ -45,20 +45,20 @@ describe('powerSummary', () => {
     const s = powerSummary(
       DEVICES,
       states({
-        'L-03': { power: true },
-        'L-01': { power: true },
-        'L-02': { power: null },
-        'L-04': { online: false },
+        L06: { power: true },
+        L05: { power: true },
+        L07: { power: null },
+        L04: { online: false },
       }),
     )
     expect(s).toMatchObject({ kind: 'some-on', on: 2, unknown: 1, offline: 1 })
-    expect(s.text).toBe('2 of 7 on · 1 unknown · 1 offline')
+    expect(s.text).toBe('2 of 9 on · 1 unknown · 1 offline')
   })
 
   it('nothing on and some unknown is unknown, not "all off"', () => {
-    const s = powerSummary(DEVICES, states({ 'L-02': { power: null } }))
+    const s = powerSummary(DEVICES, states({ L07: { power: null } }))
     expect(s.kind).toBe('unknown')
-    expect(s.text).toBe('0 of 7 on · 1 unknown')
+    expect(s.text).toBe('0 of 9 on · 1 unknown')
   })
 
   it('every light unknown (after a restart)', () => {
@@ -80,7 +80,7 @@ describe('powerSummary', () => {
     const s = powerSummary(
       DEVICES,
       states({
-        'L-04': {
+        L04: {
           pending: {
             commandId: 'c1',
             requested: { power: true },
@@ -91,15 +91,15 @@ describe('powerSummary', () => {
       }),
     )
     expect(s).toMatchObject({ kind: 'pending', on: 1, pending: 1 })
-    expect(s.text).toBe('1 of 7 on · updating…')
+    expect(s.text).toBe('1 of 9 on · updating…')
   })
 
   it('offline lights do not stop the rest from being "all on"', () => {
-    const s = powerSummary(DEVICES, states({ ...allOn, 'L-05': { online: false } }))
-    expect(s).toMatchObject({ kind: 'all-on', text: 'All 6 on · 1 offline' })
+    const s = powerSummary(DEVICES, states({ ...allOn, L01: { online: false } }))
+    expect(s).toMatchObject({ kind: 'all-on', text: 'All 8 on · 1 offline' })
   })
 
   it('counts assumed states (one-way lights)', () => {
-    expect(powerSummary(DEVICES, states({ 'L-03': { confidence: 'confirmed' } })).assumed).toBe(6)
+    expect(powerSummary(DEVICES, states({ L06: { confidence: 'confirmed' } })).assumed).toBe(8)
   })
 })

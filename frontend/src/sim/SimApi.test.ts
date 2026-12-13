@@ -45,7 +45,7 @@ describe('SimApi snapshot', () => {
     const snap = await api.connect()
     expect(() => Snapshot.parse(snap)).not.toThrow()
     expect(snap.system.mode).toBe('simulation')
-    expect(snap.devices).toHaveLength(7)
+    expect(snap.devices).toHaveLength(9)
     expect(snap.devices.every((d) => d.simulated)).toBe(true)
     expect(snap.sensors.every((s) => s.simulated)).toBe(true)
     expect(snap.climate?.simulated).toBe(true)
@@ -55,9 +55,9 @@ describe('SimApi snapshot', () => {
   it('starts with honest confidence: assumed for one-way, confirmed for read-back, one unknown', async () => {
     const { api } = make()
     await api.connect()
-    expect(stateOf(api, 'L-04').confidence).toBe('assumed')
-    expect(stateOf(api, 'L-03').confidence).toBe('confirmed')
-    expect(stateOf(api, 'L-02')).toMatchObject({ confidence: 'unknown', power: null })
+    expect(stateOf(api, 'L04').confidence).toBe('assumed')
+    expect(stateOf(api, 'L06').confidence).toBe('confirmed')
+    expect(stateOf(api, 'L07')).toMatchObject({ confidence: 'unknown', power: null })
   })
 })
 
@@ -66,23 +66,23 @@ describe('SimApi commands', () => {
     const { api, events } = make()
     const stages: string[] = []
     api.subscribe((e) => {
-      if (e.type === 'state' && e.state.deviceId === 'L-04' && e.state.pending)
+      if (e.type === 'state' && e.state.deviceId === 'L04' && e.state.pending)
         stages.push(e.state.pending.stage)
     })
-    const ack = await api.sendCommand({ deviceId: 'L-04', patch: { power: true }, source: 'panel' })
+    const ack = await api.sendCommand({ deviceId: 'L04', patch: { power: true }, source: 'panel' })
     expect(ack.status).toBe('pending')
     await settle()
     expect(stages).toEqual(['queued', 'sending'])
     const [r] = results(events)
     expect(r).toMatchObject({ commandId: ack.commandId, status: 'assumed', error: null })
     expect(r!.note).toMatch(/cannot report back/)
-    expect(stateOf(api, 'L-04')).toMatchObject({
+    expect(stateOf(api, 'L04')).toMatchObject({
       power: true,
       confidence: 'assumed',
       pending: null,
       source: 'panel',
     })
-    expect(api.sim.truth()['L-04']!.power).toBe(true)
+    expect(api.sim.truth()['L04']!.power).toBe(true)
     expectValid(events)
   })
 
@@ -90,18 +90,18 @@ describe('SimApi commands', () => {
     const { api, events } = make()
     const stages: string[] = []
     api.subscribe((e) => {
-      if (e.type === 'state' && e.state.deviceId === 'L-03' && e.state.pending)
+      if (e.type === 'state' && e.state.deviceId === 'L06' && e.state.pending)
         stages.push(e.state.pending.stage)
     })
     await api.sendCommand({
-      deviceId: 'L-03',
+      deviceId: 'L06',
       patch: { color: { r: 0, g: 0, b: 255 } },
       source: 'phone',
     })
     await settle()
     expect(stages).toEqual(['queued', 'sending', 'verifying'])
     expect(results(events)[0]).toMatchObject({ status: 'confirmed' })
-    expect(stateOf(api, 'L-03')).toMatchObject({
+    expect(stateOf(api, 'L06')).toMatchObject({
       confidence: 'confirmed',
       mode: 'color',
       color: { r: 0, g: 0, b: 255 },
@@ -111,56 +111,56 @@ describe('SimApi commands', () => {
 
   it('a successful write with a failed read-back stays assumed', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-03', { readbackFailRate: 1 })
-    await api.sendCommand({ deviceId: 'L-03', patch: { brightness: 30 }, source: 'panel' })
+    api.sim.setFault('L06', { readbackFailRate: 1 })
+    await api.sendCommand({ deviceId: 'L06', patch: { brightness: 30 }, source: 'panel' })
     await settle()
     const r = results(events)[0]!
     expect(r.status).toBe('assumed')
     expect(r.note).toMatch(/not confirmed/)
-    expect(stateOf(api, 'L-03').confidence).toBe('assumed')
+    expect(stateOf(api, 'L06').confidence).toBe('assumed')
   })
 
   it('fails fast for offline devices and hubs', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-03', { offline: true })
+    api.sim.setFault('L06', { offline: true })
     api.sim.setHubOnline('broadlink-rm4', false)
-    await api.sendCommand({ deviceId: 'L-03', patch: { power: false }, source: 'panel' })
-    await api.sendCommand({ deviceId: 'L-01', patch: { power: false }, source: 'panel' })
+    await api.sendCommand({ deviceId: 'L06', patch: { power: false }, source: 'panel' })
+    await api.sendCommand({ deviceId: 'L05', patch: { power: false }, source: 'panel' })
     await settle()
     const rs = results(events)
-    expect(rs.find((r) => r.deviceId === 'L-03')?.error?.code).toBe('offline')
-    expect(rs.find((r) => r.deviceId === 'L-01')?.error?.code).toBe('hub_offline')
-    expect(stateOf(api, 'L-01').online).toBe(false)
+    expect(rs.find((r) => r.deviceId === 'L06')?.error?.code).toBe('offline')
+    expect(rs.find((r) => r.deviceId === 'L05')?.error?.code).toBe('hub_offline')
+    expect(stateOf(api, 'L05').online).toBe(false)
     expect(api.snapshot().climate).toBeNull()
     expectValid(events)
   })
 
   it('times out when the simulated link drops commands', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-06', { failureRate: 1 })
-    await api.sendCommand({ deviceId: 'L-06', patch: { power: false }, source: 'panel' })
+    api.sim.setFault('L02', { failureRate: 1 })
+    await api.sendCommand({ deviceId: 'L02', patch: { power: false }, source: 'panel' })
     await settle(1000)
     expect(results(events)).toHaveLength(0)
     await settle(3000)
     expect(results(events)[0]).toMatchObject({ status: 'failed', error: { code: 'timeout' } })
-    expect(stateOf(api, 'L-06').lastError?.code).toBe('timeout')
+    expect(stateOf(api, 'L02').lastError?.code).toBe('timeout')
   })
 
   it('a missed IR command leaves the light unchanged while ROOM OS assumes success', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-01', { missRate: 1 })
-    await api.sendCommand({ deviceId: 'L-01', patch: { power: false }, source: 'panel' })
+    api.sim.setFault('L05', { missRate: 1 })
+    await api.sendCommand({ deviceId: 'L05', patch: { power: false }, source: 'panel' })
     await settle()
     expect(results(events)[0]!.status).toBe('assumed')
-    expect(stateOf(api, 'L-01').power).toBe(false)
-    expect(api.sim.truth()['L-01']!.power).toBe(true)
+    expect(stateOf(api, 'L05').power).toBe(false)
+    expect(api.sim.truth()['L05']!.power).toBe(true)
   })
 
   it('rejects unsupported features with a clear error', async () => {
     const { api } = make()
     await expect(
       api.sendCommand({
-        deviceId: 'L-04',
+        deviceId: 'L04',
         patch: { color: { r: 1, g: 2, b: 3 } },
         source: 'panel',
       }),
@@ -171,23 +171,23 @@ describe('SimApi commands', () => {
       code: 'not_found',
     })
     await expect(
-      api.sendCommand({ deviceId: 'L-04', patch: { brightness: 500 }, source: 'panel' } as never),
+      api.sendCommand({ deviceId: 'L04', patch: { brightness: 500 }, source: 'panel' } as never),
     ).rejects.toMatchObject({ code: 'invalid' })
   })
 
   it('supersedes a queued command with a newer one and merges the changes', async () => {
     const { api, events } = make()
-    await api.sendCommand({ deviceId: 'L-05', patch: { power: true }, source: 'panel' })
+    await api.sendCommand({ deviceId: 'L01', patch: { power: true }, source: 'panel' })
     const first = await api.sendCommand({
-      deviceId: 'L-04',
+      deviceId: 'L04',
       patch: { brightness: 30 },
       source: 'panel',
     })
-    await api.sendCommand({ deviceId: 'L-04', patch: { colorTemp: 6000 }, source: 'panel' })
+    await api.sendCommand({ deviceId: 'L04', patch: { power: true }, source: 'panel' })
     await settle()
     const rs = results(events)
     expect(rs.find((r) => r.commandId === first.commandId)?.status).toBe('superseded')
-    expect(stateOf(api, 'L-04')).toMatchObject({ brightness: 30, colorTemp: 6000, power: true })
+    expect(stateOf(api, 'L04')).toMatchObject({ brightness: 30, power: true })
     expectValid(events)
   })
 })
@@ -196,7 +196,7 @@ describe('power-toggle remotes and state correction', () => {
   it('refuses a toggle while the state is unknown', async () => {
     const { api } = make()
     await expect(
-      api.sendCommand({ deviceId: 'L-02', patch: { power: false }, source: 'panel' }),
+      api.sendCommand({ deviceId: 'L07', patch: { power: false }, source: 'panel' }),
     ).rejects.toMatchObject({
       code: 'state_unknown',
     })
@@ -204,32 +204,32 @@ describe('power-toggle remotes and state correction', () => {
 
   it('after "Set state", a toggle goes the right way and a repeat sends nothing', async () => {
     const { api } = make()
-    await api.correctState('L-02', { power: true })
-    expect(stateOf(api, 'L-02')).toMatchObject({
+    await api.correctState('L07', { power: true })
+    expect(stateOf(api, 'L07')).toMatchObject({
       power: true,
       confidence: 'assumed',
       source: 'correction',
     })
-    await api.sendCommand({ deviceId: 'L-02', patch: { power: false }, source: 'panel' })
+    await api.sendCommand({ deviceId: 'L07', patch: { power: false }, source: 'panel' })
     await settle()
-    expect(api.sim.truth()['L-02']!.power).toBe(false)
-    await api.sendCommand({ deviceId: 'L-02', patch: { power: false }, source: 'panel' })
+    expect(api.sim.truth()['L07']!.power).toBe(false)
+    await api.sendCommand({ deviceId: 'L07', patch: { power: false }, source: 'panel' })
     await settle()
-    expect(api.sim.truth()['L-02']!.power).toBe(false)
+    expect(api.sim.truth()['L07']!.power).toBe(false)
   })
 
   it('a wrong correction makes the toggle drift (why toggles are flagged)', async () => {
     const { api } = make()
-    await api.correctState('L-02', { power: false }) // the light is actually on
-    await api.sendCommand({ deviceId: 'L-02', patch: { power: true }, source: 'panel' })
+    await api.correctState('L07', { power: false }) // the light is actually on
+    await api.sendCommand({ deviceId: 'L07', patch: { power: true }, source: 'panel' })
     await settle()
-    expect(stateOf(api, 'L-02').power).toBe(true)
-    expect(api.sim.truth()['L-02']!.power).toBe(false)
+    expect(stateOf(api, 'L07').power).toBe(true)
+    expect(api.sim.truth()['L07']!.power).toBe(false)
   })
 
   it('read-back devices cannot be corrected by hand', async () => {
     const { api } = make()
-    await expect(api.correctState('L-03', { power: false })).rejects.toMatchObject({
+    await expect(api.correctState('L06', { power: false })).rejects.toMatchObject({
       code: 'invalid',
     })
   })
@@ -238,19 +238,19 @@ describe('power-toggle remotes and state correction', () => {
 describe('drift from physical remotes', () => {
   it('read-back detects a remote change; one-way devices cannot', async () => {
     const { api, events } = make()
-    api.sim.physicalRemote('L-03', { power: false })
-    api.sim.physicalRemote('L-04', { power: true })
+    api.sim.physicalRemote('L06', { power: false })
+    api.sim.physicalRemote('L04', { power: true })
     await settle(2000)
-    expect(stateOf(api, 'L-03')).toMatchObject({
+    expect(stateOf(api, 'L06')).toMatchObject({
       power: false,
       confidence: 'confirmed',
       source: 'readback',
     })
-    expect(stateOf(api, 'L-04').power).toBe(false)
-    expect(api.sim.truth()['L-04']!.power).toBe(true)
+    expect(stateOf(api, 'L04').power).toBe(false)
+    expect(api.sim.truth()['L04']!.power).toBe(true)
     expect(
       events.some(
-        (e) => e.type === 'log' && e.entry.category === 'drift' && e.entry.deviceId === 'L-03',
+        (e) => e.type === 'log' && e.entry.category === 'drift' && e.entry.deviceId === 'L06',
       ),
     ).toBe(true)
   })
@@ -259,9 +259,17 @@ describe('drift from physical remotes', () => {
 describe('master and scenes', () => {
   it('All off sends to every reachable light and skips unknown toggles and offline lights', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-07', { offline: true })
+    api.sim.setFault('L03', { offline: true })
     const acks = await api.setAllLights(false, 'master')
-    expect(acks.map((a) => a.deviceId).sort()).toEqual(['L-01', 'L-03', 'L-04', 'L-05', 'L-06'])
+    expect(acks.map((a) => a.deviceId).sort()).toEqual([
+      'L01',
+      'L02',
+      'L04',
+      'L05',
+      'L06',
+      'L08',
+      'L09',
+    ])
     await settle()
     expect(results(events).every((r) => r.status === 'assumed' || r.status === 'confirmed')).toBe(
       true,
@@ -272,52 +280,52 @@ describe('master and scenes', () => {
   it('All on restores each light’s previous brightness and colour or white (Q-30)', async () => {
     const { api, events } = make()
     await api.sendCommand({
-      deviceId: 'L-03',
+      deviceId: 'L06',
       patch: { brightness: 25, color: { r: 30, g: 50, b: 200 } },
       source: 'panel',
     })
     await api.sendCommand({
-      deviceId: 'L-04',
-      patch: { power: true, brightness: 30, colorTemp: 6000 },
+      deviceId: 'L04',
+      patch: { power: true, brightness: 30 },
       source: 'panel',
     })
     await settle()
     await api.setAllLights(false, 'master')
     await settle()
-    expect(stateOf(api, 'L-03').power).toBe(false)
+    expect(stateOf(api, 'L06').power).toBe(false)
     events.length = 0
     await api.setAllLights(true, 'master')
     await settle()
-    expect(stateOf(api, 'L-03')).toMatchObject({
+    expect(stateOf(api, 'L06')).toMatchObject({
       power: true,
       brightness: 25,
       mode: 'color',
       color: { r: 30, g: 50, b: 200 },
     })
-    expect(stateOf(api, 'L-04')).toMatchObject({ power: true, brightness: 30, colorTemp: 6000 })
+    expect(stateOf(api, 'L04')).toMatchObject({ power: true, brightness: 30 })
     expectValid(events)
   })
 
   it('a routine whose scene was only partly sent still counts as ran', async () => {
     const { api } = make()
-    const run = await api.runRoutine('routine-sunset') // Relax includes L-02 (toggle, unknown)
+    const run = await api.runRoutine('routine-sunset') // Relax includes L07 (toggle, unknown)
     expect(run.status).toBe('ran')
     expect(run.reason).toMatch(/1 light\(s\) in the scene were not sent/)
   })
 
   it('activates a scene and reports each light honestly', async () => {
     const { api, events } = make()
-    api.sim.setFault('L-01', { offline: true })
+    api.sim.setFault('L05', { offline: true })
     const act = await api.activateScene('scene-gaming', 'panel')
-    expect(act.results.find((r) => r.deviceId === 'L-01')).toMatchObject({ outcome: 'skipped' })
-    // Accent B has a power toggle and starts unknown: it is not toggled blindly.
-    expect(act.results.find((r) => r.deviceId === 'L-02')).toMatchObject({
+    expect(act.results.find((r) => r.deviceId === 'L05')).toMatchObject({ outcome: 'skipped' })
+    // Right poster light has a power toggle and starts unknown: it is not toggled blindly.
+    expect(act.results.find((r) => r.deviceId === 'L07')).toMatchObject({
       outcome: 'failed',
       reason: expect.stringMatching(/state is unknown/),
     })
-    expect(act.results.filter((r) => r.outcome === 'sent')).toHaveLength(5)
+    expect(act.results.filter((r) => r.outcome === 'sent')).toHaveLength(7)
     await settle()
-    expect(stateOf(api, 'L-03')).toMatchObject({
+    expect(stateOf(api, 'L06')).toMatchObject({
       confidence: 'confirmed',
       color: { r: 0, g: 200, b: 180 },
     })
@@ -333,7 +341,7 @@ describe('master and scenes', () => {
         ...scene,
         id: 'x',
         name: 'Bad',
-        actions: [{ deviceId: 'L-04', patch: { color: { r: 1, g: 1, b: 1 } } }],
+        actions: [{ deviceId: 'L04', patch: { color: { r: 1, g: 1, b: 1 } } }],
       }),
     ).rejects.toMatchObject({ code: 'unsupported' })
     await expect(api.saveScene({ ...scene, id: 'y', name: 'gaming' })).rejects.toMatchObject({
@@ -381,8 +389,8 @@ describe('routines and the clock', () => {
     expect(snap.states.every((s) => s.confidence === 'unknown' && s.power === null)).toBe(true)
     expect(snap.system.clock.trusted).toBe(false)
     await settle(2000)
-    expect(stateOf(api, 'L-03').confidence).toBe('confirmed')
-    expect(stateOf(api, 'L-04').confidence).toBe('unknown')
+    expect(stateOf(api, 'L06').confidence).toBe('confirmed')
+    expect(stateOf(api, 'L04').confidence).toBe('unknown')
     await settle(8000)
     snap = api.snapshot()
     expect(snap.system.clock).toMatchObject({ trusted: true, source: 'ntp' })
@@ -440,25 +448,25 @@ describe('configuration, room versions and persistence', () => {
 
   it('renames devices with unique, bounded names', async () => {
     const { api } = make()
-    await api.updateDevice('L-06', { name: 'Desk light' })
-    expect(api.snapshot().devices.find((d) => d.id === 'L-06')?.name).toBe('Desk light')
-    await expect(api.updateDevice('L-07', { name: 'desk LIGHT' })).rejects.toMatchObject({
+    await api.updateDevice('L02', { name: 'Desk light' })
+    expect(api.snapshot().devices.find((d) => d.id === 'L02')?.name).toBe('Desk light')
+    await expect(api.updateDevice('L03', { name: 'desk LIGHT' })).rejects.toMatchObject({
       code: 'conflict',
     })
   })
 
   it('persists simulator data between sessions (prototype storage only)', async () => {
     const a = new SimApi({ persist: true, timers: false, storageKey: 'sim.test', seed: 1 })
-    await a.updateDevice('L-04', { name: 'Big light' })
+    await a.updateDevice('L04', { name: 'Big light' })
     a.flush()
     expect(readJson<{ v: number } | null>('sim.test', null)?.v).toBe(1)
     const b = new SimApi({ persist: true, timers: false, storageKey: 'sim.test', seed: 1 })
-    expect(b.snapshot().devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+    expect(b.snapshot().devices.find((d) => d.id === 'L04')?.name).toBe('Big light')
   })
 
   it('keeps data saved before the assistant, music sync and PIN were removed', async () => {
     const a = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
-    await a.updateDevice('L-04', { name: 'Big light' })
+    await a.updateDevice('L04', { name: 'Big light' })
     a.flush()
     type Old = {
       settings: Record<string, unknown>
@@ -469,7 +477,7 @@ describe('configuration, room versions and persistence', () => {
     const old = readJson<Old | null>('sim.old', null)!
     old.settings.assistant = { enabled: true }
     for (const d of old.devices) d.capabilities.music = 'none'
-    old.states['L-03']!.source = 'music'
+    old.states['L06']!.source = 'music'
     old.log.push({ ...old.log[0]!, category: 'assistant' })
     old.settings.pinOnPanel = true // the owner PIN and setup were removed later
     Object.assign(old, { pin: 'ab12', setupComplete: true })
@@ -477,7 +485,7 @@ describe('configuration, room versions and persistence', () => {
     const b = new SimApi({ persist: true, timers: false, storageKey: 'sim.old', seed: 1 })
     const snap = b.snapshot()
     expect(Snapshot.safeParse(snap).success).toBe(true)
-    expect(snap.devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+    expect(snap.devices.find((d) => d.id === 'L04')?.name).toBe('Big light')
     expect('assistant' in snap.settings).toBe(false)
     expect('pinOnPanel' in snap.settings).toBe(false)
     expect(snap.devices.every((d) => !('music' in d.capabilities))).toBe(true)

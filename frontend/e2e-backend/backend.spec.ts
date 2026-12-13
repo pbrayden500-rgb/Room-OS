@@ -40,13 +40,13 @@ test('the panel opens on Home with no setup, PIN or sign-in, and talks to the se
   expect(snap.system).not.toHaveProperty('pinSet')
 
   // A Home slider reaches the service: the Bluetooth strip reports its new level back.
-  const slider = page.getByRole('slider', { name: 'Bed strip brightness' })
+  const slider = page.getByRole('slider', { name: 'Under-bed LED strip brightness' })
   await slider.focus()
   await page.keyboard.press('End')
   await expect
     .poll(async () => {
       const snap = await (await page.request.get('/api/v1/snapshot')).json()
-      const st = snap.states.find((s: { deviceId: string }) => s.deviceId === 'L-03')
+      const st = snap.states.find((s: { deviceId: string }) => s.deviceId === 'L06')
       return st.pending === null ? `${st.confidence}:${st.brightness}` : 'pending'
     })
     .toBe('confirmed:100')
@@ -56,21 +56,21 @@ test('the panel opens on Home with no setup, PIN or sign-in, and talks to the se
 test('controls change real service state and survive a reload', async () => {
   const problems = watchConsole(page)
   await page.goto('/#/devices')
-  await page.locator('.device-card[data-device="L-03"] .device-card__main').click()
-  const sheet = page.getByRole('dialog', { name: 'Bed strip' })
+  await page.locator('.device-card[data-device="L06"] .device-card__main').click()
+  const sheet = page.getByRole('dialog', { name: 'Under-bed LED strip' })
   await expect(sheet).toBeVisible()
   await sheet.getByRole('button', { name: 'Blue', exact: true }).click()
   // The service sends it, reads the state back and only then reports it confirmed.
   await expect
     .poll(async () => {
       const snap = await (await page.request.get('/api/v1/snapshot')).json()
-      const st = snap.states.find((s: { deviceId: string }) => s.deviceId === 'L-03')
+      const st = snap.states.find((s: { deviceId: string }) => s.deviceId === 'L06')
       return st.pending === null ? `${st.confidence}:${st.color?.b}` : 'pending'
     })
     .toBe('confirmed:255')
   await expect(sheet.getByText(/^Confirmed: the light reported the new state/)).toBeVisible()
   await page.reload()
-  await expect(page.locator('.device-card[data-device="L-03"]')).toBeVisible()
+  await expect(page.locator('.device-card[data-device="L06"]')).toBeVisible()
   expect(problems).toEqual([])
 })
 
@@ -83,14 +83,14 @@ test('temperature shows in °F and times in 12-hour format by default', async ()
 
 test('the screen reconnects and resyncs after a service restart', async () => {
   await page.goto('/#/devices')
-  const l04 = page.locator('.device-card[data-device="L-04"] .device-card__main')
-  await expect(l04).toHaveAccessibleName(/Ceiling 1 , Off/)
+  const l04 = page.locator('.device-card[data-device="L04"] .device-card__main')
+  await expect(l04).toHaveAccessibleName(/Middle ceiling light , Off/)
   const before = (await (await page.request.get('/api/v1/snapshot')).json()).system.startedAt
   const r = await page.request.post('/api/v1/system/restart')
   expect(r.status()).toBe(202)
   // After a restart nothing about a one-way light is assumed: the screen shows that by itself,
   // without a reload, once its WebSocket has reconnected and loaded the fresh snapshot.
-  await expect(l04).toHaveAccessibleName(/Ceiling 1 , Unknown/, { timeout: 15_000 })
+  await expect(l04).toHaveAccessibleName(/Middle ceiling light , Unknown/, { timeout: 15_000 })
   await expect(page.locator('.link-banner')).toHaveCount(0, { timeout: 15_000 })
   const after = (await (await page.request.get('/api/v1/snapshot')).json()).system.startedAt
   expect(after).not.toBe(before)
@@ -110,7 +110,7 @@ test('a second browser on this computer needs no sign-in either', async ({ brows
 test('requests from another website are refused, so a web page cannot work the lights', async ({
   request,
 }) => {
-  const command = { deviceId: 'L-04', patch: { power: true }, source: 'phone' }
+  const command = { deviceId: 'L04', patch: { power: true }, source: 'phone' }
   const evil = await request.post('/api/v1/commands', {
     data: command,
     headers: { Origin: 'http://evil.example' },

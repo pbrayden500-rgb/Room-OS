@@ -5,7 +5,7 @@ test.describe('home and scenes', () => {
   test('Home fits the panel without scrolling', async ({ page }) => {
     await openApp(page, '/')
     test.skip((await layoutMode(page)) !== 'panel', 'The no-scroll rule applies to the panel')
-    await expect(page.locator('.lc-row')).toHaveCount(7)
+    await expect(page.locator('.lc-row')).toHaveCount(9)
     const fit = await page.evaluate(() => {
       const grid = document.querySelector('.home__grid')!
       const list = document.querySelector('.lc__list')!
@@ -32,7 +32,7 @@ test.describe('home and scenes', () => {
     await openApp(page, '/')
     await expect(page.getByRole('region', { name: 'Room view' })).toBeVisible()
     await expect(page.getByRole('group', { name: 'All lights' })).toBeVisible()
-    await expect(page.locator('.lc-row')).toHaveCount(7)
+    await expect(page.locator('.lc-row')).toHaveCount(9)
     await expect(page.getByRole('button', { name: /^Run / })).toHaveCount(0)
     await expect(page.getByText(/Next routine|Latest activity/)).toHaveCount(0)
     // The assistant and music sync were removed (2026-12-08).
@@ -62,7 +62,7 @@ test.describe('home and scenes', () => {
   test('capture the room as a scene, then edit and delete it', async ({ page }) => {
     await openApp(page, '/scenes')
     await page.getByRole('button', { name: 'Capture current room' }).click()
-    await expect(page.getByText(/Not captured .*Accent B/)).toBeVisible()
+    await expect(page.getByText(/Not captured .*Right poster light/)).toBeVisible()
     await page.getByLabel('Name').fill('Reading')
     await page.getByRole('button', { name: 'Save scene' }).click()
     await expect(page).toHaveURL(/#\/scenes$/)

@@ -48,12 +48,14 @@ import {
 } from '../contracts/schemas'
 import { APP_VERSION, newId } from '../lib/env'
 import { readJson, writeJson } from '../lib/storage'
+import { bedroomManifest } from '../room/bedroomManifest'
 import { placeholderManifest } from '../room/placeholderManifest'
 import { climateAt, climateSeries, type ClimateOffset } from './climate'
 import {
   DEFAULT_ROUTINES,
   DEFAULT_SCENES,
   DEFAULT_SETTINGS,
+  defaultDeviceIds,
   INITIAL_TRUTH,
   UNKNOWN_AT_START,
 } from './defaults'
@@ -163,6 +165,8 @@ export interface SimApiOptions {
   latencyScale?: number
   /** Start the scheduler, climate, read-back and battery timers on connect (default true). */
   timers?: boolean
+  /** The room layout: the bedroom lighting package (default) or the placeholder layout. */
+  room?: 'bedroom' | 'placeholder'
 }
 
 interface QueueItem {
@@ -210,7 +214,7 @@ function freshData(nowMs: number): SimData {
     groups: clone(GROUPS),
     scenes: clone(DEFAULT_SCENES),
     routines: clone(DEFAULT_ROUTINES),
-    room: placeholderManifest(),
+    room: bedroomManifest(),
     roomVersions: [],
     settings: clone(DEFAULT_SETTINGS),
     clock: { trusted: true, source: 'ntp', offsetMs: 0, ntpAvailable: true },
@@ -263,6 +267,10 @@ export class SimApi implements RoomApi {
     const saved = this.persist ? readJson<SimData | null>(this.storageKey, null) : null
     if (saved) withoutRemovedFeatures(saved)
     this.data = saved && saved.v === 1 && this.isUsable(saved) ? saved : freshData(Date.now())
+    // The configured lighting package wins over a saved room (synthetic vs private review).
+    const room = opts.room === 'placeholder' ? placeholderManifest() : bedroomManifest()
+    if (this.data.room.lighting?.package !== room.lighting?.package)
+      this.data.room = { ...room, version: { ...room.version, n: this.data.room.version.n + 1 } }
     this.sim = new SimControls(this)
   }
 
@@ -270,6 +278,8 @@ export class SimApi implements RoomApi {
     return (
       Array.isArray(d.devices) &&
       d.devices.length > 0 &&
+      // Saved before the nine B13 zones (Phase 4 ids): start again from the new inventory.
+      d.devices.map((x) => x.id).join() === defaultDeviceIds().join() &&
       RoomManifest.safeParse(d.room).success &&
       Settings.safeParse(d.settings).success
     )

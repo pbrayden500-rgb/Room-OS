@@ -5,7 +5,7 @@
  */
 import { HttpApi } from '../api/HttpApi'
 import type { RoomApi } from '../contracts/api'
-import { seedFlag, USES_BACKEND } from '../lib/env'
+import { placeholderRoomFlag, seedFlag, USES_BACKEND } from '../lib/env'
 import { SimApi, isSimApi } from '../sim/SimApi'
 import { withSimLink } from '../sim/simLink'
 
@@ -13,7 +13,10 @@ let current: RoomApi | null = null
 
 export function createDefaultApi(): RoomApi {
   if (USES_BACKEND) return new HttpApi()
-  const api = new SimApi({ seed: seedFlag() ?? undefined })
+  const api = new SimApi({
+    seed: seedFlag() ?? undefined,
+    room: placeholderRoomFlag() ? 'placeholder' : 'bedroom',
+  })
   return withSimLink(api)
 }
 

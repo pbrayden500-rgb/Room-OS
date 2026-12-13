@@ -75,7 +75,7 @@ describe('Home', () => {
     expect(screen.getByRole('group', { name: 'All lights' })).toBeInTheDocument()
     expect(
       within(screen.getByRole('list', { name: 'Lights' })).getAllByRole('listitem'),
-    ).toHaveLength(7)
+    ).toHaveLength(9)
     expect(screen.queryByRole('region', { name: 'Scenes' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Run / })).toBeNull()
     expect(
@@ -92,16 +92,16 @@ describe('Home', () => {
       expect(s).toHaveAttribute('aria-valuemin', String(d.capabilities.brightness.min))
       expect(s).toHaveAttribute('aria-valuemax', String(d.capabilities.brightness.max))
     }
-    act(() => patchState('L-04', { power: true, brightness: 70, confidence: 'assumed' }))
-    expect(slider('Ceiling 1')).toHaveAttribute('aria-valuetext', '70%')
-    expect(within(row('L-04')).getByText('70%')).toBeInTheDocument()
+    act(() => patchState('L04', { power: true, brightness: 70, confidence: 'assumed' }))
+    expect(slider('Middle ceiling light')).toHaveAttribute('aria-valuetext', '70%')
+    expect(within(row('L04')).getByText('70%')).toBeInTheDocument()
   })
 
   it('snaps a stepped light to its supported levels and sends once, on release', () => {
-    patchState('L-04', { power: true, brightness: 50, confidence: 'assumed' })
+    patchState('L04', { power: true, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Ceiling 1') // RF: 10 levels from 10 to 100
+    const s = slider('Middle ceiling light') // RF: 10 levels from 10 to 100
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(63, 10, 100) })
     fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(66, 10, 100) })
     fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(84, 10, 100) })
@@ -110,17 +110,17 @@ describe('Home', () => {
     fireEvent.pointerUp(s, { pointerId: 1 })
     expect(send).toHaveBeenCalledTimes(1)
     expect(send).toHaveBeenCalledWith({
-      deviceId: 'L-04',
+      deviceId: 'L04',
       patch: { brightness: 80 },
       source: 'panel',
     })
   })
 
   it('throttles the continuous Bluetooth strip while dragging and always sends the final value', () => {
-    patchState('L-03', { power: true, brightness: 50, confidence: 'confirmed' })
+    patchState('L06', { power: true, brightness: 50, confidence: 'confirmed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Bed strip') // continuous 1–100
+    const s = slider('Under-bed LED strip') // continuous 1–100
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(20, 1, 100) })
     for (const v of [25, 30, 35, 40, 45])
       fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(v, 1, 100) })
@@ -133,7 +133,7 @@ describe('Home', () => {
     fireEvent.pointerMove(s, { pointerId: 1, clientX: xFor(61, 1, 100) })
     fireEvent.pointerUp(s, { pointerId: 1 })
     expect(send.mock.calls.at(-1)![0]).toEqual({
-      deviceId: 'L-03',
+      deviceId: 'L06',
       patch: { brightness: 61 },
       source: 'panel',
     })
@@ -141,39 +141,39 @@ describe('Home', () => {
   })
 
   it('sends nothing when an on light is released at its current level', () => {
-    patchState('L-04', { power: true, brightness: 50, confidence: 'assumed' })
+    patchState('L04', { power: true, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Ceiling 1')
+    const s = slider('Middle ceiling light')
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(50, 10, 100) })
     fireEvent.pointerUp(s, { pointerId: 1 })
     expect(send).not.toHaveBeenCalled()
   })
 
   it('turns an off light on at the level chosen on its slider', () => {
-    patchState('L-04', { power: false, brightness: 50, confidence: 'assumed' })
+    patchState('L04', { power: false, brightness: 50, confidence: 'assumed' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Ceiling 1')
+    const s = slider('Middle ceiling light')
     expect(s).toHaveAttribute('aria-valuetext', '50% (not in use)')
     fireEvent.pointerDown(s, { pointerId: 1, clientX: xFor(50, 10, 100) })
     fireEvent.pointerUp(s, { pointerId: 1 })
     expect(send).toHaveBeenCalledWith({
-      deviceId: 'L-04',
+      deviceId: 'L04',
       patch: { brightness: 50 },
       source: 'panel',
     })
   })
 
   it('never guesses: an unknown toggle remote has no number and cannot be dragged', () => {
-    patchState('L-02', { power: null, brightness: null, confidence: 'unknown' })
+    patchState('L07', { power: null, brightness: null, confidence: 'unknown' })
     renderHome()
     const send = vi.spyOn(api, 'sendCommand')
-    const s = slider('Accent B')
+    const s = slider('Right poster light')
     expect(s).toHaveAttribute('aria-disabled', 'true')
     expect(s).toHaveAttribute('aria-valuetext', 'Unknown')
     expect(s).not.toHaveAttribute('aria-valuenow')
-    expect(within(row('L-02')).getByText('Unknown')).toBeInTheDocument()
+    expect(within(row('L07')).getByText('Unknown')).toBeInTheDocument()
     fireEvent.pointerDown(s, { pointerId: 1, clientX: 150 })
     fireEvent.pointerUp(s, { pointerId: 1 })
     fireEvent.keyDown(s, { key: 'ArrowRight' })
@@ -181,16 +181,16 @@ describe('Home', () => {
   })
 
   it('marks offline lights and disables their slider', () => {
-    patchState('L-06', { online: false })
+    patchState('L02', { online: false })
     renderHome()
-    expect(within(row('L-06')).getByText('Offline')).toBeInTheDocument()
-    expect(slider('Desk')).toHaveAttribute('aria-disabled', 'true')
+    expect(within(row('L02')).getByText('Offline')).toBeInTheDocument()
+    expect(slider('Suspended desk light')).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('opens a light’s full controls from its name', () => {
     renderHome()
-    fireEvent.click(screen.getByRole('button', { name: /^Bed strip.*More controls$/ }))
-    expect(useUi.getState().sheet).toEqual({ kind: 'device', id: 'L-03' })
+    fireEvent.click(screen.getByRole('button', { name: /^Under-bed LED strip.*More controls$/ }))
+    expect(useUi.getState().sheet).toEqual({ kind: 'device', id: 'L06' })
   })
 
   it('labels the simulation and explains assumed state in one footnote', () => {

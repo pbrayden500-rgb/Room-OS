@@ -160,13 +160,13 @@ const ceiling = (
 })
 
 export const LIGHTS: LightDef[] = [
-  ceiling('el-ceiling-centre-1', 'L-04', 'Centre ceiling 1', 'fx-c1', [2.0, H - 0.08, 2.35]),
-  ceiling('el-ceiling-centre-2', 'L-05', 'Centre ceiling 2', 'fx-c2', [2.0, H - 0.08, 3.6]),
-  ceiling('el-ceiling-desk', 'L-06', 'Desk ceiling', 'fx-desk', [3.4, H - 0.08, 2.25]),
-  ceiling('el-ceiling-tank', 'L-07', 'Fish tank ceiling', 'fx-tank', [0.62, H - 0.08, 2.5]),
+  ceiling('el-ceiling-centre-1', 'L04', 'Centre ceiling 1', 'fx-c1', [2.0, H - 0.08, 2.35]),
+  ceiling('el-ceiling-centre-2', 'L01', 'Centre ceiling 2', 'fx-c2', [2.0, H - 0.08, 3.6]),
+  ceiling('el-ceiling-desk', 'L02', 'Desk ceiling', 'fx-desk', [3.4, H - 0.08, 2.25]),
+  ceiling('el-ceiling-tank', 'L03', 'Fish tank ceiling', 'fx-tank', [0.62, H - 0.08, 2.5]),
   {
     elementId: 'el-bed-strip',
-    deviceId: 'L-03',
+    deviceId: 'L06',
     name: 'Strip behind the headboard',
     kind: 'strip',
     mount: 'wall',
@@ -180,7 +180,7 @@ export const LIGHTS: LightDef[] = [
   },
   ...(['l', 'r'] as const).map((s): LightDef => ({
     elementId: `el-monitor-bar-${s === 'l' ? 'left' : 'right'}`,
-    deviceId: 'L-01',
+    deviceId: 'L05',
     name: `Monitor light bar (${s === 'l' ? 'left' : 'right'})`,
     kind: 'bar',
     mount: 'furniture',
@@ -197,7 +197,7 @@ export const LIGHTS: LightDef[] = [
   })),
   ...[1.1, 1.7, 2.3].map((x, i): LightDef => ({
     elementId: `el-picture-light-${i + 1}`,
-    deviceId: 'L-02',
+    deviceId: 'L07',
     name: `Picture light ${i + 1}`,
     kind: 'picture-light',
     mount: 'wall',
@@ -213,13 +213,13 @@ export const LIGHTS: LightDef[] = [
 
 /** Hotspot anchors per device (a visible point on or near the fixture). */
 export const ANCHORS: Record<string, Vec3> = {
-  'L-04': [2.0, H - 0.06, 2.35],
-  'L-05': [2.0, H - 0.06, 3.6],
-  'L-06': [3.4, H - 0.06, 2.25],
-  'L-07': [0.62, H - 0.06, 2.5],
-  'L-03': [1.7, 1.12, 4.47],
-  'L-01': [3.77, 1.35, 2.3],
-  'L-02': [1.7, 1.97, ROOM.d - 0.06],
+  L04: [2.0, H - 0.06, 2.35],
+  L01: [2.0, H - 0.06, 3.6],
+  L02: [3.4, H - 0.06, 2.25],
+  L03: [0.62, H - 0.06, 2.5],
+  L06: [1.7, 1.12, 4.47],
+  L05: [3.77, 1.35, 2.3],
+  L07: [1.7, 1.97, ROOM.d - 0.06],
 }
 
 export interface CameraDef {

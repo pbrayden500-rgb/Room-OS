@@ -15,9 +15,9 @@ test('losing the link to ROOM OS shows the last known state and blocks sending',
 
   // A command fails at once with a clear reason; the card keeps its last known state.
   await page.evaluate(() => (window.location.hash = '/devices'))
-  const card = page.locator('.device-card[data-device="L-03"]')
+  const card = page.locator('.device-card[data-device="L06"]')
   const before = await card.locator('.device-card__state').textContent()
-  await card.getByRole('switch', { name: 'Bed strip power' }).click()
+  await card.getByRole('switch', { name: 'Under-bed LED strip power' }).click()
   await expect(page.getByText('Not connected to ROOM OS, so nothing was sent.')).toBeVisible()
   await expect(card.locator('.device-card__state')).toHaveText(before!)
 

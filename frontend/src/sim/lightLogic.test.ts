@@ -8,12 +8,25 @@ import {
   steppedValues,
   type LightValues,
 } from './lightLogic'
-import { DEVICES } from './profiles'
+import { DEVICES, IR_PRESETS } from './profiles'
 
 const dev = (id: string): Device => DEVICES.find((d) => d.id === id)!
-const RF = dev('L-04')
-const GOVEE = dev('L-03')
-const IR_A = dev('L-01')
+const RF = dev('L04')
+const GOVEE = dev('L06')
+const IR_A = dev('L05')
+// Capability modes the B13 profiles no longer use but the model still supports (a real IR
+// remote may offer only preset colours; an RF light may turn out to have white presets).
+const IR_PRESET_COLOURS: Device = {
+  ...IR_A,
+  capabilities: { ...IR_A.capabilities, color: { mode: 'presets', presets: IR_PRESETS } },
+}
+const RF_WHITE: Device = {
+  ...RF,
+  capabilities: {
+    ...RF.capabilities,
+    colorTemp: { mode: 'presets', minK: 3000, maxK: 6000, presets: [3000, 4000, 6000] },
+  },
+}
 
 const values: LightValues = {
   power: true,
@@ -25,7 +38,7 @@ const values: LightValues = {
 }
 
 const unknownState: DeviceState = {
-  deviceId: 'L-02',
+  deviceId: 'L07',
   online: true,
   power: null,
   brightness: null,
@@ -67,7 +80,7 @@ describe('normalizePatch (capability checks)', () => {
   })
 
   it('snaps colours to the nearest IR remote preset', () => {
-    const r = normalizePatch(IR_A, { color: { r: 20, g: 40, b: 250 } })
+    const r = normalizePatch(IR_PRESET_COLOURS, { color: { r: 20, g: 40, b: 250 } })
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.patch.color).toEqual({ r: 0, g: 0, b: 255 })
@@ -75,7 +88,7 @@ describe('normalizePatch (capability checks)', () => {
   })
 
   it('snaps white temperature to presets', () => {
-    const r = normalizePatch(RF, { colorTemp: 3400 })
+    const r = normalizePatch(RF_WHITE, { colorTemp: 3400 })
     expect(r.ok && r.patch.colorTemp).toBe(3000)
     const g = normalizePatch(GOVEE, { colorTemp: 3400 })
     expect(g.ok && g.patch.colorTemp).toBe(3400)

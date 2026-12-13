@@ -24,10 +24,13 @@ from ..models.contracts import (
     DeviceRoutineAction,
     Group,
     Routine,
+    RoutineAction,
     Scene,
+    SceneAction,
     SceneActivation,
     SceneResult,
     SceneRoutineAction,
+    StatePatch,
 )
 from ..timeutil import iso_from_ms
 from .activity import ActivityLog
@@ -85,6 +88,7 @@ class Library:
                 Routine.model_validate_json(r["data"])
                 for r in await self.db.fetchall("SELECT data FROM routines ORDER BY position")
             ]
+            await self._migrate_legacy_ids()
             # Devices removed from the inventory leave their groups and scenes.
             cleaned = [self._clean_group(g) for g in self.groups]
             if cleaned != self.groups:
@@ -102,6 +106,72 @@ class Library:
                 self.scenes = [x for x in scenes if x is not None]
                 await self._save_all("scenes", self.scenes)
         self._sync_memberships()
+
+    async def _migrate_legacy_ids(self) -> None:
+        """Rewrites earlier device ids (inventory `legacyIds`) in stored groups, scenes, routines."""
+        current = {d.id for d in self.registry.devices}
+        legacy = {o: n for o, n in self.registry.inventory.legacyIds.items() if n in current}
+        if not legacy:
+            return
+
+        def ids(xs: list[str]) -> list[str]:
+            return list(dict.fromkeys(legacy.get(i, i) for i in xs))
+
+        def scene_actions(actions: list[SceneAction]) -> list[SceneAction]:
+            out: dict[str, SceneAction] = {}
+            for a in actions:
+                new = legacy.get(a.deviceId, a.deviceId)
+                if new not in out:
+                    out[new] = a.model_copy(
+                        update={"deviceId": new, "patch": self._fit_patch(new, a.patch)}
+                    )
+            return list(out.values())
+
+        def routine_actions(r: Routine) -> Routine:
+            acts: list[RoutineAction] = []
+            for a in r.actions:
+                if isinstance(a, DeviceRoutineAction) and a.deviceId in legacy:
+                    new = legacy[a.deviceId]
+                    a = a.model_copy(
+                        update={"deviceId": new, "patch": self._fit_patch(new, a.patch)}
+                    )
+                acts.append(a)
+            return r.model_copy(update={"actions": acts})
+
+        groups = [g.model_copy(update={"deviceIds": ids(g.deviceIds)}) for g in self.groups]
+        scenes = [s.model_copy(update={"actions": scene_actions(s.actions)}) for s in self.scenes]
+        routines = [routine_actions(r) for r in self.routines]
+        changed = False
+        if groups != self.groups:
+            self.groups, changed = groups, True
+            await self._save_all("groups", self.groups)
+        if scenes != self.scenes:
+            self.scenes, changed = scenes, True
+            await self._save_all("scenes", self.scenes)
+        if routines != self.routines:
+            self.routines, changed = routines, True
+            await self._save_all("routines", self.routines)
+        if changed:
+            self.activity.write(
+                "info", "system", "Saved groups, scenes and routines now use the renamed light ids."
+            )
+
+    def _fit_patch(self, device_id: str, patch: StatePatch) -> StatePatch:
+        """Drops the parts of a stored patch the (new) device cannot do."""
+        d = self.registry.find(device_id)
+        if d is None:
+            return patch
+        caps = d.capabilities
+        data = patch.model_dump(exclude_unset=True)
+        if caps.brightness is None:
+            data.pop("brightness", None)
+        if caps.color is None:
+            data.pop("color", None)
+        if caps.colorTemp is None:
+            data.pop("colorTemp", None)
+        if caps.effects is None:
+            data.pop("effect", None)
+        return StatePatch.model_validate(data) if data else StatePatch(power=True)
 
     def _clean_group(self, g: Group) -> Group:
         ids = [i for i in g.deviceIds if self.registry.find(i) is not None]

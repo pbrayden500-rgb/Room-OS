@@ -12,7 +12,7 @@ afterEach(() => {
 describe('usePatchSender', () => {
   it('throttles values while dragging and always sends the final value', () => {
     const send = vi.spyOn(actions, 'sendPatch').mockResolvedValue(true)
-    const { result } = renderHook(() => usePatchSender('L-03'))
+    const { result } = renderHook(() => usePatchSender('L06'))
     result.current.send({ brightness: 10 }, false) // leading edge: sent
     result.current.send({ brightness: 20 }, false) // throttled
     result.current.send({ brightness: 30 }, false) // replaces 20

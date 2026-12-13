@@ -69,8 +69,8 @@ async def test_transaction_rolls_back_on_error(tmp_path: Path) -> None:
 async def test_restart_marks_states_unknown_and_rereads(
     core: RoomCore, fake_time: FakeTime
 ) -> None:
-    send(core, "L-03", brightness=33)
-    send(core, "L-04", power=True)
+    send(core, "L06", brightness=33)
+    send(core, "L04", power=True)
     await core.commands.idle()
     nc = await restart(core, fake_time)
     try:
@@ -79,33 +79,32 @@ async def test_restart_marks_states_unknown_and_rereads(
             assert (st.confidence, st.source, st.power) == ("unknown", "restart", None)
         # Read-back devices report their real state again; one-way devices stay unknown.
         await nc.commands.poll_readback()
-        s3 = nc.registry.state("L-03")
+        s3 = nc.registry.state("L06")
         assert (s3.confidence, s3.brightness) == ("confirmed", 33)
-        assert nc.registry.state("L-04").confidence == "unknown"
+        assert nc.registry.state("L04").confidence == "unknown"
         # The simulated light kept its physical state across the restart.
-        assert nc.sim.truth["L-04"].power is True
+        assert nc.sim.truth["L04"].power is True
     finally:
         await nc.stop()
 
 
 async def test_all_on_memory_survives_restart(core: RoomCore, fake_time: FakeTime) -> None:
-    send(core, "L-04", power=True, brightness=30)
+    send(core, "L04", power=True, brightness=30)
     await core.commands.idle()
     nc = await restart(core, fake_time)
     try:
-        assert nc.commands.restore_patch(nc.registry.device("L-04")) == {
+        assert nc.commands.restore_patch(nc.registry.device("L04")) == {
             "power": True,
             "brightness": 30,
-            "colorTemp": 4000,
         }
     finally:
         await nc.stop()
 
 
 async def test_definitions_persist(core: RoomCore, fake_time: FakeTime) -> None:
-    await core.registry.update_device("L-04", DeviceUpdate(name="Big light", location="Centre"))
+    await core.registry.update_device("L04", DeviceUpdate(name="Big light", location="Centre"))
     await core.library.save_group(
-        Group(id="desk", name="Desk", icon="lamp-desk", deviceIds=["L-06", "L-03"])
+        Group(id="desk", name="Suspended desk light", icon="lamp-desk", deviceIds=["L02", "L06"])
     )
     await core.library.delete_scene("scene-gaming")
     s = core.settings.settings
@@ -116,10 +115,10 @@ async def test_definitions_persist(core: RoomCore, fake_time: FakeTime) -> None:
     )
     nc = await restart(core, fake_time)
     try:
-        d = nc.registry.device("L-04")
+        d = nc.registry.device("L04")
         assert (d.name, d.location) == ("Big light", "Centre")
-        assert "desk" in nc.registry.device("L-06").groupIds
-        assert [g.id for g in nc.library.groups] == ["ceiling", "accents", "desk"]
+        assert "desk" in nc.registry.device("L02").groupIds
+        assert [g.id for g in nc.library.groups] == ["ceiling", "accents", "posters", "desk"]
         assert "scene-gaming" not in {x.id for x in nc.library.scenes}
         assert nc.settings.settings.homeName == "Den"
         assert nc.settings.settings.units.clock == "24h"
@@ -192,14 +191,14 @@ async def test_single_device_inventory(
     config: AppConfig, fake_time: FakeTime, tmp_path: Path
 ) -> None:
     def one(d: dict[str, Any]) -> None:
-        d["devices"] = [x for x in d["devices"] if x["id"] == "L-03"]
+        d["devices"] = [x for x in d["devices"] if x["id"] == "L06"]
         d["defaults"]["groups"] = []
         d["defaults"]["scenes"] = []
         d["defaults"]["routines"] = []
 
     c = await _core_with(config, fake_time, write_inventory(tmp_path, one))
     try:
-        assert [d.id for d in c.registry.devices] == ["L-03"]
+        assert [d.id for d in c.registry.devices] == ["L06"]
         acks = c.commands.set_all(False, "panel")
         assert len(acks) == 1
         await c.commands.idle()
@@ -211,17 +210,17 @@ async def test_twelve_device_inventory(
     config: AppConfig, fake_time: FakeTime, tmp_path: Path
 ) -> None:
     def twelve(d: dict[str, Any]) -> None:
-        base = next(x for x in d["devices"] if x["id"] == "L-04")
-        for i in range(8, 13):
-            d["devices"].append({**base, "id": f"L-{i:02d}", "name": f"Extra {i}"})
+        base = next(x for x in d["devices"] if x["id"] == "L04")
+        for i in range(10, 13):
+            d["devices"].append({**base, "id": f"X{i:02d}", "name": f"Extra {i}"})
 
     c = await _core_with(config, fake_time, write_inventory(tmp_path, twelve))
     try:
         assert len(c.registry.devices) == 12
         acks = c.commands.set_all(True, "panel")
         await c.commands.idle()
-        assert len(acks) == 11  # L-02 is skipped (toggle, unknown)
-        assert c.registry.state("L-12").power is True
+        assert len(acks) == 11  # L07 is skipped (toggle, unknown)
+        assert c.registry.state("X12").power is True
     finally:
         await c.stop()
 
@@ -231,25 +230,25 @@ async def test_owner_names_survive_inventory_changes(
 ) -> None:
     c = RoomCore(config, clock=make_clock(fake_time))
     await c.start()
-    await c.registry.update_device("L-03", DeviceUpdate(name="Headboard"))
+    await c.registry.update_device("L06", DeviceUpdate(name="Headboard"))
     await c.stop()
 
     def drop_l07(d: dict[str, Any]) -> None:
-        d["devices"] = [x for x in d["devices"] if x["id"] != "L-07"]
-        d["defaults"]["groups"][0]["deviceIds"].remove("L-07")
+        d["devices"] = [x for x in d["devices"] if x["id"] != "L03"]
+        d["defaults"]["groups"][0]["deviceIds"].remove("L03")
         for s in d["defaults"]["scenes"]:
-            s["actions"] = [a for a in s["actions"] if a["deviceId"] != "L-07"]
+            s["actions"] = [a for a in s["actions"] if a["deviceId"] != "L03"]
 
     c2 = await _core_with(config, fake_time, write_inventory(tmp_path, drop_l07))
     try:
-        assert c2.registry.device("L-03").name == "Headboard"
-        assert "L-07" not in {d.id for d in c2.registry.devices}
+        assert c2.registry.device("L06").name == "Headboard"
+        assert "L03" not in {d.id for d in c2.registry.devices}
         # Groups and scenes that mentioned the removed light are cleaned on load.
-        assert all("L-07" not in g.deviceIds for g in c2.library.groups)
+        assert all("L03" not in g.deviceIds for g in c2.library.groups)
         act = await c2.library.activate_scene("scene-movie", "panel")
-        assert "L-07" not in {r.deviceId for r in act.results}
+        assert "L03" not in {r.deviceId for r in act.results}
         await c2.commands.idle()
-        row = await c2.db.fetchone("SELECT 1 FROM device_state WHERE device_id = 'L-07'")
+        row = await c2.db.fetchone("SELECT 1 FROM device_state WHERE device_id = 'L03'")
         assert row is None
     finally:
         await c2.stop()
@@ -264,7 +263,7 @@ async def test_hardware_adapters_are_unavailable(
         d["hubs"].append(
             {"id": "rm4-real", "name": "RM4", "transport": "ir", "adapter": "broadlink_ir"}
         )
-        base = next(x for x in d["devices"] if x["id"] == "L-01")
+        base = next(x for x in d["devices"] if x["id"] == "L05")
         d["devices"].append(
             {
                 **base,
@@ -301,7 +300,7 @@ def test_eleven_zones_map_to_fewer_devices(tmp_path: Path) -> None:
     raw = (REPO_ROOT / "config" / "room" / "placeholder-room.json").read_text()
     m = RoomManifest.model_validate_json(raw)
     first = m.elements[0]
-    extra = [first.model_copy(update={"id": f"zone-{i}", "deviceId": "L-04"}) for i in range(11)]
+    extra = [first.model_copy(update={"id": f"zone-{i}", "deviceId": "L04"}) for i in range(11)]
     m2 = RoomManifest.model_validate(
         {
             **m.model_dump(mode="json", by_alias=True),

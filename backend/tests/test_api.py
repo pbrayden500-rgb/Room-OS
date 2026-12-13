@@ -49,7 +49,7 @@ def test_phone_on_the_home_network_needs_no_pin_or_account(panel: TestClient) ->
     assert snap.status_code == 200
     assert "pinSet" not in snap.json()["system"]
     assert "setupComplete" not in snap.json()["system"]
-    body = {"deviceId": "L-03", "patch": {"brightness": 30}, "source": "phone"}
+    body = {"deviceId": "L06", "patch": {"brightness": 30}, "source": "phone"}
     assert phone.post(f"{API}/commands", json=body).status_code == 202
     settings = snap.json()["settings"]
     assert phone.put(f"{API}/settings", json=dict(settings, homeName="Loft")).status_code == 200
@@ -118,7 +118,7 @@ def test_ipv4_mapped_ipv6_clients_are_checked_as_ipv4() -> None:
 
 def test_state_changes_need_a_json_body(panel: TestClient) -> None:
     """A web form or a "simple" cross-site request cannot send JSON, so it cannot act."""
-    body = '{"deviceId":"L-04","patch":{"power":true},"source":"panel"}'
+    body = '{"deviceId":"L04","patch":{"power":true},"source":"panel"}'
     for ctype in ("text/plain", "application/x-www-form-urlencoded", "multipart/form-data"):
         r = panel.post(f"{API}/commands", content=body, headers={"content-type": ctype})
         assert r.status_code == 403, ctype
@@ -135,7 +135,7 @@ def test_nothing_secret_in_the_export(panel: TestClient) -> None:
 # ---- origin checks --------------------------------------------------------------------------------------
 def test_cross_site_requests_are_refused(panel: TestClient) -> None:
     c = panel
-    body = {"deviceId": "L-04", "patch": {"power": True}, "source": "panel"}
+    body = {"deviceId": "L04", "patch": {"power": True}, "source": "panel"}
     evil = c.post(f"{API}/commands", json=body, headers={"origin": "http://evil.example"})
     assert evil.status_code == 403
     same = c.post(f"{API}/commands", json=body, headers={"origin": "http://127.0.0.1:8000"})
@@ -157,15 +157,15 @@ def test_cross_site_requests_are_refused(panel: TestClient) -> None:
 def test_invalid_requests(panel: TestClient) -> None:
     c = panel
     cases: list[tuple[dict[str, Any], str]] = [
-        ({"deviceId": "L-04", "patch": {}, "source": "panel"}, "invalid"),
-        ({"deviceId": "L-04", "patch": {"brightness": 500}, "source": "panel"}, "invalid"),
-        ({"deviceId": "L-04", "patch": {"power": "yes"}, "source": "panel"}, "invalid"),
-        ({"deviceId": "L-04", "patch": {"power": None}, "source": "panel"}, "invalid"),
-        ({"deviceId": "L-04", "patch": {"power": True}, "source": "panel", "x": 1}, "invalid"),
+        ({"deviceId": "L04", "patch": {}, "source": "panel"}, "invalid"),
+        ({"deviceId": "L04", "patch": {"brightness": 500}, "source": "panel"}, "invalid"),
+        ({"deviceId": "L04", "patch": {"power": "yes"}, "source": "panel"}, "invalid"),
+        ({"deviceId": "L04", "patch": {"power": None}, "source": "panel"}, "invalid"),
+        ({"deviceId": "L04", "patch": {"power": True}, "source": "panel", "x": 1}, "invalid"),
         ({"deviceId": "../etc", "patch": {"power": True}, "source": "panel"}, "invalid"),
-        ({"deviceId": "L-04", "patch": {"power": True}, "source": "shell"}, "invalid"),
+        ({"deviceId": "L04", "patch": {"power": True}, "source": "shell"}, "invalid"),
         ({"deviceId": "L-99", "patch": {"power": True}, "source": "panel"}, "not_found"),
-        ({"deviceId": "L-04", "patch": {"effect": "rainbow"}, "source": "panel"}, "unsupported"),
+        ({"deviceId": "L04", "patch": {"effect": "rainbow"}, "source": "panel"}, "unsupported"),
     ]
     for body, code in cases:
         r = c.post(f"{API}/commands", json=body)
@@ -182,7 +182,7 @@ def test_invalid_requests(panel: TestClient) -> None:
 
 
 def test_body_id_must_match_path(panel: TestClient) -> None:
-    g = {"id": "desk", "name": "Desk", "icon": "lamp-desk", "deviceIds": ["L-06"]}
+    g = {"id": "desk", "name": "Suspended desk light", "icon": "lamp-desk", "deviceIds": ["L02"]}
     r = panel.put(f"{API}/groups/other", json=g)
     assert r.json()["code"] == "invalid"
 
@@ -191,12 +191,12 @@ def test_body_id_must_match_path(panel: TestClient) -> None:
 def test_command_round_trip(panel: TestClient) -> None:
     c = panel
     r = c.post(
-        f"{API}/commands", json={"deviceId": "L-03", "patch": {"brightness": 42}, "source": "panel"}
+        f"{API}/commands", json={"deviceId": "L06", "patch": {"brightness": 42}, "source": "panel"}
     )
     assert r.status_code == 202
     assert r.json()["status"] == "pending"
     st = wait_for(
-        c, lambda s: (x := state(s, "L-03"))["brightness"] == 42 and x["pending"] is None and x
+        c, lambda s: (x := state(s, "L06"))["brightness"] == 42 and x["pending"] is None and x
     )
     assert st["confidence"] == "confirmed"
 
@@ -205,7 +205,7 @@ def test_all_lights_and_scene(panel: TestClient) -> None:
     c = panel
     acks = c.post(f"{API}/commands/all", json={"power": False, "source": "master"})
     assert acks.status_code == 202
-    assert len(acks.json()) == 6
+    assert len(acks.json()) == 8  # L07 (toggle, unknown) is skipped
     wait_for(c, lambda s: all(x["pending"] is None for x in s["states"]) or None)
     act = c.post(f"{API}/scenes/scene-relax/activate", json={"source": "panel"})
     assert act.status_code == 200
@@ -214,15 +214,15 @@ def test_all_lights_and_scene(panel: TestClient) -> None:
 
 def test_rename_device_and_conflict(panel: TestClient) -> None:
     c = panel
-    r = c.patch(f"{API}/devices/L-04", json={"name": "Main light"})
+    r = c.patch(f"{API}/devices/L04", json={"name": "Main light"})
     assert r.status_code == 200
     assert r.json()["name"] == "Main light"
-    dup = c.patch(f"{API}/devices/L-05", json={"name": "main light"})
+    dup = c.patch(f"{API}/devices/L01", json={"name": "main light"})
     assert (dup.status_code, dup.json()["code"]) == (409, "conflict")
 
 
 def test_set_state_correction(panel: TestClient) -> None:
-    r = panel.put(f"{API}/devices/L-02/state", json={"power": True, "brightness": 40})
+    r = panel.put(f"{API}/devices/L07/state", json={"power": True, "brightness": 40})
     assert r.status_code == 200
     assert (r.json()["confidence"], r.json()["source"]) == ("assumed", "correction")
 
@@ -235,7 +235,7 @@ def test_scene_crud(panel: TestClient) -> None:
         "icon": "book",
         "builtIn": False,
         "favorite": False,
-        "actions": [{"deviceId": "L-06", "patch": {"power": True, "brightness": 100}}],
+        "actions": [{"deviceId": "L02", "patch": {"power": True, "brightness": 100}}],
         "updatedAt": "2026-12-09T12:00:00.000Z",
         "lastUsedAt": None,
     }
@@ -314,7 +314,7 @@ def test_restart_endpoint(panel: TestClient) -> None:
 
 def test_command_rate_limit(panel: TestClient) -> None:
     c = panel
-    body = {"deviceId": "L-03", "patch": {"brightness": 50}, "source": "panel"}
+    body = {"deviceId": "L06", "patch": {"brightness": 50}, "source": "panel"}
     codes = [c.post(f"{API}/commands", json=body).status_code for _ in range(80)]
     assert 429 in codes
     assert codes[0] == 202

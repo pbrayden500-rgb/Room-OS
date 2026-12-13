@@ -2,7 +2,7 @@
   "format": "room-os-inventory",
   "formatVersion": 1,
   "name": "Bedroom (simulated, provisional)",
-  "notes": "EVERYTHING HERE IS SIMULATED AND PROVISIONAL. Seven logical lights stand in for the owner's controllers until each is tested on real hardware (Phase 7). RF protocol unknown; IR remote buttons unknown; Govee read-back unverified. The bedroom model has 11 visual lighting zones; they are the room manifest's elements and may share controllers.",
+  "notes": "EVERYTHING HERE IS SIMULATED AND PROVISIONAL. Nine logical lights, one per B13 lighting zone (L01–L09), stand in for the owner's controllers until each is tested on real hardware. RF protocol unknown; IR remote buttons unknown; Govee read-back unverified. L10 (nightstand lamp) and L11 (aquarium) are retired: they are not lights. Zones map to devices in the room manifest; one device may drive several zones. legacyIds maps the seven Phase 4 ids so stored scenes, groups and routines carry over.",
   "hubs": [
     {
       "id": "broadlink-rm4",
@@ -36,19 +36,9 @@
         "min": 10,
         "max": 100,
         "steps": 10
-      },
-      "colorTemp": {
-        "mode": "presets",
-        "minK": 3000,
-        "maxK": 6000,
-        "presets": [
-          3000,
-          4000,
-          6000
-        ]
       }
     },
-    "ir-accent-discrete-provisional": {
+    "ir-led-rgb-provisional": {
       "power": {
         "mode": "discrete"
       },
@@ -59,121 +49,7 @@
         "steps": 5
       },
       "color": {
-        "mode": "presets",
-        "presets": [
-          {
-            "name": "Red",
-            "rgb": {
-              "r": 255,
-              "g": 0,
-              "b": 0
-            }
-          },
-          {
-            "name": "Orange",
-            "rgb": {
-              "r": 255,
-              "g": 96,
-              "b": 0
-            }
-          },
-          {
-            "name": "Amber",
-            "rgb": {
-              "r": 255,
-              "g": 150,
-              "b": 20
-            }
-          },
-          {
-            "name": "Yellow",
-            "rgb": {
-              "r": 255,
-              "g": 220,
-              "b": 0
-            }
-          },
-          {
-            "name": "Green",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 0
-            }
-          },
-          {
-            "name": "Mint",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 140
-            }
-          },
-          {
-            "name": "Cyan",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 255
-            }
-          },
-          {
-            "name": "Sky",
-            "rgb": {
-              "r": 0,
-              "g": 140,
-              "b": 255
-            }
-          },
-          {
-            "name": "Blue",
-            "rgb": {
-              "r": 0,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Violet",
-            "rgb": {
-              "r": 130,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Purple",
-            "rgb": {
-              "r": 200,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Pink",
-            "rgb": {
-              "r": 255,
-              "g": 0,
-              "b": 140
-            }
-          },
-          {
-            "name": "Warm white",
-            "rgb": {
-              "r": 255,
-              "g": 180,
-              "b": 110
-            }
-          },
-          {
-            "name": "White",
-            "rgb": {
-              "r": 255,
-              "g": 255,
-              "b": 255
-            }
-          }
-        ]
+        "mode": "rgb"
       },
       "effects": {
         "list": [
@@ -247,7 +123,7 @@
         ]
       }
     },
-    "ir-accent-toggle-provisional": {
+    "ir-poster-rgb-provisional": {
       "power": {
         "mode": "toggle"
       },
@@ -258,154 +134,16 @@
         "steps": 5
       },
       "color": {
-        "mode": "presets",
-        "presets": [
-          {
-            "name": "Red",
-            "rgb": {
-              "r": 255,
-              "g": 0,
-              "b": 0
-            }
-          },
-          {
-            "name": "Orange",
-            "rgb": {
-              "r": 255,
-              "g": 96,
-              "b": 0
-            }
-          },
-          {
-            "name": "Amber",
-            "rgb": {
-              "r": 255,
-              "g": 150,
-              "b": 20
-            }
-          },
-          {
-            "name": "Yellow",
-            "rgb": {
-              "r": 255,
-              "g": 220,
-              "b": 0
-            }
-          },
-          {
-            "name": "Green",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 0
-            }
-          },
-          {
-            "name": "Mint",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 140
-            }
-          },
-          {
-            "name": "Cyan",
-            "rgb": {
-              "r": 0,
-              "g": 255,
-              "b": 255
-            }
-          },
-          {
-            "name": "Sky",
-            "rgb": {
-              "r": 0,
-              "g": 140,
-              "b": 255
-            }
-          },
-          {
-            "name": "Blue",
-            "rgb": {
-              "r": 0,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Violet",
-            "rgb": {
-              "r": 130,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Purple",
-            "rgb": {
-              "r": 200,
-              "g": 0,
-              "b": 255
-            }
-          },
-          {
-            "name": "Pink",
-            "rgb": {
-              "r": 255,
-              "g": 0,
-              "b": 140
-            }
-          },
-          {
-            "name": "Warm white",
-            "rgb": {
-              "r": 255,
-              "g": 180,
-              "b": 110
-            }
-          },
-          {
-            "name": "White",
-            "rgb": {
-              "r": 255,
-              "g": 255,
-              "b": 255
-            }
-          }
-        ]
-      },
-      "effects": {
-        "list": [
-          {
-            "id": "flash",
-            "name": "Flash",
-            "animated": true
-          },
-          {
-            "id": "strobe",
-            "name": "Strobe",
-            "animated": true
-          },
-          {
-            "id": "fade",
-            "name": "Fade",
-            "animated": true
-          },
-          {
-            "id": "smooth",
-            "name": "Smooth",
-            "animated": true
-          }
-        ]
+        "mode": "rgb"
       }
     }
   },
   "devices": [
     {
-      "id": "L-04",
-      "name": "Ceiling 1",
-      "location": "Ceiling, centre",
-      "controller": "RF ceiling light (L-04)",
+      "id": "L01",
+      "name": "Entrance ceiling light",
+      "location": "Ceiling, by the entrance",
+      "controller": "RF ceiling light (L01)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
       "transport": "rf",
       "hubId": "rf-bridge",
@@ -413,12 +151,12 @@
       "profile": "rf-ceiling-provisional",
       "profileStatus": "provisional",
       "aliases": [
-        "centre ceiling",
-        "ceiling one",
-        "main light"
+        "entrance light",
+        "entrance ceiling",
+        "ceiling one"
       ],
       "adapter": "simulated",
-      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "notes": "Provisional profile. One-way: state is assumed at best. Colour is fixed (warm white); brightness only.",
       "simulation": {
         "initial": {
           "power": false,
@@ -435,42 +173,10 @@
       }
     },
     {
-      "id": "L-05",
-      "name": "Ceiling 2",
-      "location": "Ceiling, centre",
-      "controller": "RF ceiling light (L-05)",
-      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
-      "transport": "rf",
-      "hubId": "rf-bridge",
-      "feedback": "none",
-      "profile": "rf-ceiling-provisional",
-      "profileStatus": "provisional",
-      "aliases": [
-        "ceiling two",
-        "main lights"
-      ],
-      "adapter": "simulated",
-      "notes": "Provisional profile. One-way: state is assumed at best.",
-      "simulation": {
-        "initial": {
-          "power": false,
-          "brightness": 80,
-          "mode": "white",
-          "color": {
-            "r": 255,
-            "g": 180,
-            "b": 110
-          },
-          "colorTemp": 4000,
-          "effect": null
-        }
-      }
-    },
-    {
-      "id": "L-06",
-      "name": "Desk",
-      "location": "Ceiling above the desk",
-      "controller": "RF ceiling light (L-06)",
+      "id": "L02",
+      "name": "Suspended desk light",
+      "location": "Above the desk",
+      "controller": "RF ceiling light (L02)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
       "transport": "rf",
       "hubId": "rf-bridge",
@@ -482,7 +188,7 @@
         "desk"
       ],
       "adapter": "simulated",
-      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "notes": "Provisional profile. One-way: state is assumed at best. Colour is fixed; brightness only.",
       "simulation": {
         "initial": {
           "power": true,
@@ -499,10 +205,10 @@
       }
     },
     {
-      "id": "L-07",
-      "name": "Fish tank",
-      "location": "Ceiling above the fish tank",
-      "controller": "RF ceiling light (L-07)",
+      "id": "L03",
+      "name": "Suspended aquarium light",
+      "location": "Above the aquarium",
+      "controller": "RF ceiling light (L03)",
       "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
       "transport": "rf",
       "hubId": "rf-bridge",
@@ -510,11 +216,12 @@
       "profile": "rf-ceiling-provisional",
       "profileStatus": "provisional",
       "aliases": [
-        "fish tank",
-        "tank light"
+        "aquarium light",
+        "tank light",
+        "fish tank"
       ],
       "adapter": "simulated",
-      "notes": "Provisional profile. One-way: state is assumed at best.",
+      "notes": "The suspended ceiling light above the tank, not a light of the aquarium itself (L11 is retired). Provisional; one-way.",
       "simulation": {
         "initial": {
           "power": false,
@@ -531,9 +238,75 @@
       }
     },
     {
-      "id": "L-03",
-      "name": "Bed strip",
-      "location": "Behind the bed (provisional)",
+      "id": "L04",
+      "name": "Middle ceiling light",
+      "location": "Ceiling, centre",
+      "controller": "RF ceiling light (L04)",
+      "model": "Proprietary 2.4 GHz RF ceiling light — protocol unknown",
+      "transport": "rf",
+      "hubId": "rf-bridge",
+      "feedback": "none",
+      "profile": "rf-ceiling-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "middle light",
+        "main light",
+        "ceiling two"
+      ],
+      "adapter": "simulated",
+      "notes": "Provisional profile. One-way: state is assumed at best. Colour is fixed; brightness only.",
+      "simulation": {
+        "initial": {
+          "power": false,
+          "brightness": 80,
+          "mode": "white",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 4000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L05",
+      "name": "Monitor LED bars",
+      "location": "Behind the monitor",
+      "controller": "IR LED controller (L05)",
+      "model": "IR LED controller — model unknown",
+      "transport": "ir",
+      "hubId": "broadlink-rm4",
+      "feedback": "none",
+      "profile": "ir-led-rgb-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "monitor lights",
+        "monitor bars",
+        "bias light"
+      ],
+      "adapter": "simulated",
+      "notes": "Light bars behind the monitor. One-way infrared; remote buttons unknown.",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 60,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 150,
+            "b": 20
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L06",
+      "name": "Under-bed LED strip",
+      "location": "Under the bed",
       "controller": "Govee H617A",
       "model": "Govee H617A RGBIC LED strip",
       "transport": "ble",
@@ -543,9 +316,8 @@
       "profileStatus": "provisional",
       "aliases": [
         "bed lights",
-        "bed light",
-        "bed",
-        "strip",
+        "under-bed strip",
+        "bed strip",
         "led strip",
         "govee"
       ],
@@ -567,58 +339,22 @@
       }
     },
     {
-      "id": "L-01",
-      "name": "Accent A",
-      "location": "Desk (provisional)",
-      "controller": "Infrared device A",
-      "model": "IR LED controller — model unknown",
+      "id": "L07",
+      "name": "Right poster light",
+      "location": "Poster wall, right",
+      "controller": "IR picture light (L07)",
+      "model": "IR LED picture light — model unknown",
       "transport": "ir",
       "hubId": "broadlink-rm4",
       "feedback": "none",
-      "profile": "ir-accent-discrete-provisional",
+      "profile": "ir-poster-rgb-provisional",
       "profileStatus": "provisional",
       "aliases": [
-        "monitor lights",
-        "monitor bars",
-        "accent a",
-        "ir a"
+        "right poster",
+        "poster right"
       ],
       "adapter": "simulated",
-      "notes": "Example mapping: drives two monitor light bars (placeholder). One-way infrared.",
-      "simulation": {
-        "initial": {
-          "power": true,
-          "brightness": 60,
-          "mode": "color",
-          "color": {
-            "r": 255,
-            "g": 150,
-            "b": 20
-          },
-          "colorTemp": 3000,
-          "effect": null
-        }
-      }
-    },
-    {
-      "id": "L-02",
-      "name": "Accent B",
-      "location": "Wall art (provisional)",
-      "controller": "Infrared device B",
-      "model": "IR LED controller — model unknown",
-      "transport": "ir",
-      "hubId": "broadlink-rm4",
-      "feedback": "none",
-      "profile": "ir-accent-toggle-provisional",
-      "profileStatus": "provisional",
-      "aliases": [
-        "picture lights",
-        "frames",
-        "accent b",
-        "ir b"
-      ],
-      "adapter": "simulated",
-      "notes": "Example mapping: drives three picture lights (placeholder). Modelled with a single power toggle button (unconfirmed).",
+      "notes": "Picture light over the right poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).",
       "simulation": {
         "initial": {
           "power": true,
@@ -633,6 +369,70 @@
           "effect": null
         },
         "unknownAtStart": true
+      }
+    },
+    {
+      "id": "L08",
+      "name": "Middle poster light",
+      "location": "Poster wall, middle",
+      "controller": "IR picture light (L08)",
+      "model": "IR LED picture light — model unknown",
+      "transport": "ir",
+      "hubId": "broadlink-rm4",
+      "feedback": "none",
+      "profile": "ir-poster-rgb-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "middle poster",
+        "poster middle"
+      ],
+      "adapter": "simulated",
+      "notes": "Picture light over the middle poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 40,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
+      }
+    },
+    {
+      "id": "L09",
+      "name": "Left poster light",
+      "location": "Poster wall, left",
+      "controller": "IR picture light (L09)",
+      "model": "IR LED picture light — model unknown",
+      "transport": "ir",
+      "hubId": "broadlink-rm4",
+      "feedback": "none",
+      "profile": "ir-poster-rgb-provisional",
+      "profileStatus": "provisional",
+      "aliases": [
+        "left poster",
+        "poster left"
+      ],
+      "adapter": "simulated",
+      "notes": "Picture light over the left poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).",
+      "simulation": {
+        "initial": {
+          "power": true,
+          "brightness": 40,
+          "mode": "color",
+          "color": {
+            "r": 255,
+            "g": 180,
+            "b": 110
+          },
+          "colorTemp": 3000,
+          "effect": null
+        }
       }
     }
   ],
@@ -656,10 +456,10 @@
         "name": "Ceiling",
         "icon": "lamp-ceiling",
         "deviceIds": [
-          "L-04",
-          "L-05",
-          "L-06",
-          "L-07"
+          "L01",
+          "L02",
+          "L03",
+          "L04"
         ]
       },
       {
@@ -667,9 +467,18 @@
         "name": "Accents",
         "icon": "sparkles",
         "deviceIds": [
-          "L-03",
-          "L-01",
-          "L-02"
+          "L05",
+          "L06"
+        ]
+      },
+      {
+        "id": "posters",
+        "name": "Poster wall",
+        "icon": "frame",
+        "deviceIds": [
+          "L09",
+          "L08",
+          "L07"
         ]
       }
     ],
@@ -682,7 +491,7 @@
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-03",
+            "deviceId": "L06",
             "patch": {
               "power": true,
               "brightness": 70,
@@ -694,7 +503,7 @@
             }
           },
           {
-            "deviceId": "L-01",
+            "deviceId": "L05",
             "patch": {
               "power": true,
               "brightness": 80,
@@ -706,7 +515,7 @@
             }
           },
           {
-            "deviceId": "L-02",
+            "deviceId": "L07",
             "patch": {
               "power": true,
               "brightness": 40,
@@ -718,29 +527,52 @@
             }
           },
           {
-            "deviceId": "L-06",
+            "deviceId": "L02",
             "patch": {
               "power": true,
-              "brightness": 20,
-              "colorTemp": 3000
+              "brightness": 20
             }
           },
           {
-            "deviceId": "L-04",
+            "deviceId": "L04",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-05",
+            "deviceId": "L01",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-07",
+            "deviceId": "L03",
             "patch": {
               "power": false
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 130,
+                "g": 0,
+                "b": 255
+              }
+            }
+          },
+          {
+            "deviceId": "L09",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 130,
+                "g": 0,
+                "b": 255
+              }
             }
           }
         ],
@@ -749,67 +581,79 @@
       },
       {
         "id": "scene-movie",
-        "name": "Movie",
+        "name": "Movie night",
         "icon": "film",
         "builtIn": true,
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-03",
+            "deviceId": "L01",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L02",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L05",
             "patch": {
               "power": true,
-              "brightness": 25,
+              "brightness": 80,
               "color": {
-                "r": 30,
-                "g": 50,
-                "b": 200
+                "r": 89,
+                "g": 149,
+                "b": 255
               }
             }
           },
           {
-            "deviceId": "L-02",
+            "deviceId": "L06",
             "patch": {
               "power": true,
-              "brightness": 20,
+              "brightness": 50,
               "color": {
-                "r": 255,
-                "g": 180,
-                "b": 110
+                "r": 63,
+                "g": 137,
+                "b": 255
               }
             }
           },
           {
-            "deviceId": "L-01",
+            "deviceId": "L07",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-04",
+            "deviceId": "L08",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-05",
-            "patch": {
-              "power": false
-            }
-          },
-          {
-            "deviceId": "L-06",
-            "patch": {
-              "power": false
-            }
-          },
-          {
-            "deviceId": "L-07",
+            "deviceId": "L09",
             "patch": {
               "power": false
             }
           }
         ],
-        "updatedAt": "2026-12-07T00:00:00.000Z",
+        "updatedAt": "2026-12-13T00:00:00.000Z",
         "lastUsedAt": null
       },
       {
@@ -820,43 +664,52 @@
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-04",
+            "deviceId": "L04",
             "patch": {
               "power": true,
-              "brightness": 80,
-              "colorTemp": 4000
+              "brightness": 80
             }
           },
           {
-            "deviceId": "L-05",
+            "deviceId": "L01",
             "patch": {
               "power": true,
-              "brightness": 80,
-              "colorTemp": 4000
+              "brightness": 80
             }
           },
           {
-            "deviceId": "L-06",
+            "deviceId": "L02",
             "patch": {
               "power": true,
-              "brightness": 100,
-              "colorTemp": 4000
+              "brightness": 100
             }
           },
           {
-            "deviceId": "L-03",
+            "deviceId": "L06",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-01",
+            "deviceId": "L05",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-02",
+            "deviceId": "L07",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L09",
             "patch": {
               "power": false
             }
@@ -873,7 +726,7 @@
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-03",
+            "deviceId": "L06",
             "patch": {
               "power": true,
               "brightness": 40,
@@ -885,7 +738,7 @@
             }
           },
           {
-            "deviceId": "L-02",
+            "deviceId": "L07",
             "patch": {
               "power": true,
               "brightness": 40,
@@ -897,29 +750,52 @@
             }
           },
           {
-            "deviceId": "L-06",
+            "deviceId": "L02",
             "patch": {
               "power": true,
-              "brightness": 30,
-              "colorTemp": 3000
+              "brightness": 30
             }
           },
           {
-            "deviceId": "L-04",
+            "deviceId": "L04",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-05",
+            "deviceId": "L01",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-01",
+            "deviceId": "L05",
             "patch": {
               "power": false
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 255,
+                "g": 180,
+                "b": 110
+              }
+            }
+          },
+          {
+            "deviceId": "L09",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 255,
+                "g": 180,
+                "b": 110
+              }
             }
           }
         ],
@@ -934,7 +810,7 @@
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-03",
+            "deviceId": "L06",
             "patch": {
               "power": true,
               "brightness": 8,
@@ -946,37 +822,49 @@
             }
           },
           {
-            "deviceId": "L-01",
+            "deviceId": "L05",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-02",
+            "deviceId": "L07",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-04",
+            "deviceId": "L04",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-05",
+            "deviceId": "L01",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-06",
+            "deviceId": "L02",
             "patch": {
               "power": false
             }
           },
           {
-            "deviceId": "L-07",
+            "deviceId": "L03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L09",
             "patch": {
               "power": false
             }
@@ -993,31 +881,28 @@
         "favorite": true,
         "actions": [
           {
-            "deviceId": "L-04",
+            "deviceId": "L04",
             "patch": {
               "power": true,
-              "brightness": 100,
-              "colorTemp": 6000
+              "brightness": 100
             }
           },
           {
-            "deviceId": "L-05",
+            "deviceId": "L01",
             "patch": {
               "power": true,
-              "brightness": 100,
-              "colorTemp": 6000
+              "brightness": 100
             }
           },
           {
-            "deviceId": "L-07",
+            "deviceId": "L03",
             "patch": {
               "power": true,
-              "brightness": 60,
-              "colorTemp": 4000
+              "brightness": 60
             }
           },
           {
-            "deviceId": "L-03",
+            "deviceId": "L06",
             "patch": {
               "power": true,
               "brightness": 60,
@@ -1026,6 +911,283 @@
           }
         ],
         "updatedAt": "2026-12-07T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-evening",
+        "name": "Evening",
+        "icon": "sunset",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L01",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L02",
+            "patch": {
+              "power": true,
+              "brightness": 60
+            }
+          },
+          {
+            "deviceId": "L03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L05",
+            "patch": {
+              "power": true,
+              "brightness": 60,
+              "color": {
+                "r": 252,
+                "g": 253,
+                "b": 255
+              }
+            }
+          },
+          {
+            "deviceId": "L06",
+            "patch": {
+              "power": true,
+              "brightness": 40,
+              "color": {
+                "r": 255,
+                "g": 173,
+                "b": 80
+              }
+            }
+          },
+          {
+            "deviceId": "L07",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "color": {
+                "r": 255,
+                "g": 218,
+                "b": 173
+              }
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "color": {
+                "r": 255,
+                "g": 218,
+                "b": 173
+              }
+            }
+          },
+          {
+            "deviceId": "L09",
+            "patch": {
+              "power": true,
+              "brightness": 80,
+              "color": {
+                "r": 255,
+                "g": 218,
+                "b": 173
+              }
+            }
+          }
+        ],
+        "updatedAt": "2026-12-13T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-poster-showcase",
+        "name": "Poster showcase",
+        "icon": "frame",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L01",
+            "patch": {
+              "power": true,
+              "brightness": 30
+            }
+          },
+          {
+            "deviceId": "L02",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L04",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L05",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L06",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L07",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 255,
+                "g": 63,
+                "b": 39
+              }
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 255,
+                "g": 255,
+                "b": 255
+              }
+            }
+          },
+          {
+            "deviceId": "L09",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 48,
+                "g": 108,
+                "b": 255
+              }
+            }
+          }
+        ],
+        "updatedAt": "2026-12-13T00:00:00.000Z",
+        "lastUsedAt": null
+      },
+      {
+        "id": "scene-mixed-colours",
+        "name": "Mixed colours",
+        "icon": "palette",
+        "builtIn": true,
+        "favorite": true,
+        "actions": [
+          {
+            "deviceId": "L01",
+            "patch": {
+              "power": true,
+              "brightness": 50
+            }
+          },
+          {
+            "deviceId": "L02",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L03",
+            "patch": {
+              "power": false
+            }
+          },
+          {
+            "deviceId": "L04",
+            "patch": {
+              "power": true,
+              "brightness": 50
+            }
+          },
+          {
+            "deviceId": "L05",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 89,
+                "g": 255,
+                "b": 108
+              }
+            }
+          },
+          {
+            "deviceId": "L06",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 255,
+                "g": 63,
+                "b": 218
+              }
+            }
+          },
+          {
+            "deviceId": "L07",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 255,
+                "g": 56,
+                "b": 39
+              }
+            }
+          },
+          {
+            "deviceId": "L08",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 63,
+                "g": 255,
+                "b": 89
+              }
+            }
+          },
+          {
+            "deviceId": "L09",
+            "patch": {
+              "power": true,
+              "brightness": 100,
+              "color": {
+                "r": 56,
+                "g": 97,
+                "b": 255
+              }
+            }
+          }
+        ],
+        "updatedAt": "2026-12-13T00:00:00.000Z",
         "lastUsedAt": null
       }
     ],
@@ -1130,5 +1292,14 @@
         "updatedAt": "2026-12-07T00:00:00.000Z"
       }
     ]
+  },
+  "legacyIds": {
+    "L-05": "L01",
+    "L-06": "L02",
+    "L-07": "L03",
+    "L-04": "L04",
+    "L-01": "L05",
+    "L-03": "L06",
+    "L-02": "L07"
   }
 }

@@ -45,7 +45,7 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
 async def test_everything_works_without_internet(
     no_network: list[Any], core: RoomCore, fake_time: FakeTime
 ) -> None:
-    send(core, "L-03", brightness=20)
+    send(core, "L06", brightness=20)
     core.commands.set_all(False, "panel")
     await core.library.activate_scene("scene-relax", "panel")
     await core.commands.idle()
@@ -55,7 +55,7 @@ async def test_everything_works_without_internet(
     await core.routines.tick()
     nc = await restart(core, fake_time)
     try:
-        assert len(nc.registry.devices) == 7
+        assert len(nc.registry.devices) == 9
     finally:
         await nc.stop()
     assert no_network == []  # nothing tried to reach the network

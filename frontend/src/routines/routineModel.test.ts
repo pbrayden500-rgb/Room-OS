@@ -43,12 +43,12 @@ describe('routine model', () => {
       actionsSummary(
         [
           { type: 'allOff' },
-          { type: 'device', deviceId: 'L-03', patch: { power: true, brightness: 20 } },
+          { type: 'device', deviceId: 'L06', patch: { power: true, brightness: 20 } },
         ],
         DEFAULT_SCENES,
         DEVICES,
       ),
-    ).toBe('All lights off · Bed strip: On · 20%')
+    ).toBe('All lights off · Under-bed LED strip: On · 20%')
   })
 
   it('reports status, with an untrusted clock pausing only timed routines', () => {

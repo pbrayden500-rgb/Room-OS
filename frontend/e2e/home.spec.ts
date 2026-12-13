@@ -14,7 +14,7 @@ test.describe('home light controls', () => {
 
   test('a stepped ceiling light snaps to its levels when dragged', async ({ page }) => {
     await openApp(page, '/')
-    const slider = page.getByRole('slider', { name: 'Ceiling 1 brightness' })
+    const slider = page.getByRole('slider', { name: 'Middle ceiling light brightness' })
     await slider.scrollIntoViewIfNeeded()
     const box = (await slider.boundingBox())!
     const y = box.y + box.height / 2
@@ -33,7 +33,7 @@ test.describe('home light controls', () => {
     page,
   }) => {
     await openApp(page, '/')
-    const slider = page.getByRole('slider', { name: 'Bed strip brightness' })
+    const slider = page.getByRole('slider', { name: 'Under-bed LED strip brightness' })
     await slider.scrollIntoViewIfNeeded()
     const box = (await slider.boundingBox())!
     const y = box.y + box.height / 2
@@ -43,17 +43,17 @@ test.describe('home light controls', () => {
     await page.mouse.up()
     const now = Number(await slider.getAttribute('aria-valuenow'))
     expect(now).toBeGreaterThan(80)
-    await expect(page.locator('.lc-row[data-device="L-03"] .lc-row__note')).toHaveCount(0, {
+    await expect(page.locator('.lc-row[data-device="L06"] .lc-row__note')).toHaveCount(0, {
       timeout: 5000,
     })
     await expect(slider).toHaveAttribute('aria-valuenow', String(now))
   })
 
   test('tapping a light in the room opens its controls', async ({ page }) => {
-    await openApp(page, '/')
-    // On small rooms nearby lights merge into a cluster, so use the Bed strip's own hotspot
+    await openApp(page, '/', { query: 'room=placeholder' })
+    // On small rooms nearby lights merge into a cluster, so use the Under-bed LED strip's own hotspot
     // where it has one and otherwise any single-light hotspot.
-    const own = page.locator('.hotspot[data-device="L-03"]')
+    const own = page.locator('.hotspot[data-device="L06"]')
     const hotspot = (await own.count()) ? own : page.locator('.hotspot[data-device]').first()
     const id = (await hotspot.getAttribute('data-device'))!
     const name = (await page.locator(`.lc-row[data-device="${id}"] .lc-row__title`).textContent())!
@@ -61,7 +61,7 @@ test.describe('home light controls', () => {
     const sheet = page.getByRole('dialog', { name })
     await expect(sheet).toBeVisible()
     await expect(sheet.getByRole('slider', { name: 'Brightness' })).toBeVisible()
-    if (id === 'L-03') await expect(sheet.getByText(/^Colour$/)).toBeVisible()
+    if (id === 'L06') await expect(sheet.getByText(/^Colour$/)).toBeVisible()
   })
 
   test('light rows are large enough to touch and nothing overflows', async ({ page }) => {

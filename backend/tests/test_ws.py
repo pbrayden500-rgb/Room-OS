@@ -46,11 +46,11 @@ def test_snapshot_first_then_ordered_events(panel: TestClient) -> None:
         first = recv(ws)
         assert first["type"] == "snapshot"
         assert {"seq", "serverTime", "snapshot"} <= first.keys()
-        assert len(first["snapshot"]["devices"]) == 7
+        assert len(first["snapshot"]["devices"]) == 9
         seq = first["seq"]
         ack = c.post(
             f"{API}/commands",
-            json={"deviceId": "L-03", "patch": {"brightness": 64}, "source": "panel"},
+            json={"deviceId": "L06", "patch": {"brightness": 64}, "source": "panel"},
         ).json()
         msgs = until(
             ws,
@@ -112,11 +112,11 @@ def test_two_clients_see_the_same_events(panel: TestClient) -> None:
     ):
         recv(a)
         recv(b)
-        phone.patch(f"{API}/devices/L-05", json={"name": "Side ceiling"})
+        phone.patch(f"{API}/devices/L01", json={"name": "Side ceiling"})
         for ws in (a, b):
             msgs = until(ws, lambda m: m["event"]["type"] == "devices")
             names = {d["id"]: d["name"] for d in msgs[-1]["event"]["devices"]}
-            assert names["L-05"] == "Side ceiling"
+            assert names["L01"] == "Side ceiling"
 
 
 def test_restart_closes_sockets_for_resync(panel: TestClient) -> None:
@@ -142,7 +142,7 @@ def test_restart_closes_sockets_for_resync(panel: TestClient) -> None:
     assert set(refused) <= {4503}
     assert snap is not None
     assert snap["type"] == "snapshot"
-    l04 = next(s for s in snap["snapshot"]["states"] if s["deviceId"] == "L-04")
+    l04 = next(s for s in snap["snapshot"]["states"] if s["deviceId"] == "L04")
     assert (l04["confidence"], l04["source"]) == ("unknown", "restart")
 
 

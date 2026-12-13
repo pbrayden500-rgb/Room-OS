@@ -53,7 +53,7 @@ const dialog = () => screen.getByRole('dialog')
 
 describe('device sheet', () => {
   it('shows only what the Govee strip declares: slider, colour, white, effects', () => {
-    openSheet('L-03')
+    openSheet('L06')
     const d = dialog()
     expect(within(d).getByRole('slider', { name: 'Brightness' })).toHaveAttribute(
       'aria-valuenow',
@@ -68,14 +68,14 @@ describe('device sheet', () => {
     expect(within(d).queryByRole('button', { name: 'Fix shown state' })).toBeNull()
   })
 
-  it('shows a stepped brightness slider and white presets for an RF ceiling light, and no colour', () => {
-    openSheet('L-04')
+  it('shows a stepped brightness slider for an RF ceiling light, and no colour or white (B13: brightness only)', () => {
+    openSheet('L04')
     const d = dialog()
     const slider = within(d).getByRole('slider', { name: 'Brightness' })
     expect(slider).toHaveAttribute('aria-valuemin', '10')
     expect(slider).toHaveAttribute('aria-valuemax', '100')
     expect(within(d).getByText(/10 levels, as the remote offers them/)).toBeInTheDocument()
-    expect(within(d).getByRole('group', { name: 'White presets' })).toBeInTheDocument()
+    expect(within(d).queryByRole('group', { name: 'White presets' })).toBeNull()
     expect(within(d).getAllByRole('slider')).toHaveLength(1)
     expect(within(d).queryByText('Colour')).toBeNull()
     expect(within(d).queryByRole('group', { name: 'Effects' })).toBeNull()
@@ -83,7 +83,7 @@ describe('device sheet', () => {
   })
 
   it('keeps link, hub, profile and IDs in collapsed technical details', () => {
-    openSheet('L-04')
+    openSheet('L04')
     const d = dialog()
     expect(within(d).getByText('SIM')).toBeInTheDocument() // simulation stays visible
     expect(within(d).queryByText('Provisional')).toBeNull()
@@ -93,11 +93,11 @@ describe('device sheet', () => {
     fireEvent.click(more)
     expect(within(d).getByText('RF via rf-bridge')).toBeInTheDocument()
     expect(within(d).getByText('Provisional (placeholder values)')).toBeInTheDocument()
-    expect(within(d).getByText('L-04')).toBeInTheDocument()
+    expect(within(d).getByText('L04')).toBeInTheDocument()
   })
 
   it('offers only the effects the light declares', () => {
-    openSheet('L-01')
+    openSheet('L05')
     const names = within(within(dialog()).getByRole('group', { name: 'Effects' }))
       .getAllByRole('button')
       .map((b) => b.textContent)
@@ -105,34 +105,34 @@ describe('device sheet', () => {
   })
 
   it('a stepped slider moves one supported level per key press', async () => {
-    patchState('L-01', { brightness: 60, power: true })
-    openSheet('L-01')
+    patchState('L05', { brightness: 60, power: true })
+    openSheet('L05')
     const send = vi.spyOn(api, 'sendCommand')
     const slider = within(dialog()).getByRole('slider', { name: 'Brightness' })
     expect(slider).toHaveAttribute('aria-valuetext', '60%')
     fireEvent.keyDown(slider, { key: 'ArrowRight' })
     expect(send).toHaveBeenCalledWith({
-      deviceId: 'L-01',
+      deviceId: 'L05',
       patch: { brightness: 80 },
       source: 'panel',
     })
   })
 
   it('slider keys commit a new brightness', () => {
-    openSheet('L-03')
+    openSheet('L06')
     const send = vi.spyOn(api, 'sendCommand')
     fireEvent.keyDown(within(dialog()).getByRole('slider', { name: 'Brightness' }), {
       key: 'ArrowRight',
     })
     expect(send).toHaveBeenCalledWith({
-      deviceId: 'L-03',
+      deviceId: 'L06',
       patch: { brightness: 56 },
       source: 'panel',
     })
   })
 
   it('a toggle remote in an unknown state is never driven: the user tells ROOM OS instead', async () => {
-    openSheet('L-02')
+    openSheet('L07')
     const d = dialog()
     const send = vi.spyOn(api, 'sendCommand')
     const correct = vi.spyOn(api, 'correctState')
@@ -143,47 +143,49 @@ describe('device sheet', () => {
     await act(async () => {
       fireEvent.click(within(d).getByRole('button', { name: 'It is off' }))
     })
-    expect(correct).toHaveBeenCalledWith('L-02', { power: false })
+    expect(correct).toHaveBeenCalledWith('L07', { power: false })
     expect(send).not.toHaveBeenCalled()
-    expect(useRoom.getState().states['L-02']).toMatchObject({ power: false, confidence: 'assumed' })
+    expect(useRoom.getState().states['L07']).toMatchObject({ power: false, confidence: 'assumed' })
   })
 
   it('an unknown light with separate on/off commands offers Send On and Send Off', () => {
-    patchState('L-04', { power: null, confidence: 'unknown' })
-    openSheet('L-04')
+    patchState('L04', { power: null, confidence: 'unknown' })
+    openSheet('L04')
     const send = vi.spyOn(api, 'sendCommand')
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Send On' }))
-    expect(send).toHaveBeenCalledWith({ deviceId: 'L-04', patch: { power: true }, source: 'panel' })
+    expect(send).toHaveBeenCalledWith({ deviceId: 'L04', patch: { power: true }, source: 'panel' })
   })
 
   it('an offline light explains itself and disables its controls', () => {
-    patchState('L-03', { online: false })
-    openSheet('L-03')
+    patchState('L06', { online: false })
+    openSheet('L06')
     const d = dialog()
     expect(within(d).getByText(/not responding \(simulated\)/)).toBeInTheDocument()
     expect(within(d).getByRole('slider', { name: 'Brightness' })).toHaveAttribute(
       'aria-disabled',
       'true',
     )
-    expect(within(d).getByRole('img', { name: 'Bed strip is offline' })).toBeInTheDocument()
+    expect(
+      within(d).getByRole('img', { name: 'Under-bed LED strip is offline' }),
+    ).toBeInTheDocument()
   })
 
   it('fix shown state corrects belief without sending anything', async () => {
-    openSheet('L-06')
+    openSheet('L02')
     const send = vi.spyOn(api, 'sendCommand')
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Fix shown state' }))
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'It is actually off' }))
     })
     expect(send).not.toHaveBeenCalled()
-    expect(useRoom.getState().states['L-06']).toMatchObject({ power: false, source: 'correction' })
+    expect(useRoom.getState().states['L02']).toMatchObject({ power: false, source: 'correction' })
   })
 
   it('renames by location and reports a duplicate name in the form', async () => {
-    openSheet('L-04')
+    openSheet('L04')
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Name and location' }))
     const name = within(dialog()).getByLabelText(/^Name/)
-    fireEvent.change(name, { target: { value: 'Desk' } })
+    fireEvent.change(name, { target: { value: 'Suspended desk light' } })
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'Save name' }))
     })
@@ -192,11 +194,11 @@ describe('device sheet', () => {
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'Save name' }))
     })
-    expect(useRoom.getState().devices.find((d) => d.id === 'L-04')?.name).toBe('Window ceiling')
+    expect(useRoom.getState().devices.find((d) => d.id === 'L04')?.name).toBe('Window ceiling')
   })
 
   it('closes with Escape', () => {
-    openSheet('L-04')
+    openSheet('L04')
     fireEvent.keyDown(dialog(), { key: 'Escape' })
     expect(useUi.getState().sheet).toBeNull()
   })
@@ -216,8 +218,8 @@ describe('command results in plain words', () => {
     latencyMs: 320,
     at: '2026-12-07T21:00:00.000Z',
   })
-  const govee = DEVICES.find((d) => d.id === 'L-03')!
-  const rf = DEVICES.find((d) => d.id === 'L-04')!
+  const govee = DEVICES.find((d) => d.id === 'L06')!
+  const rf = DEVICES.find((d) => d.id === 'L04')!
 
   it('never calls a Bluetooth write a confirmation', () => {
     expect(resultText(govee, r('assumed'))).toBe(
@@ -253,7 +255,7 @@ describe('master power and groups', () => {
     })
     expect(all).toHaveBeenCalledWith(false, 'panel')
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByText(/All lights off: sent to 6 · 1 skipped/)).toBeInTheDocument()
+    expect(screen.getByText(/All lights off: sent to 8 · 1 skipped/)).toBeInTheDocument()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4000)
     })
@@ -263,9 +265,9 @@ describe('master power and groups', () => {
       await vi.advanceTimersByTimeAsync(10)
     })
     const restored = send.mock.calls.map((c) => c[0].deviceId).sort()
-    // Bed strip, Accent A and Desk were on before.
-    expect(restored).toEqual(expect.arrayContaining(['L-01', 'L-03', 'L-06']))
-    expect(send.mock.calls.find((c) => c[0].deviceId === 'L-03')?.[0].patch).toMatchObject({
+    // The under-bed strip, monitor bars and desk light were on before.
+    expect(restored).toEqual(expect.arrayContaining(['L05', 'L06', 'L02']))
+    expect(send.mock.calls.find((c) => c[0].deviceId === 'L06')?.[0].patch).toMatchObject({
       power: true,
       brightness: 55,
     })
@@ -275,31 +277,31 @@ describe('master power and groups', () => {
     renderDevices()
     fireEvent.click(screen.getByRole('button', { name: /Needs attention/ }))
     const cards = document.querySelectorAll('.device-card')
-    expect([...cards].map((c) => c.getAttribute('data-device'))).toEqual(['L-02'])
+    expect([...cards].map((c) => c.getAttribute('data-device'))).toEqual(['L07'])
   })
 
   it('creates a group and deletes it after confirmation', async () => {
     renderDevices()
     fireEvent.click(screen.getByRole('button', { name: 'New group' }))
     const d = dialog()
-    fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'Desk' } })
-    fireEvent.click(within(d).getByLabelText(/^Desk\b/))
-    fireEvent.click(within(d).getByLabelText(/Accent A/))
+    fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'Desk group' } })
+    fireEvent.click(within(d).getByLabelText(/^Suspended desk light\b/))
+    fireEvent.click(within(d).getByLabelText(/Monitor LED bars/))
     await act(async () => {
       fireEvent.click(within(d).getByRole('button', { name: 'Save group' }))
     })
-    const g = useRoom.getState().groups.find((x) => x.name === 'Desk')!
-    expect(g.deviceIds).toEqual(['L-06', 'L-01'])
+    const g = useRoom.getState().groups.find((x) => x.name === 'Desk group')!
+    expect(g.deviceIds).toEqual(['L02', 'L05'])
 
-    fireEvent.click(screen.getByRole('button', { name: /^Edit group Desk\b/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit group Desk group\b/ }))
     await act(async () => {
       fireEvent.click(within(dialog()).getByRole('button', { name: 'Delete' }))
     })
     const confirm = screen.getByRole('alertdialog')
-    expect(confirm).toHaveTextContent('Delete the group “Desk”?')
+    expect(confirm).toHaveTextContent('Delete the group “Desk group”?')
     await act(async () => {
       fireEvent.click(within(confirm).getByRole('button', { name: 'Delete group' }))
     })
-    expect(useRoom.getState().groups.some((x) => x.name === 'Desk')).toBe(false)
+    expect(useRoom.getState().groups.some((x) => x.name === 'Suspended desk light')).toBe(false)
   })
 })

@@ -4,7 +4,7 @@ import { layoutMode, openApp } from './fixtures'
 import manifest from '../src/room/placeholder-room.json' with { type: 'json' }
 
 const front = manifest.viewpoints.find((v) => v.id === 'front')!
-const bedSpot = front.hotspots.find((h) => h.deviceId === 'L-03')!
+const bedSpot = front.hotspots.find((h) => h.deviceId === 'L06')!
 
 /** Every single (unclustered, unpinned) hotspot: its centre and its manifest position. */
 async function alignment(page: Page) {
@@ -43,11 +43,14 @@ async function shownPower(page: Page, id: string): Promise<string> {
   return /, on\b/.test(label) ? 'on' : 'off'
 }
 
+/** These tests cover the CSS-layer room (a manifest without a lighting package). */
+const PLACEHOLDER = { query: 'room=placeholder' }
+
 test.describe('room view', () => {
   test('shows the placeholder artwork with surface light layers and hotspots', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(String(e)))
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const view = page.getByRole('region', { name: 'Room view' })
     await expect(view).toBeVisible()
     await expect(view.locator('img.room-css__bg').first()).toHaveJSProperty('complete', true)
@@ -63,7 +66,7 @@ test.describe('room view', () => {
   })
 
   test('hotspot touch targets meet the minimum size and stay inside the view', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const min = MIN_TARGET[await layoutMode(page)] ?? 40
     const canvas = (await page.locator('.room-view__canvas').boundingBox())!
     const spots = page.locator('.hotspot')
@@ -80,7 +83,7 @@ test.describe('room view', () => {
   })
 
   test('hotspots stay aligned with the artwork when the window is resized', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     for (const a of await alignment(page)) {
       expect(a.dx, a.id).toBeLessThanOrEqual(1.5)
       expect(a.dy, a.id).toBeLessThanOrEqual(1.5)
@@ -98,7 +101,7 @@ test.describe('room view', () => {
   })
 
   test('tapping a hotspot selects the light and opens its controls', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const id = await singleKnownDevice(page)
     const spot = page.locator(`.hotspot[data-device="${id}"]`)
     const name = (await spot.getAttribute('aria-label'))!.split(',')[0]!
@@ -108,7 +111,7 @@ test.describe('room view', () => {
   })
 
   test('long-press on a hotspot toggles the light; a short tap does not', async ({ page }) => {
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const id = await singleKnownDevice(page)
     const before = await shownPower(page, id)
     const after = before === 'on' ? 'off' : 'on'
@@ -134,7 +137,7 @@ test.describe('room view', () => {
       info.project.name === 'desktop',
       'The desktop room view is large enough for every hotspot',
     )
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const cluster = page.locator('.hotspot--cluster').first()
     await expect(cluster).toBeVisible()
     await cluster.click()
@@ -150,18 +153,18 @@ test.describe('room view', () => {
     page,
   }) => {
     await page.route('**/room/placeholder/*.webp', (r) => r.abort())
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     await expect(page.getByText('The room image could not be loaded')).toBeVisible()
     await expect(
       page.getByRole('list', { name: 'Lights in this room' }).getByRole('listitem'),
-    ).toHaveCount(7)
+    ).toHaveCount(9)
   })
 
   test('static quality draws the room on one canvas', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('roomos:prefs.v1', JSON.stringify({ roomQuality: 'static' }))
     })
-    await openApp(page)
+    await openApp(page, '/', PLACEHOLDER)
     const canvas = page.locator('canvas.room-canvas')
     await expect(canvas).toBeVisible()
     await expect(canvas).toHaveAttribute('data-drawn', 'true')

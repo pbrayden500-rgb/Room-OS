@@ -29,24 +29,24 @@ function statesFor(s: Scene): Record<string, DeviceState> {
 
 describe('scene model', () => {
   it('summarizes scenes in plain words', () => {
-    expect(sceneSummary(scene('scene-study'))).toBe('3 on · 3 off')
-    expect(actionText(dev('L-04'), { power: true, brightness: 80, colorTemp: 4000 })).toBe(
+    expect(sceneSummary(scene('scene-study'))).toBe('3 on · 5 off')
+    expect(actionText(dev('L04'), { power: true, brightness: 80, colorTemp: 4000 })).toBe(
       'On · 80% · 4000 K',
     )
     expect(
-      actionText(dev('L-03'), { power: true, brightness: 25, color: { r: 30, g: 50, b: 200 } }),
+      actionText(dev('L06'), { power: true, brightness: 25, color: { r: 30, g: 50, b: 200 } }),
     ).toBe('On · deep blue · 25%')
-    expect(actionText(dev('L-05'), { power: false })).toBe('Off')
+    expect(actionText(dev('L01'), { power: false })).toBe('Off')
   })
 
   it('takes tile colours from the lights a scene turns on, brightest first', () => {
     const c = sceneColors(scene('scene-gaming'), DEVICES)
     expect(c.length).toBeGreaterThanOrEqual(2)
-    // Accent A (red, 80%) is the brightest light in Gaming.
-    expect(c[0]).toEqual(DEFAULT_SCENES[0]!.actions.find((a) => a.deviceId === 'L-01')!.patch.color)
+    // Monitor LED bars (red, 80%) is the brightest light in Gaming.
+    expect(c[0]).toEqual(DEFAULT_SCENES[0]!.actions.find((a) => a.deviceId === 'L05')!.patch.color)
     expect(
       sceneColors(
-        { ...scene('scene-study'), actions: [{ deviceId: 'L-04', patch: { power: false } }] },
+        { ...scene('scene-study'), actions: [{ deviceId: 'L04', patch: { power: false } }] },
         DEVICES,
       ),
     ).toEqual([])
@@ -57,24 +57,24 @@ describe('scene model', () => {
     const states = statesFor(s)
     expect(sceneIsActive(s, DEVICES, states)).toBe(true)
     // A different colour on the strip: no longer active.
-    const other = { ...states, 'L-03': { ...states['L-03']!, color: { r: 255, g: 0, b: 0 } } }
+    const other = { ...states, L06: { ...states['L06']!, color: { r: 255, g: 0, b: 0 } } }
     expect(sceneIsActive(s, DEVICES, other)).toBe(false)
     // An unknown light cannot be said to match.
-    const unknown = { ...states, 'L-02': { ...states['L-02']!, power: null } }
+    const unknown = { ...states, L07: { ...states['L07']!, power: null } }
     expect(sceneIsActive(s, DEVICES, unknown)).toBe(false)
     // An offline light is ignored.
-    const offline = { ...states, 'L-02': { ...states['L-02']!, online: false, power: null } }
+    const offline = { ...states, L07: { ...states['L07']!, online: false, power: null } }
     expect(sceneIsActive(s, DEVICES, offline)).toBe(true)
     // A stepped light within one step still matches.
-    const step = { ...states, 'L-02': { ...states['L-02']!, brightness: 28 } }
+    const step = { ...states, L07: { ...states['L07']!, brightness: 28 } }
     expect(sceneIsActive(s, DEVICES, step)).toBe(true)
   })
 
   it('a command in flight counts as what the light will show', () => {
     const s = scene('scene-study')
     const states = statesFor(s)
-    states['L-06'] = {
-      ...states['L-06']!,
+    states['L02'] = {
+      ...states['L02']!,
       power: false,
       pending: {
         commandId: 'c',
@@ -88,32 +88,32 @@ describe('scene model', () => {
 
   it('captures the room, skipping lights in an unknown state or offline', () => {
     const states = statesFor(scene('scene-gaming'))
-    states['L-02'] = { ...states['L-02']!, power: null, confidence: 'unknown' }
-    states['L-07'] = { ...states['L-07']!, online: false }
+    states['L07'] = { ...states['L07']!, power: null, confidence: 'unknown' }
+    states['L03'] = { ...states['L03']!, online: false }
     const { actions, skipped } = captureActions(DEVICES, states)
-    expect(skipped.map((d) => d.id).sort()).toEqual(['L-02', 'L-07'])
-    expect(actions.find((a) => a.deviceId === 'L-03')!.patch).toEqual({
+    expect(skipped.map((d) => d.id).sort()).toEqual(['L03', 'L07'])
+    expect(actions.find((a) => a.deviceId === 'L06')!.patch).toEqual({
       power: true,
       brightness: 70,
       color: { r: 0, g: 200, b: 180 },
     })
-    expect(actions.find((a) => a.deviceId === 'L-04')!.patch).toEqual({ power: false })
+    expect(actions.find((a) => a.deviceId === 'L04')!.patch).toEqual({ power: false })
   })
 
   it('never captures an effect the light does not declare', () => {
-    const strip = dev('L-03')
+    const strip = dev('L06')
     const on = { ...stateForAction(strip, { power: true, brightness: 50 }, AT) }
     const odd = { ...on, mode: 'effect' as const, effect: 'not-a-govee-effect' }
-    const { actions } = captureActions([strip], { 'L-03': odd })
+    const { actions } = captureActions([strip], { L06: odd })
     expect(actions[0]!.patch).toEqual({ power: true, brightness: 50 })
     const real = { ...on, mode: 'effect' as const, effect: 'rainbow' }
-    expect(captureActions([strip], { 'L-03': real }).actions[0]!.patch).toMatchObject({
+    expect(captureActions([strip], { L06: real }).actions[0]!.patch).toMatchObject({
       effect: 'rainbow',
     })
   })
 
   it('keeps colour, white and effect exclusive and snaps to the device', () => {
-    const strip = dev('L-03')
+    const strip = dev('L06')
     let p = mergePatch(
       strip,
       { power: true, brightness: 50, colorTemp: 3000 },
@@ -125,13 +125,13 @@ describe('scene model', () => {
     expect(p.effect).toBe('rainbow')
     expect(mergePatch(strip, p, { power: false })).toEqual({ power: false })
     // Stepped brightness snaps to the remote's steps.
-    expect(mergePatch(dev('L-01'), { power: true }, { brightness: 55 }).brightness).toBe(60)
+    expect(mergePatch(dev('L05'), { power: true }, { brightness: 55 }).brightness).toBe(60)
   })
 
   it('validates names and contents', () => {
     const s = scene('scene-relax')
     expect(validateScene({ ...s, name: '  ' }, DEFAULT_SCENES)).toBe('Give the scene a name.')
-    expect(validateScene({ ...s, id: 'new', name: 'movie' }, DEFAULT_SCENES)).toMatch(
+    expect(validateScene({ ...s, id: 'new', name: 'movie night' }, DEFAULT_SCENES)).toMatch(
       /already exists/,
     )
     expect(validateScene({ ...s, actions: [] }, DEFAULT_SCENES)).toBe('Include at least one light.')

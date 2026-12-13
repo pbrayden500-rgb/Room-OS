@@ -1,0 +1,149 @@
+{
+  "schema": 2,
+  "id": "bedroom-b13",
+  "name": "Bedroom",
+  "placeholder": false,
+  "defaultViewpointId": "main_iso",
+  "viewpoints": [
+    {
+      "id": "main_iso",
+      "name": "Room",
+      "artwork": {
+        "kind": "render",
+        "aspect": {
+          "w": 1,
+          "h": 1
+        },
+        "focal": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "safeArea": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "background": "transparent",
+        "edgeFade": 0,
+        "variants": {
+          "night": {
+            "src": "room/synthetic/main_iso/static.png",
+            "width": 480,
+            "height": 480
+          }
+        }
+      },
+      "hotspots": [],
+      "layers": []
+    },
+    {
+      "id": "poster_wall",
+      "name": "Posters",
+      "artwork": {
+        "kind": "render",
+        "aspect": {
+          "w": 1,
+          "h": 1
+        },
+        "focal": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "safeArea": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "background": "transparent",
+        "edgeFade": 0,
+        "variants": {
+          "night": {
+            "src": "room/synthetic/poster_wall/static.png",
+            "width": 480,
+            "height": 480
+          }
+        }
+      },
+      "hotspots": [],
+      "layers": []
+    }
+  ],
+  "elements": [
+    {
+      "id": "L01",
+      "deviceId": "L01",
+      "name": "Entrance ceiling light",
+      "kind": "ceiling-fixture",
+      "placeholder": false
+    },
+    {
+      "id": "L02",
+      "deviceId": "L02",
+      "name": "Suspended desk light",
+      "kind": "ceiling-fixture",
+      "placeholder": false
+    },
+    {
+      "id": "L03",
+      "deviceId": "L03",
+      "name": "Suspended aquarium light",
+      "kind": "ceiling-fixture",
+      "placeholder": false
+    },
+    {
+      "id": "L04",
+      "deviceId": "L04",
+      "name": "Middle ceiling light",
+      "kind": "ceiling-fixture",
+      "placeholder": false
+    },
+    {
+      "id": "L05",
+      "deviceId": "L05",
+      "name": "Monitor LED bars",
+      "kind": "bar",
+      "placeholder": false
+    },
+    {
+      "id": "L06",
+      "deviceId": "L06",
+      "name": "Under-bed LED strip",
+      "kind": "strip",
+      "placeholder": false
+    },
+    {
+      "id": "L07",
+      "deviceId": "L07",
+      "name": "Right poster light",
+      "kind": "picture-light",
+      "placeholder": false
+    },
+    {
+      "id": "L08",
+      "deviceId": "L08",
+      "name": "Middle poster light",
+      "kind": "picture-light",
+      "placeholder": false
+    },
+    {
+      "id": "L09",
+      "deviceId": "L09",
+      "name": "Left poster light",
+      "kind": "picture-light",
+      "placeholder": false
+    }
+  ],
+  "model3d": null,
+  "version": {
+    "n": 1,
+    "savedAt": "2026-12-13T00:00:00.000Z",
+    "by": "room package"
+  },
+  "lighting": {
+    "method": "rgbe-atlas-v1",
+    "package": "room/synthetic",
+    "synthetic": true
+  }
+}

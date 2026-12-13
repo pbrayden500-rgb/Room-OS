@@ -28,7 +28,7 @@ from roomos.domain.schedule import (
     occurrences_between,
     sensor_crossed,
 )
-from roomos.models.contracts import Condition, Device, Rgb, Routine, StatePatch
+from roomos.models.contracts import Capabilities, Condition, Device, Rgb, Routine, StatePatch
 from roomos.services.registry import unknown_state
 
 INV = load_inventory(REPO_ROOT / "config" / "inventory" / "simulated-bedroom.json")
@@ -38,6 +38,30 @@ SUN = SunTimes(sunrise="07:12", sunset="16:31")
 
 def dev(device_id: str) -> Device:
     return INV.to_device(next(d for d in INV.devices if d.id == device_id))
+
+
+def with_caps(device_id: str, **caps: object) -> Device:
+    """A bedroom device given extra capabilities: the snapping rules still apply to lights whose
+    remotes only offer preset colours or preset whites, even if none of the nine zones does."""
+    d = dev(device_id)
+    return d.model_copy(
+        update={
+            "capabilities": Capabilities.model_validate(
+                {**d.capabilities.model_dump(exclude_none=True), **caps}
+            )
+        }
+    )
+
+
+PRESET_COLOURS = {
+    "mode": "presets",
+    "presets": [
+        {"name": "Red", "rgb": {"r": 255, "g": 0, "b": 0}},
+        {"name": "Amber", "rgb": {"r": 255, "g": 150, "b": 20}},
+        {"name": "Blue", "rgb": {"r": 0, "g": 0, "b": 255}},
+    ],
+}
+WHITE_PRESETS = {"mode": "presets", "minK": 3000, "maxK": 6000, "presets": [3000, 4000, 6000]}
 
 
 def patch(**kw: object) -> StatePatch:
@@ -77,41 +101,44 @@ def test_stepped_values() -> None:
 
 # ---- normalize_patch ------------------------------------------------------------------------------
 def test_brightness_snaps_to_remote_steps_and_implies_power() -> None:
-    n = normalize_patch(dev("L-01"), patch(brightness=47))
+    n = normalize_patch(dev("L05"), patch(brightness=47))
     assert n.patch.fields() == {"brightness": 40, "power": True}
     assert "rounded to 40%" in n.notes[0]
 
 
 def test_brightness_is_clamped_to_device_range() -> None:
-    assert normalize_patch(dev("L-03"), patch(brightness=100)).patch.brightness == 100
-    assert normalize_patch(dev("L-04"), patch(brightness=1)).patch.brightness == 10
+    assert normalize_patch(dev("L06"), patch(brightness=100)).patch.brightness == 100
+    assert normalize_patch(dev("L04"), patch(brightness=1)).patch.brightness == 10
 
 
 def test_preset_colour_snaps_to_nearest() -> None:
-    n = normalize_patch(dev("L-01"), patch(color={"r": 250, "g": 10, "b": 5}))
+    n = normalize_patch(
+        with_caps("L05", color=PRESET_COLOURS), patch(color={"r": 250, "g": 10, "b": 5})
+    )
     assert n.patch.color == Rgb(r=255, g=0, b=0)
     assert "Red" in n.notes[0]
 
 
 def test_rgb_colour_passes_through() -> None:
-    n = normalize_patch(dev("L-03"), patch(color={"r": 1, "g": 2, "b": 3}))
+    n = normalize_patch(dev("L06"), patch(color={"r": 1, "g": 2, "b": 3}))
     assert n.patch.color == Rgb(r=1, g=2, b=3)
     assert n.notes == []
 
 
 def test_white_presets_snap() -> None:
-    n = normalize_patch(dev("L-04"), patch(colorTemp=4800))
+    n = normalize_patch(with_caps("L04", colorTemp=WHITE_PRESETS), patch(colorTemp=4800))
     assert n.patch.colorTemp == 4000
 
 
 @pytest.mark.parametrize(
     ("device_id", "p", "code"),
     [
-        ("L-04", {"color": {"r": 1, "g": 2, "b": 3}}, "unsupported"),  # RF ceiling: white only
-        ("L-01", {"colorTemp": 3000}, "unsupported"),  # IR accent: no white control
-        ("L-04", {"effect": "rainbow"}, "unsupported"),
-        ("L-03", {"effect": "nope"}, "unsupported"),
-        ("L-03", {"color": {"r": 1, "g": 2, "b": 3}, "colorTemp": 3000}, "invalid"),
+        ("L04", {"color": {"r": 1, "g": 2, "b": 3}}, "unsupported"),  # RF ceiling: brightness only
+        ("L04", {"colorTemp": 4000}, "unsupported"),
+        ("L05", {"colorTemp": 3000}, "unsupported"),  # IR accent: no white control
+        ("L04", {"effect": "rainbow"}, "unsupported"),
+        ("L06", {"effect": "nope"}, "unsupported"),
+        ("L06", {"color": {"r": 1, "g": 2, "b": 3}, "colorTemp": 3000}, "invalid"),
     ],
 )
 def test_unsupported_and_invalid_patches(device_id: str, p: dict[str, object], code: str) -> None:
@@ -126,7 +153,7 @@ def test_empty_patch_is_rejected_by_the_model() -> None:
 
 
 def test_effect_null_clears_without_power() -> None:
-    n = normalize_patch(dev("L-03"), patch(effect=None))
+    n = normalize_patch(dev("L06"), patch(effect=None))
     assert n.patch.fields() == {"effect": None}
 
 
@@ -139,7 +166,7 @@ def test_merge_newer_wins_and_colour_white_exclusive() -> None:
 
 
 def test_apply_keeps_unknown_fields_unknown() -> None:
-    st = unknown_state("L-02", "2026-12-09T12:00:00.000Z", "initial", True)
+    st = unknown_state("L07", "2026-12-09T12:00:00.000Z", "initial", True)
     nxt = apply_to_state(st, patch(brightness=40))
     assert nxt.brightness == 40
     assert nxt.power is None
@@ -147,7 +174,7 @@ def test_apply_keeps_unknown_fields_unknown() -> None:
 
 
 def test_differs_tolerances() -> None:
-    st = unknown_state("L-03", "2026-12-09T12:00:00.000Z", "initial", True).model_copy(
+    st = unknown_state("L06", "2026-12-09T12:00:00.000Z", "initial", True).model_copy(
         update={
             "power": True,
             "brightness": 50,

@@ -57,6 +57,14 @@ export function seedFlag(): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+/**
+ * `?room=placeholder` starts the simulator with the placeholder layout (the CSS-layer room used
+ * for a manifest without a lighting package) instead of the bedroom package. Tests only.
+ */
+export function placeholderRoomFlag(): boolean {
+  return query().get('room') === 'placeholder'
+}
+
 export function prefersReducedMotion(): boolean {
   return (
     typeof window.matchMedia === 'function' &&

@@ -1,10 +1,9 @@
 /** Default content for a fresh simulated installation. All values are prototype defaults. */
 import type { Routine, Scene, Settings } from '../contracts/schemas'
-import { DEVICES, IR_PRESETS } from './profiles'
+import { DEVICES } from './profiles'
 import type { LightValues } from './lightLogic'
 
 const T0 = '2026-12-07T00:00:00.000Z'
-const preset = (name: string) => ({ ...IR_PRESETS.find((p) => p.name === name)!.rgb })
 
 export const DEFAULT_SCENES: Scene[] = [
   {
@@ -14,33 +13,170 @@ export const DEFAULT_SCENES: Scene[] = [
     builtIn: true,
     favorite: true,
     actions: [
-      { deviceId: 'L-03', patch: { power: true, brightness: 70, color: { r: 0, g: 200, b: 180 } } },
-      { deviceId: 'L-01', patch: { power: true, brightness: 80, color: preset('Red') } },
-      { deviceId: 'L-02', patch: { power: true, brightness: 40, color: preset('Violet') } },
-      { deviceId: 'L-06', patch: { power: true, brightness: 20, colorTemp: 3000 } },
-      { deviceId: 'L-04', patch: { power: false } },
-      { deviceId: 'L-05', patch: { power: false } },
-      { deviceId: 'L-07', patch: { power: false } },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 70,
+          color: {
+            r: 0,
+            g: 200,
+            b: 180,
+          },
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: true,
+          brightness: 80,
+          color: {
+            r: 255,
+            g: 0,
+            b: 0,
+          },
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 130,
+            g: 0,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: true,
+          brightness: 20,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 130,
+            g: 0,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 130,
+            g: 0,
+            b: 255,
+          },
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-07T00:00:00.000Z',
     lastUsedAt: null,
   },
   {
     id: 'scene-movie',
-    name: 'Movie',
+    name: 'Movie night',
     icon: 'film',
     builtIn: true,
     favorite: true,
     actions: [
-      { deviceId: 'L-03', patch: { power: true, brightness: 25, color: { r: 30, g: 50, b: 200 } } },
-      { deviceId: 'L-02', patch: { power: true, brightness: 20, color: preset('Warm white') } },
-      { deviceId: 'L-01', patch: { power: false } },
-      { deviceId: 'L-04', patch: { power: false } },
-      { deviceId: 'L-05', patch: { power: false } },
-      { deviceId: 'L-06', patch: { power: false } },
-      { deviceId: 'L-07', patch: { power: false } },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: true,
+          brightness: 80,
+          color: {
+            r: 89,
+            g: 149,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 50,
+          color: {
+            r: 63,
+            g: 137,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: false,
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-13T00:00:00.000Z',
     lastUsedAt: null,
   },
   {
@@ -50,14 +186,59 @@ export const DEFAULT_SCENES: Scene[] = [
     builtIn: true,
     favorite: true,
     actions: [
-      { deviceId: 'L-04', patch: { power: true, brightness: 80, colorTemp: 4000 } },
-      { deviceId: 'L-05', patch: { power: true, brightness: 80, colorTemp: 4000 } },
-      { deviceId: 'L-06', patch: { power: true, brightness: 100, colorTemp: 4000 } },
-      { deviceId: 'L-03', patch: { power: false } },
-      { deviceId: 'L-01', patch: { power: false } },
-      { deviceId: 'L-02', patch: { power: false } },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: true,
+          brightness: 80,
+        },
+      },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: true,
+          brightness: 80,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: true,
+          brightness: 100,
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: false,
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-07T00:00:00.000Z',
     lastUsedAt: null,
   },
   {
@@ -68,16 +249,80 @@ export const DEFAULT_SCENES: Scene[] = [
     favorite: true,
     actions: [
       {
-        deviceId: 'L-03',
-        patch: { power: true, brightness: 40, color: { r: 255, g: 140, b: 40 } },
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 255,
+            g: 140,
+            b: 40,
+          },
+        },
       },
-      { deviceId: 'L-02', patch: { power: true, brightness: 40, color: preset('Warm white') } },
-      { deviceId: 'L-06', patch: { power: true, brightness: 30, colorTemp: 3000 } },
-      { deviceId: 'L-04', patch: { power: false } },
-      { deviceId: 'L-05', patch: { power: false } },
-      { deviceId: 'L-01', patch: { power: false } },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 255,
+            g: 180,
+            b: 110,
+          },
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: true,
+          brightness: 30,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 255,
+            g: 180,
+            b: 110,
+          },
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 255,
+            g: 180,
+            b: 110,
+          },
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-07T00:00:00.000Z',
     lastUsedAt: null,
   },
   {
@@ -87,15 +332,68 @@ export const DEFAULT_SCENES: Scene[] = [
     builtIn: true,
     favorite: true,
     actions: [
-      { deviceId: 'L-03', patch: { power: true, brightness: 8, color: { r: 255, g: 80, b: 20 } } },
-      { deviceId: 'L-01', patch: { power: false } },
-      { deviceId: 'L-02', patch: { power: false } },
-      { deviceId: 'L-04', patch: { power: false } },
-      { deviceId: 'L-05', patch: { power: false } },
-      { deviceId: 'L-06', patch: { power: false } },
-      { deviceId: 'L-07', patch: { power: false } },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 8,
+          color: {
+            r: 255,
+            g: 80,
+            b: 20,
+          },
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: false,
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-07T00:00:00.000Z',
     lastUsedAt: null,
   },
   {
@@ -105,12 +403,314 @@ export const DEFAULT_SCENES: Scene[] = [
     builtIn: true,
     favorite: true,
     actions: [
-      { deviceId: 'L-04', patch: { power: true, brightness: 100, colorTemp: 6000 } },
-      { deviceId: 'L-05', patch: { power: true, brightness: 100, colorTemp: 6000 } },
-      { deviceId: 'L-07', patch: { power: true, brightness: 60, colorTemp: 4000 } },
-      { deviceId: 'L-03', patch: { power: true, brightness: 60, colorTemp: 5000 } },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: true,
+          brightness: 100,
+        },
+      },
+      {
+        deviceId: 'L01',
+        patch: {
+          power: true,
+          brightness: 100,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: true,
+          brightness: 60,
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 60,
+          colorTemp: 5000,
+        },
+      },
     ],
-    updatedAt: T0,
+    updatedAt: '2026-12-07T00:00:00.000Z',
+    lastUsedAt: null,
+  },
+  {
+    id: 'scene-evening',
+    name: 'Evening',
+    icon: 'sunset',
+    builtIn: true,
+    favorite: true,
+    actions: [
+      {
+        deviceId: 'L01',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: true,
+          brightness: 60,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: true,
+          brightness: 60,
+          color: {
+            r: 252,
+            g: 253,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 40,
+          color: {
+            r: 255,
+            g: 173,
+            b: 80,
+          },
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: true,
+          brightness: 80,
+          color: {
+            r: 255,
+            g: 218,
+            b: 173,
+          },
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: true,
+          brightness: 80,
+          color: {
+            r: 255,
+            g: 218,
+            b: 173,
+          },
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: true,
+          brightness: 80,
+          color: {
+            r: 255,
+            g: 218,
+            b: 173,
+          },
+        },
+      },
+    ],
+    updatedAt: '2026-12-13T00:00:00.000Z',
+    lastUsedAt: null,
+  },
+  {
+    id: 'scene-poster-showcase',
+    name: 'Poster showcase',
+    icon: 'frame',
+    builtIn: true,
+    favorite: true,
+    actions: [
+      {
+        deviceId: 'L01',
+        patch: {
+          power: true,
+          brightness: 30,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 255,
+            g: 63,
+            b: 39,
+          },
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 255,
+            g: 255,
+            b: 255,
+          },
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 48,
+            g: 108,
+            b: 255,
+          },
+        },
+      },
+    ],
+    updatedAt: '2026-12-13T00:00:00.000Z',
+    lastUsedAt: null,
+  },
+  {
+    id: 'scene-mixed-colours',
+    name: 'Mixed colours',
+    icon: 'palette',
+    builtIn: true,
+    favorite: true,
+    actions: [
+      {
+        deviceId: 'L01',
+        patch: {
+          power: true,
+          brightness: 50,
+        },
+      },
+      {
+        deviceId: 'L02',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L03',
+        patch: {
+          power: false,
+        },
+      },
+      {
+        deviceId: 'L04',
+        patch: {
+          power: true,
+          brightness: 50,
+        },
+      },
+      {
+        deviceId: 'L05',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 89,
+            g: 255,
+            b: 108,
+          },
+        },
+      },
+      {
+        deviceId: 'L06',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 255,
+            g: 63,
+            b: 218,
+          },
+        },
+      },
+      {
+        deviceId: 'L07',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 255,
+            g: 56,
+            b: 39,
+          },
+        },
+      },
+      {
+        deviceId: 'L08',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 63,
+            g: 255,
+            b: 89,
+          },
+        },
+      },
+      {
+        deviceId: 'L09',
+        patch: {
+          power: true,
+          brightness: 100,
+          color: {
+            r: 56,
+            g: 97,
+            b: 255,
+          },
+        },
+      },
+    ],
+    updatedAt: '2026-12-13T00:00:00.000Z',
     lastUsedAt: null,
   },
 ]
@@ -167,28 +767,119 @@ export const DEFAULT_SETTINGS: Settings = {
   sun: { sunrise: '07:15', sunset: '17:20', source: 'simulated' },
 }
 
-const off = (over: Partial<LightValues> = {}): LightValues => ({
-  power: false,
-  brightness: 60,
-  mode: 'white',
-  color: { r: 255, g: 180, b: 110 },
-  colorTemp: 3000,
-  effect: null,
-  ...over,
-})
-
-/** Physical starting values. L-02's believed state starts unknown to show that state. */
+/** Physical starting values. L07's believed state starts unknown to show that state. */
 export const INITIAL_TRUTH: Record<string, LightValues> = {
-  'L-04': off({ colorTemp: 4000, brightness: 80 }),
-  'L-05': off({ colorTemp: 4000, brightness: 80 }),
-  'L-06': off({ power: true, brightness: 40, colorTemp: 3000 }),
-  'L-07': off({ colorTemp: 4000 }),
-  'L-03': off({ power: true, brightness: 55, mode: 'color', color: { r: 255, g: 140, b: 40 } }),
-  'L-01': off({ power: true, brightness: 60, mode: 'color', color: { r: 255, g: 150, b: 20 } }),
-  'L-02': off({ power: true, brightness: 40, mode: 'color', color: { r: 255, g: 180, b: 110 } }),
+  L01: {
+    power: false,
+    brightness: 80,
+    mode: 'white',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 4000,
+    effect: null,
+  },
+  L02: {
+    power: true,
+    brightness: 40,
+    mode: 'white',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
+  L03: {
+    power: false,
+    brightness: 60,
+    mode: 'white',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 4000,
+    effect: null,
+  },
+  L04: {
+    power: false,
+    brightness: 80,
+    mode: 'white',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 4000,
+    effect: null,
+  },
+  L05: {
+    power: true,
+    brightness: 60,
+    mode: 'color',
+    color: {
+      r: 255,
+      g: 150,
+      b: 20,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
+  L06: {
+    power: true,
+    brightness: 55,
+    mode: 'color',
+    color: {
+      r: 255,
+      g: 140,
+      b: 40,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
+  L07: {
+    power: true,
+    brightness: 40,
+    mode: 'color',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
+  L08: {
+    power: true,
+    brightness: 40,
+    mode: 'color',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
+  L09: {
+    power: true,
+    brightness: 40,
+    mode: 'color',
+    color: {
+      r: 255,
+      g: 180,
+      b: 110,
+    },
+    colorTemp: 3000,
+    effect: null,
+  },
 }
 
-export const UNKNOWN_AT_START = new Set(['L-02'])
+export const UNKNOWN_AT_START = new Set(['L07'])
 
 export function defaultDeviceIds(): string[] {
   return DEVICES.map((d) => d.id)

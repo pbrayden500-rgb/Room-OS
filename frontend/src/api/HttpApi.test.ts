@@ -125,7 +125,7 @@ describe('HttpApi', () => {
     latest().close(CLOSE.restart, 'Reconnect for a fresh snapshot')
     expect(api.link).toBe('reconnecting')
     await expect(
-      api.sendCommand({ deviceId: 'L-04', patch: { power: true }, source: 'panel' }),
+      api.sendCommand({ deviceId: 'L04', patch: { power: true }, source: 'panel' }),
     ).rejects.toMatchObject({ code: 'offline' })
     await vi.advanceTimersByTimeAsync(300)
     latest().message({ type: 'snapshot', seq: 50, serverTime: Date.now(), snapshot: snap })
@@ -164,10 +164,10 @@ describe('HttpApi', () => {
   })
 
   it('sends commands as JSON and returns the ack', async () => {
-    const ack = { commandId: 'cmd_1', deviceId: 'L-04', status: 'pending' }
+    const ack = { commandId: 'cmd_1', deviceId: 'L04', status: 'pending' }
     const { api, fetchFn } = await connected()
     fetchFn.mockResolvedValueOnce(new Response(JSON.stringify(ack), { status: 202 }))
-    const r = await api.sendCommand({ deviceId: 'L-04', patch: { power: true }, source: 'panel' })
+    const r = await api.sendCommand({ deviceId: 'L04', patch: { power: true }, source: 'panel' })
     expect(r).toEqual(ack)
     const [url, init] = fetchFn.mock.calls[0]!
     expect(url).toBe('/api/v1/commands')
@@ -176,7 +176,7 @@ describe('HttpApi', () => {
       headers: { 'Content-Type': 'application/json' },
     })
     expect(JSON.parse(String(init!.body))).toEqual({
-      deviceId: 'L-04',
+      deviceId: 'L04',
       patch: { power: true },
       source: 'panel',
     })

@@ -30,18 +30,18 @@ describe('simulated link to ROOM OS', () => {
     api.sim.setLink(false)
     expect(api.link).toBe('offline')
     const failure = await api
-      .sendCommand({ deviceId: 'L-03', patch: { power: true }, source: 'desktop' })
+      .sendCommand({ deviceId: 'L06', patch: { power: true }, source: 'desktop' })
       .catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(ApiError)
     expect((failure as ApiError).code).toBe('offline')
     expect((failure as ApiError).message).toBe(OFFLINE_MESSAGE)
     api.sim.setLink(true)
     const ack = await api.sendCommand({
-      deviceId: 'L-03',
+      deviceId: 'L06',
       patch: { power: true },
       source: 'desktop',
     })
-    expect(ack.deviceId).toBe('L-03')
+    expect(ack.deviceId).toBe('L06')
   })
 
   it('stops delivering events while down and reloads everything when it returns', async () => {
@@ -49,14 +49,14 @@ describe('simulated link to ROOM OS', () => {
     expect(useRoom.getState().link).toBe('offline')
     expect(useRoom.getState().linkLostAt).not.toBeNull()
     // The room changes while this screen cannot hear about it.
-    act(() => api.sim.setFault('L-05', { offline: true }))
-    expect(useRoom.getState().states['L-05']?.online).toBe(true)
+    act(() => api.sim.setFault('L01', { offline: true }))
+    expect(useRoom.getState().states['L01']?.online).toBe(true)
     await act(async () => {
       api.sim.setLink(true)
       await Promise.resolve()
     })
     expect(useRoom.getState().link).toBe('online')
-    expect(useRoom.getState().states['L-05']?.online).toBe(false)
+    expect(useRoom.getState().states['L01']?.online).toBe(false)
   })
 
   it('keeps the simulator itself usable: internal calls ignore the link', async () => {

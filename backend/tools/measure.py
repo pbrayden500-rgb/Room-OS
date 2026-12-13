@@ -202,7 +202,7 @@ async def measure(
                         if cid in pending:
                             result_ms.append((time.perf_counter() - pending.pop(cid)) * 1000)
 
-                devices = ["L-04", "L-06", "L-03", "L-01"]  # RF, RF, BLE, IR: four lanes
+                devices = ["L04", "L02", "L06", "L05"]  # RF, RF, BLE, IR: four lanes
                 n = 40
                 read = asyncio.create_task(reader(n))
                 for i in range(n):

@@ -61,8 +61,8 @@ test.describe('accessibility and layout sweep', () => {
 
   test('the light control sheet passes axe', async ({ page }) => {
     await openApp(page, '/devices')
-    await page.locator('.device-card[data-device="L-03"] .device-card__main').click()
-    await expect(page.getByRole('dialog', { name: 'Bed strip' })).toBeVisible()
+    await page.locator('.device-card[data-device="L06"] .device-card__main').click()
+    await expect(page.getByRole('dialog', { name: 'Under-bed LED strip' })).toBeVisible()
     await audit(page)
   })
 
@@ -77,8 +77,8 @@ test.describe('accessibility and layout sweep', () => {
 
   test('a light sheet opened from Home passes axe', async ({ page }) => {
     await openApp(page, '/')
-    await page.getByRole('button', { name: /^Bed strip.*More controls$/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Bed strip' })).toBeVisible()
+    await page.getByRole('button', { name: /^Under-bed LED strip.*More controls$/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Under-bed LED strip' })).toBeVisible()
     await audit(page)
   })
 

@@ -28,7 +28,7 @@ async def test_runs_on_time_without_any_client(core: RoomCore, fake_time: FakeTi
     assert runs(core) == [("ran", "schedule")]
     await core.commands.idle()
     # The Morning scene really ran.
-    assert core.registry.state("L-04").power is True
+    assert core.registry.state("L04").power is True
     # The same occurrence never runs twice.
     fake_time.advance(60)
     await core.routines.tick()
@@ -66,7 +66,7 @@ async def test_missed_after_long_outage(core: RoomCore, fake_time: FakeTime) -> 
         assert runs(nc) == [("missed", "schedule")]
         await nc.commands.idle()
         assert (
-            nc.registry.state("L-04").power is None
+            nc.registry.state("L04").power is None
         )  # nothing was replayed (unknown after restart)
     finally:
         await nc.stop()
@@ -157,7 +157,7 @@ async def test_conditions_skip_the_run(core: RoomCore, fake_time: FakeTime) -> N
 async def test_manual_run_ignores_conditions(core: RoomCore) -> None:
     run = await core.routines.run_now("routine-sunset")
     assert (run.status, run.trigger) == ("ran", "manual")
-    # L-02 (toggle-only, state unknown) could not be sent; the run still counts as ran, with a note.
+    # L07 (toggle-only, state unknown) could not be sent; the run still counts as ran, with a note.
     assert "1 light(s) in the scene were not sent" in (run.reason or "")
 
 
@@ -169,7 +169,7 @@ def _sensor_routine() -> Routine:
             "enabled": True,
             "trigger": {"type": "sensor", "metric": "temperature", "op": "above", "value": 24},
             "conditions": [],
-            "actions": [{"type": "device", "deviceId": "L-04", "patch": {"power": False}}],
+            "actions": [{"type": "device", "deviceId": "L04", "patch": {"power": False}}],
             "options": {"catchUpMin": 10, "skipNext": False, "pausedUntil": None},
             "createdAt": "2026-12-09T00:00:00.000Z",
             "updatedAt": "2026-12-09T00:00:00.000Z",
@@ -191,7 +191,7 @@ async def test_sensor_trigger_fires_on_crossing_only(core: RoomCore) -> None:
     await asyncio.gather(*core.routines._running)
     assert runs(core, "routine-hot") == [("ran", "sensor")]
     await core.commands.idle()
-    assert core.registry.state("L-04").power is False
+    assert core.registry.state("L04").power is False
 
 
 async def test_runs_persist_and_are_listed_newest_first(

@@ -8,31 +8,31 @@ test.describe('devices and controls', () => {
     const master = page.getByRole('region', { name: 'All lights' })
     await master.getByRole('button', { name: 'On', exact: true }).click()
     await expect(page.getByRole('alertdialog')).toHaveCount(0)
-    await expect(page.getByText(/All lights on: sent to 6 · 1 skipped/)).toBeVisible()
-    await expect(master).toContainText(/All 6 on|6 of 7 on/, { timeout: 5000 })
+    await expect(page.getByText(/All lights on: sent to 8 · 1 skipped/)).toBeVisible()
+    await expect(master).toContainText(/All 8 on|8 of 9 on/, { timeout: 5000 })
     await page.getByRole('button', { name: 'Undo' }).click()
-    await expect(master).toContainText(/3 of 7 on/, { timeout: 5000 })
+    await expect(master).toContainText(/5 of 9 on/, { timeout: 5000 })
   })
 
   test('the attention filter lists only the light in an unknown state', async ({ page }) => {
     await openApp(page, '/devices')
     await page.getByRole('button', { name: /Needs attention/ }).click()
     await expect(page.locator('.device-card')).toHaveCount(1)
-    await expect(page.locator('.device-card')).toHaveAttribute('data-device', 'L-02')
+    await expect(page.locator('.device-card')).toHaveAttribute('data-device', 'L07')
   })
 
   test('a card opens the sheet; keys change brightness; Escape returns focus', async ({ page }) => {
     await openApp(page, '/devices')
-    const open = page.locator('.device-card[data-device="L-03"] .device-card__main')
+    const open = page.locator('.device-card[data-device="L06"] .device-card__main')
     await open.click()
-    const sheet = page.getByRole('dialog', { name: 'Bed strip' })
+    const sheet = page.getByRole('dialog', { name: 'Under-bed LED strip' })
     await expect(sheet).toBeVisible()
     const slider = sheet.getByRole('slider', { name: 'Brightness' })
     await slider.focus()
     await page.keyboard.press('End')
     await expect(slider).toHaveAttribute('aria-valuenow', '100')
     await expect(sheet.getByText(/Confirmed: the light reported/)).toBeVisible({ timeout: 5000 })
-    await expect(page.locator('.device-card[data-device="L-03"]')).toContainText('100%')
+    await expect(page.locator('.device-card[data-device="L06"]')).toContainText('100%')
 
     // Everything in the sheet fits on screen and is large enough to touch.
     await expectNoHorizontalOverflow(page)
@@ -54,7 +54,7 @@ test.describe('devices and controls', () => {
 
   test('an unknown toggle light asks the user rather than guessing', async ({ page }) => {
     await openApp(page, '/devices')
-    await page.locator('.device-card[data-device="L-02"] .device-card__main').click()
+    await page.locator('.device-card[data-device="L07"] .device-card__main').click()
     const sheet = page.getByRole('dialog')
     await expect(sheet.getByText(/Controls unlock/)).toBeVisible()
     await sheet.getByRole('button', { name: 'It is off' }).click()
@@ -63,7 +63,7 @@ test.describe('devices and controls', () => {
   })
 
   test('a hotspot on Home opens the same sheet', async ({ page }) => {
-    await openApp(page, '/')
+    await openApp(page, '/', { query: 'room=placeholder' })
     await page.locator('.hotspot[data-device]').first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -75,7 +75,7 @@ test.describe('devices and controls', () => {
     await page.getByRole('button', { name: 'New group' }).click()
     const sheet = page.getByRole('dialog', { name: 'New group' })
     await sheet.getByLabel('Name', { exact: true }).fill('Reading')
-    await sheet.getByRole('checkbox', { name: /^Desk\b/ }).click()
+    await sheet.getByRole('checkbox', { name: /^Suspended desk light\b/ }).click()
     await sheet.getByRole('button', { name: 'Save group' }).click()
     await expect(page.getByRole('button', { name: /^Edit group Reading\b/ })).toBeVisible()
 

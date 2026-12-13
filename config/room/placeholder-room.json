@@ -42,7 +42,7 @@
       "hotspots": [
         {
           "id": "hs-front-L-04",
-          "deviceId": "L-04",
+          "deviceId": "L04",
           "elementId": null,
           "x": 0.4813,
           "y": 0.1925,
@@ -50,7 +50,7 @@
         },
         {
           "id": "hs-front-L-05",
-          "deviceId": "L-05",
+          "deviceId": "L01",
           "elementId": null,
           "x": 0.4859,
           "y": 0.2609,
@@ -58,7 +58,7 @@
         },
         {
           "id": "hs-front-L-06",
-          "deviceId": "L-06",
+          "deviceId": "L02",
           "elementId": null,
           "x": 0.7495,
           "y": 0.1851,
@@ -66,7 +66,7 @@
         },
         {
           "id": "hs-front-L-07",
-          "deviceId": "L-07",
+          "deviceId": "L03",
           "elementId": null,
           "x": 0.2339,
           "y": 0.203,
@@ -74,7 +74,7 @@
         },
         {
           "id": "hs-front-L-03",
-          "deviceId": "L-03",
+          "deviceId": "L06",
           "elementId": null,
           "x": 0.4522,
           "y": 0.5293,
@@ -82,7 +82,7 @@
         },
         {
           "id": "hs-front-L-01",
-          "deviceId": "L-01",
+          "deviceId": "L05",
           "elementId": null,
           "x": 0.8137,
           "y": 0.4983,
@@ -90,7 +90,7 @@
         },
         {
           "id": "hs-front-L-02",
-          "deviceId": "L-02",
+          "deviceId": "L07",
           "elementId": null,
           "x": 0.4526,
           "y": 0.3776,
@@ -677,7 +677,7 @@
       "hotspots": [
         {
           "id": "hs-corner-L-04",
-          "deviceId": "L-04",
+          "deviceId": "L04",
           "elementId": null,
           "x": 0.5436,
           "y": 0.1858,
@@ -685,7 +685,7 @@
         },
         {
           "id": "hs-corner-L-05",
-          "deviceId": "L-05",
+          "deviceId": "L01",
           "elementId": null,
           "x": 0.4442,
           "y": 0.2723,
@@ -693,7 +693,7 @@
         },
         {
           "id": "hs-corner-L-06",
-          "deviceId": "L-06",
+          "deviceId": "L02",
           "elementId": null,
           "x": 0.7418,
           "y": 0.2399,
@@ -701,7 +701,7 @@
         },
         {
           "id": "hs-corner-L-07",
-          "deviceId": "L-07",
+          "deviceId": "L03",
           "elementId": null,
           "x": 0.2526,
           "y": 0.114,
@@ -709,7 +709,7 @@
         },
         {
           "id": "hs-corner-L-03",
-          "deviceId": "L-03",
+          "deviceId": "L06",
           "elementId": null,
           "x": 0.3646,
           "y": 0.5508,
@@ -717,7 +717,7 @@
         },
         {
           "id": "hs-corner-L-01",
-          "deviceId": "L-01",
+          "deviceId": "L05",
           "elementId": null,
           "x": 0.7747,
           "y": 0.5054,
@@ -725,7 +725,7 @@
         },
         {
           "id": "hs-corner-L-02",
-          "deviceId": "L-02",
+          "deviceId": "L07",
           "elementId": null,
           "x": 0.3625,
           "y": 0.3928,
@@ -1279,70 +1279,70 @@
   "elements": [
     {
       "id": "el-ceiling-centre-1",
-      "deviceId": "L-04",
+      "deviceId": "L04",
       "name": "Centre ceiling 1",
       "kind": "ceiling-fixture",
       "placeholder": true
     },
     {
       "id": "el-ceiling-centre-2",
-      "deviceId": "L-05",
+      "deviceId": "L01",
       "name": "Centre ceiling 2",
       "kind": "ceiling-fixture",
       "placeholder": true
     },
     {
       "id": "el-ceiling-desk",
-      "deviceId": "L-06",
+      "deviceId": "L02",
       "name": "Desk ceiling",
       "kind": "ceiling-fixture",
       "placeholder": true
     },
     {
       "id": "el-ceiling-tank",
-      "deviceId": "L-07",
+      "deviceId": "L03",
       "name": "Fish tank ceiling",
       "kind": "ceiling-fixture",
       "placeholder": true
     },
     {
       "id": "el-bed-strip",
-      "deviceId": "L-03",
+      "deviceId": "L06",
       "name": "Strip behind the headboard",
       "kind": "strip",
       "placeholder": true
     },
     {
       "id": "el-monitor-bar-left",
-      "deviceId": "L-01",
+      "deviceId": "L05",
       "name": "Monitor light bar (left)",
       "kind": "bar",
       "placeholder": true
     },
     {
       "id": "el-monitor-bar-right",
-      "deviceId": "L-01",
+      "deviceId": "L05",
       "name": "Monitor light bar (right)",
       "kind": "bar",
       "placeholder": true
     },
     {
       "id": "el-picture-light-1",
-      "deviceId": "L-02",
+      "deviceId": "L07",
       "name": "Picture light 1",
       "kind": "picture-light",
       "placeholder": true
     },
     {
       "id": "el-picture-light-2",
-      "deviceId": "L-02",
+      "deviceId": "L08",
       "name": "Picture light 2",
       "kind": "picture-light",
       "placeholder": true
     },
     {
       "id": "el-picture-light-3",
-      "deviceId": "L-02",
+      "deviceId": "L09",
       "name": "Picture light 3",
       "kind": "picture-light",
       "placeholder": true

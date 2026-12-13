@@ -80,9 +80,31 @@ class SettingsStore:
         if manifests:
             self.room = manifests[-1]
             self.room_versions = manifests[:-1]
+            await self._adopt_lighting_package()
         else:
             self.room = self._initial_room()
             await self._save_room_row(self.room)
+
+    async def _adopt_lighting_package(self) -> None:
+        """
+        A room saved before the bedroom visualization (no lighting package, Phase 4 light ids)
+        is replaced by the configured room when that one has a lighting package. The old layout
+        stays in the version history.
+        """
+        if self.current_room.lighting is not None:
+            return
+        try:
+            configured = self._initial_room()
+        except RuntimeError:
+            return
+        if configured.lighting is None:
+            return
+        await self.save_room(configured, by="room package")
+        self.activity.write(
+            "info",
+            "system",
+            "Room view switched to the bedroom package; the previous layout is in the history.",
+        )
 
     def _initial_room(self) -> RoomManifest:
         try:

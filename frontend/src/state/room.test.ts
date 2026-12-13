@@ -17,23 +17,23 @@ describe('room store', () => {
     const unsubscribe = await useRoom.getState().connect(api)
     let s = useRoom.getState()
     expect(s.status).toBe('ready')
-    expect(s.devices).toHaveLength(7)
-    expect(s.states['L-04']?.power).toBe(false)
+    expect(s.devices).toHaveLength(9)
+    expect(s.states['L04']?.power).toBe(false)
 
-    await api.sendCommand({ deviceId: 'L-04', patch: { power: true }, source: 'panel' })
-    expect(useRoom.getState().states['L-04']?.pending).not.toBeNull()
+    await api.sendCommand({ deviceId: 'L04', patch: { power: true }, source: 'panel' })
+    expect(useRoom.getState().states['L04']?.pending).not.toBeNull()
     await vi.advanceTimersByTimeAsync(3000)
     s = useRoom.getState()
-    expect(s.states['L-04']).toMatchObject({ power: true, confidence: 'assumed', pending: null })
-    expect(s.results['L-04']?.status).toBe('assumed')
+    expect(s.states['L04']).toMatchObject({ power: true, confidence: 'assumed', pending: null })
+    expect(s.results['L04']?.status).toBe('assumed')
     expect(s.activity[0]?.event.type).toBe('command')
 
-    await api.updateDevice('L-04', { name: 'Big light' })
-    expect(useRoom.getState().devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+    await api.updateDevice('L04', { name: 'Big light' })
+    expect(useRoom.getState().devices.find((d) => d.id === 'L04')?.name).toBe('Big light')
 
     unsubscribe()
-    await api.updateDevice('L-04', { name: 'Other' })
-    expect(useRoom.getState().devices.find((d) => d.id === 'L-04')?.name).toBe('Big light')
+    await api.updateDevice('L04', { name: 'Other' })
+    expect(useRoom.getState().devices.find((d) => d.id === 'L04')?.name).toBe('Big light')
   })
 
   it('records a start-up failure as an error state', async () => {

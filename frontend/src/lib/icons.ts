@@ -19,8 +19,10 @@ import {
   Layers,
   Lightbulb,
   Monitor,
+  Palette,
   Sofa,
   Sparkles,
+  Sunset,
   type LucideIcon,
 } from 'lucide-react'
 import type { Device } from '../contracts/schemas'
@@ -48,6 +50,8 @@ export const ICONS: Record<string, LucideIcon> = {
   flame: Flame,
   heart: Heart,
   music: Music,
+  sunset: Sunset,
+  palette: Palette,
 }
 
 export const SCENE_ICON_NAMES = [
@@ -63,6 +67,9 @@ export const SCENE_ICON_NAMES = [
   'heart',
   'music',
   'bed',
+  'sunset',
+  'frame',
+  'palette',
 ]
 
 export const GROUP_ICON_NAMES = [
@@ -74,6 +81,7 @@ export const GROUP_ICON_NAMES = [
   'fish',
   'sofa',
   'layers',
+  'frame',
 ]
 
 export function iconFor(name: string): LucideIcon {

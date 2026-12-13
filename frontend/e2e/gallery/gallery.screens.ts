@@ -94,7 +94,7 @@ const SHOTS: Shot[] = [
     device: 'panel',
     route: '/',
     kiosk: true,
-    act: openFromHome('Desk'),
+    act: openFromHome('Suspended desk light'),
     caption:
       'Tapping a light opens its full controls: an RF ceiling light with a stepped brightness slider (10 levels, assumed state) and white presets',
   },
@@ -103,7 +103,7 @@ const SHOTS: Shot[] = [
     device: 'panel',
     route: '/',
     kiosk: true,
-    act: tapInRoom('L-03'),
+    act: tapInRoom('L06'),
     caption:
       'Tapping the bed strip in the room opens its controls: continuous brightness, colour and white (confirmed state)',
   },
@@ -120,7 +120,7 @@ const SHOTS: Shot[] = [
     device: 'panel',
     route: '/devices',
     kiosk: true,
-    act: openSheet('L-01'),
+    act: openSheet('L05'),
     caption:
       'A one-way IR light: assumed state, five-level brightness slider and the remote’s preset colours',
   },
@@ -244,7 +244,7 @@ const SHOTS: Shot[] = [
     file: 'phone-02-home-light.png',
     device: 'phone',
     route: '/',
-    act: openFromHome('Bed strip'),
+    act: openFromHome('Under-bed LED strip'),
     caption: 'Light controls on an iPhone',
   },
   {

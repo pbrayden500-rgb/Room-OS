@@ -22,7 +22,7 @@ describe('placeHotspots', () => {
   it('places every device of the placeholder room on the large 3:2 desktop view', () => {
     const placed = placeHotspots(front, fitFor(1000, 667), all, 40)
     const ids = placed.flatMap((p) => p.members.map((m) => m.deviceId)).sort()
-    expect(ids).toEqual(['L-01', 'L-02', 'L-03', 'L-04', 'L-05', 'L-06', 'L-07'])
+    expect(ids).toEqual(['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07'])
     expect(placed.every((p) => !p.pinned)).toBe(true)
   })
 
@@ -57,7 +57,7 @@ describe('placeHotspots', () => {
   })
 
   it('skips hotspots of devices that do not exist', () => {
-    const placed = placeHotspots(front, fitFor(1000, 667), (id) => id !== 'L-03', 40)
-    expect(placed.flatMap((p) => p.members.map((m) => m.deviceId))).not.toContain('L-03')
+    const placed = placeHotspots(front, fitFor(1000, 667), (id) => id !== 'L06', 40)
+    expect(placed.flatMap((p) => p.members.map((m) => m.deviceId))).not.toContain('L06')
   })
 })

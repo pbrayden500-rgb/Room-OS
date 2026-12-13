@@ -87,11 +87,11 @@ describe('scene library', () => {
 
   it('reports lights a scene could not reach', async () => {
     renderAt('/scenes')
-    // Accent B is a toggle remote in an unknown state: Gaming cannot switch it on safely.
+    // Right poster light is a toggle remote in an unknown state: Gaming cannot switch it on safely.
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Run Gaming/ }))
     })
-    expect(screen.getByText(/^Gaming: sent to 6 · 1 not sent\./)).toBeInTheDocument()
+    expect(screen.getByText(/^Gaming: sent to 8 · 1 not sent\./)).toBeInTheDocument()
   })
 
   it('marks favourites and filters by them', async () => {
@@ -112,15 +112,15 @@ describe('scene library', () => {
 describe('scene editor', () => {
   it('captures the room, refuses a duplicate name, then saves', async () => {
     const router = renderAt('/scenes/new?capture=1')
-    // Accent B's state is unknown, so it is not captured.
+    // Right poster light's state is unknown, so it is not captured.
     expect(
-      screen.getByText(/Not captured \(state unknown or offline\): Accent B/),
+      screen.getByText(/Not captured \(state unknown or offline\): Right poster light/),
     ).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'Include Accent B' })).toHaveAttribute(
+    expect(screen.getByRole('switch', { name: 'Include Right poster light' })).toHaveAttribute(
       'aria-checked',
       'false',
     )
-    expect(screen.getByRole('switch', { name: 'Include Bed strip' })).toHaveAttribute(
+    expect(screen.getByRole('switch', { name: 'Include Under-bed LED strip' })).toHaveAttribute(
       'aria-checked',
       'true',
     )
@@ -129,13 +129,13 @@ describe('scene editor', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save scene' }))
     })
     expect(screen.getByRole('alert')).toHaveTextContent('A scene called “study” already exists.')
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Evening' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Late evening' } })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save scene' }))
     })
     await flush()
-    const saved = useRoom.getState().scenes.find((s) => s.name === 'Evening')!
-    expect(saved.actions.map((a) => a.deviceId)).not.toContain('L-02')
+    const saved = useRoom.getState().scenes.find((s) => s.name === 'Late evening')!
+    expect(saved.actions.map((a) => a.deviceId)).not.toContain('L07')
     expect(saved.builtIn).toBe(false)
     expect(router.state.location.pathname).toBe('/scenes')
   })
@@ -143,9 +143,9 @@ describe('scene editor', () => {
   it('edits one light with only the controls it supports, and previews without sending', async () => {
     renderAt('/scenes/scene-study')
     const send = vi.spyOn(api, 'sendCommand')
-    // Ceiling 1 is selected: an RF light with stepped brightness and white presets.
+    // Middle ceiling light is selected: an RF light with stepped brightness only (B13).
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Brightness' }), { key: 'ArrowLeft' })
-    expect(screen.getByText('On · 70% · 4000 K')).toBeInTheDocument()
+    expect(screen.getByText('On · 70%')).toBeInTheDocument()
     expect(screen.queryByRole('slider', { name: 'Colour' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Scene preview' })).toBeInTheDocument()
     expect(send).not.toHaveBeenCalled()
@@ -202,9 +202,12 @@ describe('helpers', () => {
   it('words partial activations honestly', () => {
     expect(
       activationText('Movie', [
-        { deviceId: 'L-03', outcome: 'sent', reason: null },
-        { deviceId: 'L-02', outcome: 'failed', reason: 'Accent B: state unknown.' },
+        { deviceId: 'L06', outcome: 'sent', reason: null },
+        { deviceId: 'L07', outcome: 'failed', reason: 'Right poster light: state unknown.' },
       ]),
-    ).toEqual({ tone: 'warn', text: 'Movie: sent to 1 · 1 not sent. Accent B: state unknown.' })
+    ).toEqual({
+      tone: 'warn',
+      text: 'Movie: sent to 1 · 1 not sent. Right poster light: state unknown.',
+    })
   })
 })

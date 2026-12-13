@@ -6,7 +6,7 @@ test.describe('screen sleep and the wake-shield', () => {
     await page.clock.install({ time: new Date('2026-12-08T15:00:00') })
     await openApp(page, '/devices', { kiosk: true })
     const master = page.getByRole('region', { name: 'All lights' })
-    await expect(master).toContainText('3 of 7 on')
+    await expect(master).toContainText('5 of 9 on')
     const off = master.getByRole('button', { name: 'Off', exact: true })
 
     // 2 minutes idle on wall power: dimmed at 90 s, then the ambient clock.
@@ -23,7 +23,7 @@ test.describe('screen sleep and the wake-shield', () => {
     await page.clock.runFor(1000)
     await expect(page.locator('.wake-shield')).toHaveCount(0)
     await expect(page.getByText(/All lights off: sent/)).toHaveCount(0)
-    await expect(master).toContainText('3 of 7 on')
+    await expect(master).toContainText('5 of 9 on')
 
     // Awake: the next tap works.
     await off.click()

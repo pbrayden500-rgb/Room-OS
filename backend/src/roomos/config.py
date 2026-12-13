@@ -58,8 +58,8 @@ class AppConfig:
     data_dir: Path = REPO_ROOT / "backend" / "var"
     #: Device inventory: hubs, devices, sensors and first-run groups, scenes and routines.
     inventory_path: Path = REPO_ROOT / "config" / "inventory" / "simulated-bedroom.json"
-    #: Room package manifest used on first start.
-    room_path: Path = REPO_ROOT / "config" / "room" / "placeholder-room.json"
+    #: Room manifest used on first start (zones, device mapping, lighting package).
+    room_path: Path = REPO_ROOT / "config" / "room" / "bedroom.json"
     #: Built frontend to serve at `/` (optional; development uses the Vite server instead).
     static_dir: Path | None = None
     #: Private room artwork served at `/room-private/` (never part of a build or of Git).

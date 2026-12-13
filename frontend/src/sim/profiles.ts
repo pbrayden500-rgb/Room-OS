@@ -1,15 +1,17 @@
 /**
- * Provisional logical device profiles (Phase 4 directive §6).
+ * Provisional logical device profiles: one simulated light per B13 lighting zone (L01–L09).
+ * Mirrors config/inventory/simulated-bedroom.json (checked by inventoryParity.test.ts).
  *
- * EVERYTHING HERE IS SIMULATED AND PROVISIONAL. Capabilities are placeholders until
- * each controller is tested on real hardware (Phase 7). In particular:
- *  - RF ceiling lights: protocol unknown; brightness steps and white presets are guesses.
+ * EVERYTHING HERE IS SIMULATED AND PROVISIONAL. Capabilities follow the B13 zone list
+ * (L01–L04 power and brightness; L05–L09 power, brightness and RGB) and are placeholders
+ * until each controller is tested on real hardware. In particular:
+ *  - RF ceiling lights: protocol unknown; brightness steps are guesses.
  *  - IR devices: models unknown; whether the remotes have separate on/off buttons is
- *    unknown (U-02). Accent B is modelled with a power *toggle* to exercise that case.
+ *    unknown (U-02). The poster lights are modelled with a power *toggle*.
  *  - Govee H617A: state read-back over Bluetooth is [UNVERIFIED]; effect names are
  *    generic stand-ins, not Govee's own.
- * The physical mapping of controllers to decorative lighting zones is decided later;
- * names are editable and location-based.
+ * Which physical controller drives which zone is configurable in the room manifest (one
+ * device may drive several zones). L10 and L11 are retired and never appear here.
  */
 import type { Capabilities, Device, Group, Hub, NamedColor, Sensor } from '../contracts/schemas'
 
@@ -61,22 +63,31 @@ export const IR_PRESETS: NamedColor[] = [
 const RF_CEILING: Capabilities = {
   power: { mode: 'discrete' },
   brightness: { mode: 'stepped', min: 10, max: 100, steps: 10 },
-  colorTemp: { mode: 'presets', minK: 3000, maxK: 6000, presets: [3000, 4000, 6000] },
 }
 
-const IR_ACCENT = (power: 'discrete' | 'toggle'): Capabilities => ({
-  power: { mode: power },
+const IR_EFFECTS = {
+  list: [
+    { id: 'flash', name: 'Flash', animated: true },
+    { id: 'strobe', name: 'Strobe', animated: true },
+    { id: 'fade', name: 'Fade', animated: true },
+    { id: 'smooth', name: 'Smooth', animated: true },
+  ],
+}
+
+/** Monitor LED bars (L05): RGB per B13; remote buttons unknown. */
+const IR_LED_RGB: Capabilities = {
+  power: { mode: 'discrete' },
   brightness: { mode: 'stepped', min: 20, max: 100, steps: 5 },
-  color: { mode: 'presets', presets: IR_PRESETS },
-  effects: {
-    list: [
-      { id: 'flash', name: 'Flash', animated: true },
-      { id: 'strobe', name: 'Strobe', animated: true },
-      { id: 'fade', name: 'Fade', animated: true },
-      { id: 'smooth', name: 'Smooth', animated: true },
-    ],
-  },
-})
+  color: { mode: 'rgb' },
+  effects: IR_EFFECTS,
+}
+
+/** Poster picture lights (L07–L09): RGB per B13; power toggle button (unconfirmed). */
+const IR_POSTER_RGB: Capabilities = {
+  power: { mode: 'toggle' },
+  brightness: { mode: 'stepped', min: 20, max: 100, steps: 5 },
+  color: { mode: 'rgb' },
+}
 
 const GOVEE: Capabilities = {
   power: { mode: 'discrete' },
@@ -94,35 +105,100 @@ const GOVEE: Capabilities = {
   },
 }
 
-function rf(id: string, name: string, location: string, aliases: string[]): Device {
-  return {
-    id,
-    name,
-    location,
+export const DEVICES: Device[] = [
+  {
+    id: 'L01',
+    name: 'Entrance ceiling light',
+    location: 'Ceiling, by the entrance',
     kind: 'light',
-    controller: `RF ceiling light (${id})`,
+    controller: 'RF ceiling light (L01)',
     model: 'Proprietary 2.4 GHz RF ceiling light — protocol unknown',
     transport: 'rf',
     hubId: 'rf-bridge',
     feedback: 'none',
     capabilities: RF_CEILING,
     profileStatus: 'provisional',
-    aliases,
+    aliases: ['entrance light', 'entrance ceiling', 'ceiling one'],
     groupIds: ['ceiling'],
     simulated: true,
-    notes: 'Provisional profile. One-way: state is assumed at best.',
-  }
-}
-
-export const DEVICES: Device[] = [
-  rf('L-04', 'Ceiling 1', 'Ceiling, centre', ['centre ceiling', 'ceiling one', 'main light']),
-  rf('L-05', 'Ceiling 2', 'Ceiling, centre', ['ceiling two', 'main lights']),
-  rf('L-06', 'Desk', 'Ceiling above the desk', ['desk light', 'desk']),
-  rf('L-07', 'Fish tank', 'Ceiling above the fish tank', ['fish tank', 'tank light']),
+    notes:
+      'Provisional profile. One-way: state is assumed at best. Colour is fixed (warm white); brightness only.',
+  },
   {
-    id: 'L-03',
-    name: 'Bed strip',
-    location: 'Behind the bed (provisional)',
+    id: 'L02',
+    name: 'Suspended desk light',
+    location: 'Above the desk',
+    kind: 'light',
+    controller: 'RF ceiling light (L02)',
+    model: 'Proprietary 2.4 GHz RF ceiling light — protocol unknown',
+    transport: 'rf',
+    hubId: 'rf-bridge',
+    feedback: 'none',
+    capabilities: RF_CEILING,
+    profileStatus: 'provisional',
+    aliases: ['desk light', 'desk'],
+    groupIds: ['ceiling'],
+    simulated: true,
+    notes:
+      'Provisional profile. One-way: state is assumed at best. Colour is fixed; brightness only.',
+  },
+  {
+    id: 'L03',
+    name: 'Suspended aquarium light',
+    location: 'Above the aquarium',
+    kind: 'light',
+    controller: 'RF ceiling light (L03)',
+    model: 'Proprietary 2.4 GHz RF ceiling light — protocol unknown',
+    transport: 'rf',
+    hubId: 'rf-bridge',
+    feedback: 'none',
+    capabilities: RF_CEILING,
+    profileStatus: 'provisional',
+    aliases: ['aquarium light', 'tank light', 'fish tank'],
+    groupIds: ['ceiling'],
+    simulated: true,
+    notes:
+      'The suspended ceiling light above the tank, not a light of the aquarium itself (L11 is retired). Provisional; one-way.',
+  },
+  {
+    id: 'L04',
+    name: 'Middle ceiling light',
+    location: 'Ceiling, centre',
+    kind: 'light',
+    controller: 'RF ceiling light (L04)',
+    model: 'Proprietary 2.4 GHz RF ceiling light — protocol unknown',
+    transport: 'rf',
+    hubId: 'rf-bridge',
+    feedback: 'none',
+    capabilities: RF_CEILING,
+    profileStatus: 'provisional',
+    aliases: ['middle light', 'main light', 'ceiling two'],
+    groupIds: ['ceiling'],
+    simulated: true,
+    notes:
+      'Provisional profile. One-way: state is assumed at best. Colour is fixed; brightness only.',
+  },
+  {
+    id: 'L05',
+    name: 'Monitor LED bars',
+    location: 'Behind the monitor',
+    kind: 'light',
+    controller: 'IR LED controller (L05)',
+    model: 'IR LED controller — model unknown',
+    transport: 'ir',
+    hubId: 'broadlink-rm4',
+    feedback: 'none',
+    capabilities: IR_LED_RGB,
+    profileStatus: 'provisional',
+    aliases: ['monitor lights', 'monitor bars', 'bias light'],
+    groupIds: ['accents'],
+    simulated: true,
+    notes: 'Light bars behind the monitor. One-way infrared; remote buttons unknown.',
+  },
+  {
+    id: 'L06',
+    name: 'Under-bed LED strip',
+    location: 'Under the bed',
     kind: 'light',
     controller: 'Govee H617A',
     model: 'Govee H617A RGBIC LED strip',
@@ -131,46 +207,65 @@ export const DEVICES: Device[] = [
     feedback: 'readback',
     capabilities: GOVEE,
     profileStatus: 'provisional',
-    aliases: ['bed lights', 'bed light', 'bed', 'strip', 'led strip', 'govee'],
+    aliases: ['bed lights', 'under-bed strip', 'bed strip', 'led strip', 'govee'],
     groupIds: ['accents'],
     simulated: true,
     notes:
       'Read-back over Bluetooth is unverified. A successful Bluetooth write alone is not treated as confirmation.',
   },
   {
-    id: 'L-01',
-    name: 'Accent A',
-    location: 'Desk (provisional)',
+    id: 'L07',
+    name: 'Right poster light',
+    location: 'Poster wall, right',
     kind: 'light',
-    controller: 'Infrared device A',
-    model: 'IR LED controller — model unknown',
+    controller: 'IR picture light (L07)',
+    model: 'IR LED picture light — model unknown',
     transport: 'ir',
     hubId: 'broadlink-rm4',
     feedback: 'none',
-    capabilities: IR_ACCENT('discrete'),
+    capabilities: IR_POSTER_RGB,
     profileStatus: 'provisional',
-    aliases: ['monitor lights', 'monitor bars', 'accent a', 'ir a'],
-    groupIds: ['accents'],
-    simulated: true,
-    notes: 'Example mapping: drives two monitor light bars (placeholder). One-way infrared.',
-  },
-  {
-    id: 'L-02',
-    name: 'Accent B',
-    location: 'Wall art (provisional)',
-    kind: 'light',
-    controller: 'Infrared device B',
-    model: 'IR LED controller — model unknown',
-    transport: 'ir',
-    hubId: 'broadlink-rm4',
-    feedback: 'none',
-    capabilities: IR_ACCENT('toggle'),
-    profileStatus: 'provisional',
-    aliases: ['picture lights', 'frames', 'accent b', 'ir b'],
-    groupIds: ['accents'],
+    aliases: ['right poster', 'poster right'],
+    groupIds: ['posters'],
     simulated: true,
     notes:
-      'Example mapping: drives three picture lights (placeholder). Modelled with a single power toggle button (unconfirmed).',
+      'Picture light over the right poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).',
+  },
+  {
+    id: 'L08',
+    name: 'Middle poster light',
+    location: 'Poster wall, middle',
+    kind: 'light',
+    controller: 'IR picture light (L08)',
+    model: 'IR LED picture light — model unknown',
+    transport: 'ir',
+    hubId: 'broadlink-rm4',
+    feedback: 'none',
+    capabilities: IR_POSTER_RGB,
+    profileStatus: 'provisional',
+    aliases: ['middle poster', 'poster middle'],
+    groupIds: ['posters'],
+    simulated: true,
+    notes:
+      'Picture light over the middle poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).',
+  },
+  {
+    id: 'L09',
+    name: 'Left poster light',
+    location: 'Poster wall, left',
+    kind: 'light',
+    controller: 'IR picture light (L09)',
+    model: 'IR LED picture light — model unknown',
+    transport: 'ir',
+    hubId: 'broadlink-rm4',
+    feedback: 'none',
+    capabilities: IR_POSTER_RGB,
+    profileStatus: 'provisional',
+    aliases: ['left poster', 'poster left'],
+    groupIds: ['posters'],
+    simulated: true,
+    notes:
+      'Picture light over the left poster (facing the posters). Controller unknown: the three poster lights may share one remote; map them to one device if so. Modelled with a power toggle (unconfirmed).',
   },
 ]
 
@@ -191,9 +286,20 @@ export const GROUPS: Group[] = [
     id: 'ceiling',
     name: 'Ceiling',
     icon: 'lamp-ceiling',
-    deviceIds: ['L-04', 'L-05', 'L-06', 'L-07'],
+    deviceIds: ['L01', 'L02', 'L03', 'L04'],
   },
-  { id: 'accents', name: 'Accents', icon: 'sparkles', deviceIds: ['L-03', 'L-01', 'L-02'] },
+  {
+    id: 'accents',
+    name: 'Accents',
+    icon: 'sparkles',
+    deviceIds: ['L05', 'L06'],
+  },
+  {
+    id: 'posters',
+    name: 'Poster wall',
+    icon: 'frame',
+    deviceIds: ['L09', 'L08', 'L07'],
+  },
 ]
 
 /** Simulated latencies in milliseconds (labelled; not measurements). */

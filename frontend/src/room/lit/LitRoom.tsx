@@ -87,7 +87,7 @@ function stateWord(m: ZoneMark): string {
       ? 'Off'
       : m.status === 'offline'
         ? 'Offline'
-        : '?'
+        : 'Unknown'
 }
 
 export function LitRoom(p: LitRoomProps) {
@@ -349,11 +349,11 @@ export function LitRoom(p: LitRoomProps) {
                       minHeight: Math.min(t, 44),
                     }}
                     onClick={() => p.onSelect(z)}
-                    aria-label={`${mark.name}, ${mark.text}`}
+                    aria-label={`${z} ${stateWord(mark)}: ${mark.name}, ${mark.text}`}
                     data-zone={z}
                   >
                     <span className="lit-tag__dot" style={{ background: markFill(mark) }} />
-                    <span className="lit-tag__id">{z}</span>
+                    <span className="lit-tag__id">{z}</span>{' '}
                     <span className="lit-tag__state">{stateWord(mark)}</span>
                   </button>
                 )
@@ -408,12 +408,12 @@ export function LitRoom(p: LitRoomProps) {
                       className={`lit-group__light lit-group__light--${mark.status}${p.selected.has(z) ? ' is-selected' : ''}`}
                       onClick={() => p.onSelect(z)}
                       disabled={!mark.mapped}
-                      aria-label={`${mark.name} (${group.position_labels[z] ?? z}), ${mark.text}`}
+                      aria-label={`${z} ${group.position_labels[z] ?? ''}: ${mark.name}, ${mark.text}`}
                       data-zone={z}
                       style={{ minHeight: Math.min(t, 52) } as CSSProperties}
                     >
                       <span className="lit-group__dot" style={{ background: markFill(mark) }} />
-                      <span className="lit-group__id">{z}</span>
+                      <span className="lit-group__id">{z}</span>{' '}
                       <span className="lit-group__pos">{group.position_labels[z] ?? ''}</span>
                     </button>
                   )

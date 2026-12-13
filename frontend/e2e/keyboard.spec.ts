@@ -16,8 +16,8 @@ test('the kiosk types with its on-screen keyboard', async ({ page }) => {
 
 test('the kiosk keyboard submits a form with its Enter key', async ({ page }) => {
   await page.goto('/?seed=7&kiosk=1#/devices')
-  await page.locator('.device-card[data-device="L-03"] .device-card__main').click()
-  const sheet = page.getByRole('dialog', { name: 'Bed strip' })
+  await page.locator('.device-card[data-device="L06"] .device-card__main').click()
+  const sheet = page.getByRole('dialog', { name: 'Under-bed LED strip' })
   await sheet.getByRole('button', { name: 'Name and location' }).click()
   const name = sheet.getByLabel(/^Name/)
   await name.click()
@@ -25,7 +25,7 @@ test('the kiosk keyboard submits a form with its Enter key', async ({ page }) =>
   await expect(osk).toBeVisible()
   await osk.getByRole('button', { name: 'Space' }).click()
   for (const k of 'two') await osk.getByRole('button', { name: k, exact: true }).click()
-  await expect(name).toHaveValue('Bed strip two')
+  await expect(name).toHaveValue('Under-bed LED strip two')
   await osk.getByRole('button', { name: 'Done' }).click()
   await expect(sheet.getByRole('status')).toHaveText('Saved.')
 })
