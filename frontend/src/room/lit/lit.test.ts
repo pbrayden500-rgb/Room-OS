@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { placeTargets } from './LitRoom'
 import { describe, expect, it } from 'vitest'
 import { HitMask, pickSize } from './AtlasRenderer'
 import {
@@ -156,5 +157,29 @@ describe('lighting package', () => {
       throw new TypeError('offline')
     }) as typeof fetch
     expect((await loadLightingPackage('x', down)).status).toBe('unreachable')
+  })
+})
+
+describe('placeTargets', () => {
+  const defs = {
+    L02: { policy: 'status_marker', hotspot_norm: [0.72, 0.4] },
+    L05: { policy: 'light', hotspot_norm: [0.8, 0.44] },
+    L01: { policy: 'status_marker', hotspot_norm: [0.3, 0.47] },
+  }
+  it('keeps the layout size when the room is large', () => {
+    const out = placeTargets(['L01', 'L02', 'L05'], defs, 576, 60)
+    expect(out.map((t) => t.z).sort()).toEqual(['L01', 'L02', 'L05'])
+    expect(Math.min(...out.map((t) => t.size))).toBeGreaterThanOrEqual(24)
+    for (const a of out)
+      for (const b of out)
+        if (a !== b) {
+          const d = Math.max(Math.abs(a.h[0] - b.h[0]), Math.abs(a.h[1] - b.h[1])) * 576
+          expect(d).toBeGreaterThanOrEqual(Math.min(a.size, b.size))
+        }
+  })
+  it('leaves a crowded light to the hit mask in a small room, markers first', () => {
+    const out = placeTargets(['L05', 'L02', 'L01'], defs, 200, 60)
+    expect(out.map((t) => t.z)).toEqual(['L02', 'L01'])
+    expect(out.every((t) => t.size >= 24)).toBe(true)
   })
 })

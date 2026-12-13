@@ -91,6 +91,7 @@ export class AtlasRenderer {
   private current: { key: string; size: number } | null = null
   private bg: [number, number, number]
   private lost = false
+  private disposed = false
   private readonly onLostHandler = (e: Event) => {
     e.preventDefault()
     this.lost = true
@@ -179,7 +180,7 @@ export class AtlasRenderer {
   }
 
   get isLost(): boolean {
-    return this.lost || this.gl.isContextLost()
+    return this.disposed || this.lost || this.gl.isContextLost()
   }
 
   private texture(img: TexImageSource, filter: number): WebGLTexture {
@@ -203,6 +204,7 @@ export class AtlasRenderer {
   }
 
   setLut(img: TexImageSource): void {
+    if (this.isLost) return
     if (this.lut) this.gl.deleteTexture(this.lut)
     this.lut = this.texture(img, this.gl.LINEAR)
   }
@@ -213,6 +215,7 @@ export class AtlasRenderer {
 
   /** Uploads an atlas (decoded once; slider drags never re-decode) and evicts the oldest. */
   addAtlas(key: string, img: TexImageSource): void {
+    if (this.isLost) return
     const old = this.atlases.get(key)
     if (old) this.gl.deleteTexture(old)
     this.atlases.delete(key)
@@ -237,6 +240,7 @@ export class AtlasRenderer {
     if (this.canvas.width !== size) this.canvas.width = size
     if (this.canvas.height !== size) this.canvas.height = size
     gl.viewport(0, 0, size, size)
+    gl.useProgram(this.program)
     gl.uniform1f(this.uniforms.uS!, size)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -247,18 +251,24 @@ export class AtlasRenderer {
 
   setBackground(bg: [number, number, number]): void {
     this.bg = bg
-    if (!this.isLost) this.gl.uniform3fv(this.uniforms.uBg!, bg)
+    if (this.isLost) return
+    this.gl.useProgram(this.program)
+    this.gl.uniform3fv(this.uniforms.uBg!, bg)
   }
 
   /** One frame. `gains` holds 11 vec3 (see gains.ts). Returns false when nothing was drawn. */
   draw(gains: Float32Array): boolean {
     if (!this.current || this.isLost) return false
+    this.gl.useProgram(this.program)
     this.gl.uniform3fv(this.uniforms.uGain!, gains)
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3)
     return true
   }
 
+  /** Frees the GPU resources. Afterwards every method is a no-op (a late async load is safe). */
   dispose(): void {
+    if (this.disposed) return
+    this.disposed = true
     this.canvas.removeEventListener('webglcontextlost', this.onLostHandler)
     this.canvas.removeEventListener('webglcontextrestored', this.onRestoredHandler)
     if (!this.gl.isContextLost()) {

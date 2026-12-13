@@ -80,6 +80,39 @@ function markFill(m: ZoneMark): string {
   return `rgb(${Math.round(m.color.r * k)}, ${Math.round(m.color.g * k)}, ${Math.round(m.color.b * k)})`
 }
 
+/**
+ * Focusable targets over the lights in view. Each is the layout's touch size, or smaller where
+ * a neighbour is closer (a small room, such as the scene preview), never below 24 px
+ * (WCAG 2.5.8). Status markers are placed first; a zone whose centre has no 24 px of room is
+ * left to the hit mask (still tappable) and to the light list (keyboard).
+ */
+export function placeTargets(
+  zones: ZoneId[],
+  defs: Partial<Record<ZoneId, { policy: string; hotspot_norm?: number[] | null }>>,
+  box: number,
+  touch: number,
+): Array<{ z: ZoneId; h: [number, number]; size: number }> {
+  const MIN = 24
+  // Targets are squares: they stay apart when either axis has room.
+  const gap = (a: [number, number], b: [number, number]) =>
+    Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) * box
+  const order = [...zones].sort(
+    (a, b) =>
+      Number(defs[b]?.policy === 'status_marker') - Number(defs[a]?.policy === 'status_marker'),
+  )
+  const kept: Array<{ z: ZoneId; h: [number, number] }> = []
+  for (const z of order) {
+    const h = defs[z]?.hotspot_norm
+    if (!h || h.length < 2) continue
+    const c: [number, number] = [h[0]!, h[1]!]
+    if (kept.every((k) => gap(k.h, c) >= MIN)) kept.push({ z, h: c })
+  }
+  return kept.map(({ z, h }) => {
+    const near = Math.min(Infinity, ...kept.filter((k) => k.z !== z).map((k) => gap(k.h, h)))
+    return { z, h, size: Math.max(MIN, Math.min(touch, Math.floor(near))) }
+  })
+}
+
 function stateWord(m: ZoneMark): string {
   return m.status === 'on'
     ? 'On'
@@ -92,7 +125,9 @@ function stateWord(m: ZoneMark): string {
 
 export function LitRoom(p: LitRoomProps) {
   const [sizeRef, area] = useElementSize<HTMLDivElement>()
-  const rendererRef = useRef<AtlasRenderer | null>(null)
+  // State, not a ref: the loaders below must rerun for a new instance (a remount, React's
+  // development double-mount or a context restore), never feed a disposed one.
+  const [renderer, setRenderer] = useState<AtlasRenderer | null>(null)
   const hitsRef = useRef(new Map<string, HitMask>())
   const current = useRef<Float32Array>(new Float32Array(33))
   const target = useRef<Float32Array>(new Float32Array(33))
@@ -158,14 +193,14 @@ export function LitRoom(p: LitRoomProps) {
         report({ mode: 'static', reason: why })
         return
       }
-      rendererRef.current = r
+      setRenderer(r)
       setMaxTex(r.info.maxTextureSize)
       report({ gpu: r.info })
       return () => {
         if (raf.current !== null) cancelAnimationFrame(raf.current)
         raf.current = null
         r.dispose()
-        rendererRef.current = null
+        setRenderer((cur) => (cur === r ? null : cur))
         setReadyKey(null)
       }
     },
@@ -175,7 +210,7 @@ export function LitRoom(p: LitRoomProps) {
 
   // Load the lookup and the atlas for the current view and size (decoded once each).
   useEffect(() => {
-    const r = rendererRef.current
+    const r = renderer
     if (!r || !key || !size || mode !== 'webgl') return
     const ctrl = new AbortController()
     void (async () => {
@@ -209,7 +244,7 @@ export function LitRoom(p: LitRoomProps) {
     })()
     return () => ctrl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, size, mode, generation, p.base, p.pkg])
+  }, [renderer, key, size, mode, generation, p.base, p.pkg])
 
   // Hit mask for the current view (smallest size is precise enough for fingers).
   const [, setHitsVersion] = useState(0)
@@ -232,7 +267,7 @@ export function LitRoom(p: LitRoomProps) {
   const gains = useMemo(() => gainsFor(p.lights), [p.lights])
   useEffect(() => {
     target.current = gains
-    const r = rendererRef.current
+    const r = renderer
     if (!r || readyKey !== key || mode !== 'webgl') return
     const frame = () => {
       raf.current = null
@@ -244,7 +279,7 @@ export function LitRoom(p: LitRoomProps) {
       if (!done) raf.current = requestAnimationFrame(frame)
     }
     if (raf.current === null) raf.current = requestAnimationFrame(frame)
-  }, [gains, readyKey, key, mode, p.animate])
+  }, [renderer, gains, readyKey, key, mode, p.animate])
 
   // ---- interaction ---------------------------------------------------------------------------
   const zonesInView = viewDef?.zones ?? {}
@@ -275,6 +310,9 @@ export function LitRoom(p: LitRoomProps) {
   const staticSrc = `${p.base}/${p.view}/static.png`
   const showCanvas = mode === 'webgl' && readyKey === key
   const t = p.targetSize
+  const targets = placeTargets(interactive, zonesInView, box, t)
+  // Below this the poster group would cover the room: the Posters view button remains.
+  const showGroup = box >= 300
   const group = p.pkg.poster_group
 
   return (
@@ -361,18 +399,21 @@ export function LitRoom(p: LitRoomProps) {
             : null}
 
           {/* Invisible, focusable targets over each light: keyboard and screen-reader access. */}
-          {interactive
-            .filter((z) => !(p.view === 'poster_wall' && zonesInView[z]?.label_norm))
-            .map((z) => {
-              const h = zonesInView[z]?.hotspot_norm
-              if (!h) return null
+          {targets
+            .filter(({ z }) => !(p.view === 'poster_wall' && zonesInView[z]?.label_norm))
+            .map(({ z, h, size: ts }) => {
               const mark = p.marks[z]
               return (
                 <button
                   key={z}
                   type="button"
                   className={`lit-hotspot${p.selected.has(z) ? ' is-selected' : ''}`}
-                  style={{ left: h[0] * box - t / 2, top: h[1] * box - t / 2, width: t, height: t }}
+                  style={{
+                    left: h[0] * box - ts / 2,
+                    top: h[1] * box - ts / 2,
+                    width: ts,
+                    height: ts,
+                  }}
                   onClick={() => p.onSelect(z)}
                   aria-label={`${mark.name}, ${mark.text}`}
                   data-zone={z}
@@ -381,9 +422,11 @@ export function LitRoom(p: LitRoomProps) {
             })}
 
           {/* Main view: the poster lights as a group outside the room (their wall is cut away). */}
-          {p.view === 'main_iso' && group.order_left_to_right.every((z) => p.marks[z]) ? (
+          {showGroup &&
+          p.view === 'main_iso' &&
+          group.order_left_to_right.every((z) => p.marks[z]) ? (
             <div
-              className="lit-group"
+              className={`lit-group${box < 440 ? ' lit-group--compact' : ''}`}
               role="group"
               aria-label={`${group.title}, ${group.subtitle}`}
             >

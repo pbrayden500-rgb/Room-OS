@@ -5,7 +5,7 @@
  * failed, or an effect. Per-row confidence and SIM tags live in the sheet and on Devices;
  * one footnote says what "assumed" means and that the lights are simulated.
  */
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { Tag } from '../components/Badges'
 import { PowerSwitch } from '../components/controls/PowerSwitch'
 import type { Device, DeviceState } from '../contracts/schemas'
@@ -16,6 +16,7 @@ import { deviceLook, describeLook, type DeviceLook } from '../room/lightModel'
 import { stateNote } from '../room/RoomList'
 import { togglePower, useCommandSource } from '../state/actions'
 import { useRoom } from '../state/room'
+import { orderLights, usePosterOrder } from './lightOrder'
 
 type Tone = 'muted' | 'warn' | 'danger'
 
@@ -99,8 +100,33 @@ export function LightControls({
   onOpen: (deviceId: string) => void
   className?: string
 }) {
-  const devices = useRoom((s) => s.devices)
+  const all = useRoom((s) => s.devices)
   const states = useRoom((s) => s.states)
+  const devices = orderLights(all, usePosterOrder())
+  const listRef = useRef<HTMLUListElement>(null)
+  // A light picked in the room scrolls its row into view (the list scrolls; the room does not).
+  useEffect(() => {
+    if (!selectedId) return
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-device="${selectedId}"]`)
+    row?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [selectedId])
+  // Marks the list while rows remain below the fold (a fade at the bottom edge says "scroll").
+  useEffect(() => {
+    const ul = listRef.current
+    if (!ul) return
+    const check = () => {
+      const more = ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2
+      ul.dataset.more = String(more)
+    }
+    check()
+    ul.addEventListener('scroll', check, { passive: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
+    ro?.observe(ul)
+    return () => {
+      ul.removeEventListener('scroll', check)
+      ro?.disconnect()
+    }
+  }, [devices.length])
   if (devices.length === 0)
     return (
       <div className={`empty ${className}`}>
@@ -111,7 +137,7 @@ export function LightControls({
   const oneWay = devices.some((d) => d.transport === 'ir' || d.transport === 'rf')
   return (
     <div className={`lc ${className}`}>
-      <ul className="lc__list" aria-label="Lights">
+      <ul className="lc__list" aria-label="Lights" ref={listRef}>
         {devices.map((d) => (
           <LightRow
             key={d.id}

@@ -9,6 +9,10 @@ import { VIEWPORTS } from './e2e/viewports.ts'
  */
 const port = 8766
 const data = join(tmpdir(), `room-os-e2e-${process.pid}`)
+// The synthetic room package (shipped in the build), never the owner's private artwork:
+// the private assets directory is an empty folder for these tests.
+const room = join(import.meta.dirname, 'src', 'room', 'bedroom-room.json')
+const noPrivateArt = join(data, 'no-private-art')
 
 export default defineConfig({
   testDir: './e2e-backend',
@@ -37,6 +41,8 @@ export default defineConfig({
       ROOMOS_DATA_DIR: data,
       ROOMOS_STATIC_DIR: join(import.meta.dirname, 'dist-pi'),
       ROOMOS_TIMEZONE: 'America/New_York',
+      ROOMOS_ROOM: room,
+      ROOMOS_ROOM_ASSETS_DIR: noPrivateArt,
       ROOMOS_LOG_LEVEL: 'WARNING',
     },
   },

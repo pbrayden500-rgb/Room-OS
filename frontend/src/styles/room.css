@@ -944,3 +944,22 @@
   color: var(--c-text-muted);
   font-weight: var(--fw-regular);
 }
+
+/* Small rooms (phones): the poster group shrinks to the three lights. */
+.lit-group--compact {
+  width: auto;
+  padding: 2px;
+}
+
+.lit-group--compact .lit-group__head {
+  min-height: 28px;
+  font-size: var(--fs-xs);
+}
+
+.lit-group--compact .lit-group__pos {
+  display: none;
+}
+
+.lit-group--compact .lit-group__lights {
+  grid-template-columns: repeat(3, minmax(40px, 1fr));
+}

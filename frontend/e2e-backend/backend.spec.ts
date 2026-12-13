@@ -1,4 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { VIEWPORTS } from '../e2e/viewports'
+
+const PHONE = VIEWPORTS.phone
 
 /**
  * The real service with the real browser client. Tests run in order on one database:
@@ -33,7 +36,7 @@ function watchConsole(page: Page): string[] {
 test('the panel opens on Home with no setup, PIN or sign-in, and talks to the service', async () => {
   const problems = watchConsole(page)
   await page.goto('/#/')
-  await expect(page.locator('.lc-row')).toHaveCount(7)
+  await expect(page.locator('.lc-row')).toHaveCount(9)
   await expect(page.getByText(/Welcome to ROOM OS|Sign in to ROOM OS|Owner PIN/)).toHaveCount(0)
   expect((await page.request.get('/api/v1/auth/status')).status()).toBe(404) // no sign-in
   const snap = await (await page.request.get('/api/v1/snapshot')).json()
@@ -124,4 +127,70 @@ test('requests from another website are refused, so a web page cannot work the l
   expect(plain.status()).toBe(403) // a form or text body never reaches a handler
   const nameless = await request.get('/api/v1/health', { headers: { Host: 'rebind.example' } })
   expect(nameless.status()).toBe(403) // DNS-rebinding defence: unknown host names are refused
+})
+
+test('the phone and the panel share one light state across both room views', async ({
+  browser,
+  baseURL,
+}) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/')
+  const lit = page.locator('.lit-room')
+  await expect(lit).toHaveAttribute('data-view-id', 'main_iso')
+  const panelL08 = page.locator('.lit-group__light[data-zone="L08"]')
+  await expect(panelL08).toBeVisible()
+
+  const phone = await browser.newContext({ baseURL, ...PHONE })
+  const p = await phone.newPage()
+  try {
+    await p.goto('/#/')
+    // The phone looks at the poster wall; the panel stays on the room view.
+    await p.getByRole('button', { name: 'Posters', exact: true }).click()
+    await expect(p.locator('.lit-room')).toHaveAttribute('data-view-id', 'poster_wall')
+    await expect(lit).toHaveAttribute('data-view-id', 'main_iso')
+
+    // After the restart above the infrared poster lights are unknown (toggle remotes): the
+    // owner tells ROOM OS they are off, from the phone. The panel shows it at once.
+    for (const [id, name] of [
+      ['L08', 'Middle poster light'],
+      ['L09', 'Left poster light'],
+    ]) {
+      const tag = p.locator(`.lit-tag[data-zone="${id}"]`)
+      if (!/lit-tag--unknown/.test((await tag.getAttribute('class')) ?? '')) continue
+      await tag.click()
+      const sheet = p.getByRole('dialog', { name })
+      await sheet.getByRole('button', { name: 'It is off' }).click()
+      await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+      await expect(sheet).toBeHidden()
+      await expect(page.locator(`.lit-group__light[data-zone="${id}"]`)).toHaveClass(
+        /lit-group__light--off/,
+      )
+    }
+
+    // A scene from the phone turns the poster lights on: the panel's poster group follows.
+    const run = await p.request.post('/api/v1/scenes/scene-poster-showcase/activate', {
+      data: { source: 'phone' },
+    })
+    expect(run.ok()).toBe(true)
+    await expect(panelL08).toHaveClass(/lit-group__light--on/)
+
+    // The middle poster switched off on the phone: off on the panel, in the same view.
+    const row = p.locator('.lc-row[data-device="L08"]')
+    await row.getByRole('switch').click()
+    await expect(panelL08).toHaveClass(/lit-group__light--off/)
+    await expect(p.locator('.lit-tag[data-zone="L08"]')).toHaveClass(/lit-tag--off/)
+
+    // A routine run on the service reaches both screens.
+    const r = await p.request.post('/api/v1/routines/routine-lights-out/run', {
+      data: { source: 'phone' },
+    })
+    expect(r.ok()).toBe(true)
+    await expect(page.locator('.lit-group__light[data-zone="L09"]')).toHaveClass(
+      /lit-group__light--off/,
+    )
+    await expect(p.locator('.lit-tag[data-zone="L09"]')).toHaveClass(/lit-tag--off/)
+  } finally {
+    await phone.close()
+  }
+  expect(problems).toEqual([])
 })

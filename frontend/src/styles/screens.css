@@ -99,6 +99,11 @@
   margin: 0 calc(-1 * var(--pad-x));
 }
 
+/* A lit bedroom package is square: give it the phone's full width. */
+[data-mode='phone'][data-orient='portrait'] .home__room:has(.room-view__canvas--lit) {
+  height: calc(min(100vw, 420px) + var(--sp-7));
+}
+
 [data-mode='phone'][data-orient='portrait'] .home__side {
   padding: var(--sp-2) 0 0;
 }
@@ -145,8 +150,14 @@
   padding: 0;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--c-line-strong) transparent;
+}
+
+/* More rows below: the edge fades (the room beside the list never scrolls). */
+.lc__list[data-more='true'] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sp-5)), transparent);
 }
 
 .lc-row {

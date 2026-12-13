@@ -2,28 +2,38 @@ import { expect, test } from '@playwright/test'
 import { layoutMode, minTarget, openApp } from './fixtures'
 
 test.describe('home and scenes', () => {
-  test('Home fits the panel without scrolling', async ({ page }) => {
+  test('Home fits the panel: the room stays put and only the light list scrolls', async ({
+    page,
+  }) => {
     await openApp(page, '/')
     test.skip((await layoutMode(page)) !== 'panel', 'The no-scroll rule applies to the panel')
     await expect(page.locator('.lc-row')).toHaveCount(9)
     const fit = await page.evaluate(() => {
       const grid = document.querySelector('.home__grid')!
-      const list = document.querySelector('.lc__list')!
-      const rows = [...document.querySelectorAll('.lc-row, .lc__foot')]
-      const bottoms = [...grid.children, ...rows].map((c) => c.getBoundingClientRect().bottom)
       const toolbar = document.querySelector('.room-view__toolbar')!.getBoundingClientRect()
+      const master = document.querySelector('.home__side')!.firstElementChild!
       return {
         overflow: grid.scrollHeight - grid.clientHeight,
-        listOverflow: list.scrollHeight - list.clientHeight,
-        maxBottom: Math.max(...bottoms, toolbar.bottom),
+        maxBottom: Math.max(...[...grid.children].map((c) => c.getBoundingClientRect().bottom)),
+        toolbarBottom: toolbar.bottom,
+        masterBottom: master.getBoundingClientRect().bottom,
         vh: window.innerHeight,
         page: (document.scrollingElement ?? document.documentElement).scrollHeight,
       }
     })
     expect(fit.overflow).toBeLessThanOrEqual(1)
-    expect(fit.listOverflow).toBeLessThanOrEqual(1)
     expect(fit.maxBottom).toBeLessThanOrEqual(fit.vh)
+    expect(fit.toolbarBottom).toBeLessThanOrEqual(fit.vh)
+    expect(fit.masterBottom).toBeLessThanOrEqual(fit.vh)
     expect(fit.page).toBeLessThanOrEqual(fit.vh)
+    // Nine lights: the list scrolls on its own; the room and master power do not move.
+    const room = (await page.locator('.home__room').boundingBox())!
+    const list = page.locator('.lc__list')
+    await list.evaluate((l) => (l.scrollTop = l.scrollHeight))
+    const last = page.locator('.lc-row').last()
+    await expect(last).toBeInViewport()
+    expect((await page.locator('.home__room').boundingBox())!.y).toBe(room.y)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
   })
 
   test('Home shows the room, master power and the lights; scenes live on Scenes', async ({

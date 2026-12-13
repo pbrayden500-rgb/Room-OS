@@ -3,6 +3,7 @@
  * Screens call these; nothing here changes device state locally.
  */
 import { ApiError } from '../contracts/api'
+import type { RoomManifest } from '../contracts/room'
 import type {
   CommandSource,
   DeviceState,
@@ -193,6 +194,17 @@ export async function updateDeviceInfo(
     return null
   } catch (e) {
     return e instanceof Error ? e.message : 'Could not save.'
+  }
+}
+
+/** Saves the room manifest (Settings → Room view); failures become a toast. */
+export async function saveRoomLayout(room: RoomManifest): Promise<boolean> {
+  try {
+    await getApi().saveRoom(room)
+    return true
+  } catch (e) {
+    report(e)
+    return false
   }
 }
 

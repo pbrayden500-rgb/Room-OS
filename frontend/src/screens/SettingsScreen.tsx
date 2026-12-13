@@ -23,6 +23,7 @@ import { usePrefs } from '../state/prefs'
 import { useRoom } from '../state/room'
 import { AppearancePanel } from './AppearancePanel'
 import { DiagnosticsPanel } from './DiagnosticsPanel'
+import { RoomPackageSection } from './RoomPackageSection'
 
 const WALL_SLEEP = [
   { value: '30', label: '30 s' },
@@ -319,6 +320,7 @@ export function SettingsScreen() {
           </div>
           <div className="form-col">
             <RoomSection key={settings.homeName} settings={settings} />
+            <RoomPackageSection />
             <AboutSection />
           </div>
         </div>
