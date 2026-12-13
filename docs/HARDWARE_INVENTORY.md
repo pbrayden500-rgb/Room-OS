@@ -88,6 +88,29 @@ Labels follow `CLAUDE.md` §4. `[USER-OBSERVED]` means the owner reported it fro
 
 Physical locations of every light are **unknown** and must be confirmed (see `OPEN_QUESTIONS.md`). Which ceiling light is which in the room photos is also unknown.
 
+### B13 zone ids (2026-12-13)
+
+The owner's Blender visualization (B13) names nine permanent light zones, and ROOM OS now uses
+them as device ids. The simulated inventory (`config/inventory/simulated-bedroom.json`) maps the
+earlier ids through `legacyIds` so saved scenes and routines carry over. **This mapping is a
+software default, not a physical finding:** which remote drives which fixture is `[NEEDS-TEST]`,
+and it can be changed in Settings → Room view (zone → light) and in the inventory.
+
+| Zone | B13 name | Earlier id | Controller as simulated | Status |
+|---|---|---|---|---|
+| L01 | Entrance ceiling light | L-05 | RF ceiling (brightness only) | `[ASSUMPTION]` which RF remote |
+| L02 | Suspended desk light | L-06 | RF ceiling (brightness only) | `[ASSUMPTION]` |
+| L03 | Suspended aquarium light | L-07 | RF ceiling (brightness only) | `[ASSUMPTION]`; the aquarium has no light of its own (B13 L11, retired) |
+| L04 | Middle ceiling light | L-04 | RF ceiling (brightness only) | `[ASSUMPTION]` |
+| L05 | Monitor LED bars | L-01 | IR, RGB | `[ASSUMPTION]` |
+| L06 | Under-bed LED strip | L-03 | Govee H617A (BLE), RGB | `[USER-OBSERVED]` strip under the bed; protocol `[UNVERIFIED]` |
+| L07 | Right poster light | L-02 | IR, toggle power, RGB | `[ASSUMPTION]` |
+| L08 | Middle poster light | (none) | IR, toggle power, RGB | `[NEEDS-TEST]`: **no matching device in this inventory**; simulated only |
+| L09 | Left poster light | (none) | IR, toggle power, RGB | `[NEEDS-TEST]`: **no matching device in this inventory**; simulated only |
+
+L10 (nightstand lamp, decorative) and L11 (aquarium) are retired in B13: they have no device,
+control or scene entry.
+
 ### L-01 — Generic IR LED light (white remote)
 
 - IR emission confirmed with an iPhone camera. `[USER-OBSERVED]`

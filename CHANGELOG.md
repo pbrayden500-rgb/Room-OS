@@ -5,6 +5,28 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added — Bedroom visualization integration (owner request 2026-12-13; branch `phase-5/room-integration`, awaiting review)
+
+- **The B13 bedroom on Home.** The owner's Blender visualization is drawn by a TypeScript port of the Dashboard's WebGL compositor (`frontend/src/room/lit/`): RGBE atlas (ambient, L01–L09, alpha), combined in linear Rec.709 as ambient + Σ on · brightness · colour · pass, then the AgX "Medium High Contrast" lookup. No glow overlays, no Three.js. Two views: **Room** (`main_iso`, default) and **Posters** (`poster_wall`).
+- **Nine permanent zones, L01–L09**, one simulated light each (L01–L04 brightness only; L05–L09 brightness and RGB). L10 and L11 are retired. Facing the posters: L09 left, L08 middle, L07 right.
+- Room view: subtle status markers for L01–L04, hit-mask selection for L05/L06, a poster-wall group (L09, L08, L07) in the room view, tags in the poster view, invisible focusable targets for keyboard and screen readers; every tap opens the existing light sheet. Static unlit picture with a note when WebGL is missing; the light list when the package is not installed.
+- **Settings → Room view:** package status ("Check again"), drawing mode, default view, ceiling guide, and the light each zone follows (one light may drive several zones), saved through `PUT /room`.
+- **Private package handling:** `tools/room-package/install_room_package.py` (installs and checks only the runtime files, records checksums), `/room-private/…` served by the service from `ROOMOS_ROOM_ASSETS_DIR` and by the dev/preview server; a synthetic package and shader-twin references for tests and the hosted preview (`tools/room-package/make_synthetic_package.py`).
+- **Picture check** `room-verify.html` (the app's renderer and gain maths) and Playwright tests: compositor vs references, Home's live canvas vs the all-off reference, idle redraw, no re-decode during slider drags, GPU memory bound, view switching, keyboard, scenes, unknown state, missing package, no WebGL, and phone↔panel sync through the real service.
+
+### Changed — Bedroom visualization integration
+
+- **Inventory:** nine devices replace the seven provisional ones; `legacyIds` rewrites saved groups, scenes and routines on load (`L-05→L01, L-06→L02, L-07→L03, L-04→L04, L-01→L05, L-03→L06, L-02→L07`). Default scenes remapped; new **Evening**, **Movie night**, **Poster showcase** and **Mixed colours** from the B13 presets (snapped to each light's steps). New group **Poster wall**.
+- The service's default room is `config/room/bedroom.json`; a stored room without a lighting package adopts it once (the old layout stays in the history).
+- **Home:** the room stays still and the light list scrolls on its own (a fade marks more rows); poster lights are listed left to right; a light picked in the room scrolls into view. Phones give the square room the full width.
+
+### Fixed — Bedroom visualization integration
+
+- Home could scroll by the height of the hidden light rows (their screen-reader text escaped the list's clipping).
+- A remount (React's development double-mount) left the room compositor feeding a disposed renderer, so nothing was drawn.
+- **Backend:** the service could hang while stopping. On Python 3.11 `asyncio.wait_for` can swallow a cancellation that arrives as a command finishes, so a command lane never stopped. Command sends, read-backs, the routine timer and the WebSocket idle timeout now use `asyncio.timeout()`.
+
+
 ### Changed — Local-network simplification (owner approval 2026-12-09; branch `phase-5/lan-simplification`, awaiting review)
 
 - **No PIN, sign-in, sessions or setup in the backend either.** Phones and computers on the trusted home Wi-Fi use ROOM OS directly. In their place, the service checks every request and WebSocket upgrade: the **client address** must be on the local network (`ROOMOS_ALLOWED_NETWORKS`, private ranges by default; forwarded-for headers ignored), the **Host** name must be an address, `localhost` or the Pi's own name (DNS-rebinding defence), changes and WebSockets need the **same Origin** (`null` refused), and bodies must be **JSON**. Refusals answer `403 forbidden`; WebSockets are closed before they are accepted.

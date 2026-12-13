@@ -3,8 +3,9 @@ Room manifest (schema 2): the room artwork and how lights appear on it. Mirrors
 `frontend/src/contracts/room.ts`.
 
 Lighting zones are the manifest's `elements`: each is a visual light source (a strip, a fixture,
-one of three picture lights) bound to one device. Several elements may share one device, which is
-how 11 visual zones can map onto fewer physical controllers.
+one of three picture lights) bound to one device. Several elements may share one device, so the
+visual zones need not match the physical controllers one-to-one. A manifest with a `lighting`
+package (the B13 bedroom) uses the nine zone ids L01–L09 as element ids; L10 and L11 are retired.
 """
 
 from __future__ import annotations

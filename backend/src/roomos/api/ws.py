@@ -92,7 +92,8 @@ async def _read(ws: WebSocket, core: RoomCore) -> None:
     """Answers pings; ends when the client goes quiet or disconnects."""
     while True:
         try:
-            text = await asyncio.wait_for(ws.receive_text(), IDLE_TIMEOUT_S)
+            async with asyncio.timeout(IDLE_TIMEOUT_S):  # not wait_for (3.11 cancellation race)
+                text = await ws.receive_text()
         except (TimeoutError, WebSocketDisconnect, RuntimeError):
             return
         if len(text) > 512:

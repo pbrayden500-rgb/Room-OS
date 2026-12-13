@@ -151,6 +151,9 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  /* Contains the rows' absolutely positioned screen-reader text, which would otherwise make
+     the whole Home screen scrollable by the hidden rows' height. */
+  position: relative;
   scrollbar-width: thin;
   scrollbar-color: var(--c-line-strong) transparent;
 }

@@ -165,6 +165,37 @@ Measured on 2026-12-08 with `backend/tools/measure.py` (raw results: `docs/perfo
 
 What these show: the service does almost nothing while idle (it sleeps until the next routine, reading or ping), its memory does not grow under a sustained mix of commands, it stays well inside its budgets with large margin, and every screen sees the same ordered events. What they do not show: the Pi's CPU and microSD timings, real radio latency, Bluetooth behaviour, or a 24-hour run. Those are Phase 6 and 7 tests.
 
+## 11c. B13 room compositor (2026-12-13, development container, not Raspberry Pi results)
+
+Measured with the app's own `AtlasRenderer` on the owner's private package (`room-verify.html`),
+Chromium headless with **SwiftShader** (software WebGL through ANGLE/Vulkan, max texture 8192,
+highp 23 bits). A software GPU is far slower at drawing than the Pi 5's VideoCore VII and
+different in kind, so these numbers only show the work is bounded; **every Pi figure is
+`[NEEDS-TEST]`** (after Christmas).
+
+| View / size | Atlas fetch + decode + upload | One draw (incl. a `readPixels` stall) |
+|---|---|---|
+| main_iso 480 | 56 ms | 20.8 ms |
+| main_iso 960 | 204 ms | 70.9 ms |
+| poster_wall 480 | 74 ms | 20.0 ms |
+| poster_wall 960 | 225 ms | 71.7 ms |
+
+How the room view keeps the Pi's work down (checked by `e2e/lit-room.spec.ts`):
+
+- **No idle redraw.** It draws only while the lights' gains move towards their targets (a short
+  transition, or none with reduced motion) and stops; the draw counter is unchanged over 1.5 s
+  idle.
+- **No re-decode while a slider moves.** Each atlas is decoded and uploaded once; a brightness
+  change only updates 33 shader uniforms. No `layers.png` request and no decode during a drag.
+- **Size choice.** The smallest package size whose 1.25× covers the room's device pixels, limited
+  by `MAX_TEXTURE_SIZE` (an atlas is 4× the tile width): 960 on the panel (720 device px), 480
+  where 960 does not fit the GPU.
+- **GPU memory.** At most one atlas at the largest size plus one at the smallest (a 960 atlas is
+  3840 × 2880, about 44 MB as RGBA); never both views at 960. Switching views at 960 re-decodes
+  (about 0.2 s here).
+- **Context loss** shows the static picture and reloads after restore; everything is freed on
+  unmount. Without WebGL (or high-precision shaders) the static unlit picture is shown with a note.
+
 ## 12. Measurement methods (Phase 6)
 
 | Metric | Method |

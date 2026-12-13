@@ -17,6 +17,7 @@ import { useElementSize } from '../../lib/useElementSize'
 import type { LightStatus } from '../lightModel'
 import {
   AtlasRenderer,
+  atlasBudget,
   HitMask,
   loadBitmap,
   loadHitMask,
@@ -137,6 +138,17 @@ export function LitRoom(p: LitRoomProps) {
   const [readyKey, setReadyKey] = useState<string | null>(null)
   const [generation, setGeneration] = useState(0) // bumps after a context restore
   const [maxTex, setMaxTex] = useState(4096)
+  // Draws, decodes and GPU-resident atlases, published as data attributes for diagnostics and
+  // the performance tests (no idle redraw, no re-decode while a slider moves).
+  const counters = useRef({ draws: 0, decodes: 0 })
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const publishCounters = (r: AtlasRenderer) => {
+    const el = rootRef.current
+    if (!el) return
+    el.dataset.draws = String(counters.current.draws)
+    el.dataset.decodes = String(counters.current.decodes)
+    el.dataset.atlases = r.residentAtlases.join(' ')
+  }
   const statusRef = useRef<LitRenderStatus>({
     mode: 'loading',
     size: null,
@@ -184,6 +196,7 @@ export function LitRoom(p: LitRoomProps) {
               setGeneration((g) => g + 1)
             },
           },
+          atlasBudget(pkg.layers.sizes),
         )
       } catch (e) {
         const why = e instanceof RendererUnavailable ? e.message : String(e)
@@ -225,6 +238,7 @@ export function LitRoom(p: LitRoomProps) {
           const bmp = await loadBitmap(`${p.base}/${key}/layers.png`, ctrl.signal)
           if (ctrl.signal.aborted) return bmp.close()
           r.addAtlas(key, bmp)
+          counters.current.decodes += 1
           bmp.close()
           console.info(`[room] loaded ${key} in ${Math.round(performance.now() - t0)} ms`)
         }
@@ -232,6 +246,8 @@ export function LitRoom(p: LitRoomProps) {
         r.use(key, size)
         current.current.set(target.current)
         r.draw(current.current)
+        counters.current.draws += 1
+        publishCounters(r)
         setReadyKey(key)
         report({ mode: 'webgl', size, reason: null })
       } catch (e) {
@@ -275,6 +291,8 @@ export function LitRoom(p: LitRoomProps) {
       const done = p.animate ? stepGains(current.current, target.current, 0.35) : true
       if (!p.animate) current.current.set(target.current)
       r.draw(current.current)
+      counters.current.draws += 1
+      publishCounters(r)
       statusRef.current.lastDrawMs = performance.now() - t0
       if (!done) raf.current = requestAnimationFrame(frame)
     }
@@ -316,7 +334,15 @@ export function LitRoom(p: LitRoomProps) {
   const group = p.pkg.poster_group
 
   return (
-    <div className="lit-room" ref={sizeRef} data-view-id={p.view} data-render={mode}>
+    <div
+      className="lit-room"
+      ref={(el) => {
+        sizeRef(el)
+        rootRef.current = el
+      }}
+      data-view-id={p.view}
+      data-render={mode}
+    >
       {box > 0 ? (
         <div
           className="lit-room__frame"

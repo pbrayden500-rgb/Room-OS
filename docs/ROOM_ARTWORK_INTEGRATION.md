@@ -7,6 +7,59 @@
 
 This document explains how room artwork reaches the screen and how the owner's own artwork replaces the placeholder later. ROOM OS does not create the final artwork, and nothing here recreates the real bedroom.
 
+## 0. The B13 bedroom lighting package (2026-12-13)
+
+The bedroom now uses the owner's finished Blender export (B13) through the Dashboard's runtime
+package, drawn by the WebGL compositor in `frontend/src/room/lit/`. The placeholder package and
+the CSS compositor described below remain for manifests without a lighting package. Background
+and results: `docs/phases/PHASE-05-ROOM-INTEGRATION.md`.
+
+| Item | Where | In Git? |
+|---|---|---|
+| Room manifest (nine zones, two views, zone→light mapping, package path) | `config/room/bedroom.json` (service), `frontend/src/room/bedroom-room.json` (simulator) | Yes (no artwork) |
+| Installer and checker | `tools/room-package/install_room_package.py` (standard library only) | Yes |
+| Synthetic test package (abstract shapes, own tone curve) | `frontend/public/room/synthetic/`, references in `frontend/e2e/fixtures/synthetic-reference/`, generator `tools/room-package/make_synthetic_package.py` | Yes |
+| Private runtime package (about 26 MB) | `frontend/room-private/b13/` (development), `/var/lib/room-os/room-private/b13/` (Pi) | **No** (ignored) |
+| Source archive (`B13.zip` with the EXR passes, `Dashboard.zip`) | `room-private/source/` or anywhere outside the repository | **No** (ignored) |
+
+### 0.1 Installing the private package
+
+```sh
+# development machine (from the repository root)
+python3 tools/room-package/install_room_package.py \
+  --dashboard /path/to/Dashboard.zip --b13 /path/to/B13.zip \
+  --dest frontend/room-private/b13 --with-references
+
+# Raspberry Pi (Phase 6; the service reads ROOMOS_ROOM_ASSETS_DIR)
+python3 tools/room-package/install_room_package.py \
+  --dashboard Dashboard.zip --b13 B13.zip --dest /var/lib/room-os/room-private/b13
+```
+
+The installer copies only `dashboard.json`, the lookup, each view's `layers`/`hits`/`ceiling`
+images at 480 and 960 px, one static "all off" picture per view and the two B13 manifests; it
+checks the zones (L01–L09, L10/L11 retired), views, poster order and image sizes, and writes
+`package-info.json` with checksums. `--check-only` validates without copying. EXR files are never
+copied. Settings → Room view shows whether the package is installed and valid ("Check again"
+re-reads it after an install).
+
+The service serves the package at `/room-private/…` from `ROOMOS_ROOM_ASSETS_DIR` (only `.png`,
+`.webp` and `.json`, no caching, local network only). It is never bundled into a build.
+
+### 0.2 Reviewing the real artwork locally (private preview)
+
+```sh
+cd frontend
+VITE_ROOM_PACKAGE=room-private/b13 npm run dev        # simulator + real artwork, http://localhost:5173
+# or against the real service:
+npm run build:pi && (cd ../backend && uv run room-os)  # serves frontend/room-private by default
+# picture check against the Blender references (needs --with-references):
+#   http://localhost:5173/room-verify.html?base=room-private/b13&refs=room-private/b13/reference&ceiling=1
+```
+
+This runs only on the machine that holds the package. The artifact build (`npm run
+build:artifact`, the hosted Claude preview) refuses `VITE_ROOM_PACKAGE=room-private/…` and always
+uses the synthetic package. Do not publish screenshots of the private preview.
+
 ## 1. What is in the repository today
 
 | Item | Where | Status |
@@ -120,7 +173,8 @@ Keep all of it outside Git (Q-27): the renders show the real room. The room edit
 
 - Artwork derived from the private bedroom photographs is private. ROOM OS never uploads it.
 - The repository contains placeholder art only. Committing personal artwork needs explicit owner approval (Q-27); the git-ignored folders exist so it cannot be added by accident.
-- The private Claude preview (M9) is built with placeholder art only.
+- The private Claude preview (M9) is built with placeholder or synthetic art only; the build refuses a private package.
+- The B13 package and its source archive stay outside Git (§0); `.gitignore` covers `*.zip`, `*.exr`, `**/B13/`, `**/Dashboard/` and `**/room-private/`.
 
 ## 8. Future 3D model (optional, not built)
 

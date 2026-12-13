@@ -296,11 +296,13 @@ class CommandService:
             and st.power != item.patch.power
         )
         timeout = TRANSPORT_TIMEOUT_S.get(device.transport, 10.0)
+        # asyncio.timeout, not wait_for: on Python 3.11 wait_for can swallow a cancellation
+        # that arrives as the send finishes, and the lane would then never stop.
         try:
-            report = await asyncio.wait_for(
-                adapter.send(DeviceCommand(device=device, patch=item.patch, toggle_power=toggle)),
-                timeout,
-            )
+            async with asyncio.timeout(timeout):
+                report = await adapter.send(
+                    DeviceCommand(device=device, patch=item.patch, toggle_power=toggle)
+                )
         except AdapterError as exc:
             self._fail(item, exc.code, exc.message)
             return
@@ -339,7 +341,8 @@ class CommandService:
             )
         self.registry.set_state(believed)
         try:
-            values = await asyncio.wait_for(adapter.read_back(device), timeout)
+            async with asyncio.timeout(timeout):
+                values = await adapter.read_back(device)
         except (AdapterError, TimeoutError):
             st = self._clear_pending(self.registry.state(device.id), item)
             self.registry.set_state(st)

@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-09 |
-| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** (PIN, sign-in and setup removed from the backend; phones on the home Wi-Fi without a PIN; minor UI refinements; Pi installation prep) is **complete and awaiting owner review** (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). Physical deployment has **not** started |
+| Last updated | 2026-12-13 |
+| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) is **complete and awaiting owner review** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`). Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
-| Working branch | `phase-5/lan-simplification` (from `phase-5/ui-refinement` at `1d35f8e`) |
+| Working branch | `phase-5/room-integration` (from `phase-5/lan-simplification` at `5f544c2`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
-| Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled |
+| Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled. The bedroom artwork is a **private** package installed outside Git (`docs/ROOM_ARTWORK_INTEGRATION.md` §0) |
 | Deployed | Nothing is deployed, on the Pi or publicly. A **private, owner-only Claude preview** (in-browser simulator, placeholder art) exists for the iPhone review |
 
 ---
@@ -21,7 +21,7 @@
 | 2 | Hardware selection | ✅ Core selected · battery approved as a **future feature** (no purchase) · RF purchases **not authorized** |
 | 3 | Architecture and design | ✅ 3A approved · ✅ 3B approved (with Phase 4 refinements) |
 | 4 | Interactive prototype | ✅ Approved at `a50b04f` (2026-12-08). Room editor and artwork import on hold for the Blender model |
-| 5 | Software implementation (production backend) | 🟡 Backend complete; UI refinement ✅ approved; local-network simplification **awaiting review** on `phase-5/lan-simplification` |
+| 5 | Software implementation (production backend) | 🟡 Backend complete; UI refinement ✅ approved; local-network simplification complete; bedroom visualization integration **awaiting review** on `phase-5/room-integration` |
 | 6 | Raspberry Pi deployment | ⬜ Blocked on hardware arrival + approval |
 | 7 | Physical lighting integration | ⬜ Blocked on hardware arrival + approval |
 | 8 | Physical assembly | ⬜ Blocked on hardware arrival + approval |
@@ -38,7 +38,8 @@
 | `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **Not merged** |
 | `phase-5/backend` | `0efc58c` | Phase 5 work. **Not merged** |
 | `phase-5/ui-refinement` | `1d35f8e` | Owner's targeted UI refinement (approved 2026-12-09). **Not merged** |
-| `phase-5/lan-simplification` | `1d35f8e` + this work | PIN and sign-in removed from the backend, local-network access, minor UI refinements, Pi prep. **Not merged** |
+| `phase-5/lan-simplification` | `5f544c2` | PIN and sign-in removed from the backend, local-network access, minor UI refinements, Pi prep. **Not merged** |
+| `phase-5/room-integration` | `5f544c2` + this work | B13 bedroom visualization, WebGL compositor, nine zones, Settings → Room view. **Not merged** |
 
 ## 3. Approved decisions (Phase 3B directive)
 

@@ -12,8 +12,10 @@ test.describe('home and scenes', () => {
       const grid = document.querySelector('.home__grid')!
       const toolbar = document.querySelector('.room-view__toolbar')!.getBoundingClientRect()
       const master = document.querySelector('.home__side')!.firstElementChild!
+      const main = document.querySelector('main')!
       return {
         overflow: grid.scrollHeight - grid.clientHeight,
+        mainOverflow: main.scrollHeight - main.clientHeight,
         maxBottom: Math.max(...[...grid.children].map((c) => c.getBoundingClientRect().bottom)),
         toolbarBottom: toolbar.bottom,
         masterBottom: master.getBoundingClientRect().bottom,
@@ -22,6 +24,7 @@ test.describe('home and scenes', () => {
       }
     })
     expect(fit.overflow).toBeLessThanOrEqual(1)
+    expect(fit.mainOverflow).toBeLessThanOrEqual(1) // hidden rows never stretch the screen
     expect(fit.maxBottom).toBeLessThanOrEqual(fit.vh)
     expect(fit.toolbarBottom).toBeLessThanOrEqual(fit.vh)
     expect(fit.masterBottom).toBeLessThanOrEqual(fit.vh)

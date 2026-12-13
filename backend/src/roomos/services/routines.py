@@ -140,8 +140,10 @@ class RoutineEngine:
             except Exception:
                 log.exception("routine tick failed", extra={"event": "routines.tick_error"})
             self._wake.clear()
+            # asyncio.timeout: wait_for can swallow a shutdown cancellation on Python 3.11.
             with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(self._wake.wait(), self._sleep_s())
+                async with asyncio.timeout(self._sleep_s()):
+                    await self._wake.wait()
 
     def _sleep_s(self) -> float:
         now = self.clock.now_ms()

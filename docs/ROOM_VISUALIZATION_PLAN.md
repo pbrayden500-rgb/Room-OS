@@ -6,9 +6,30 @@
 | Status | **PROPOSED, pending owner approval.** Approved direction: image-based hybrid visualization is the primary room view (Phase 3B directive §3) |
 | Supersedes | The 3D-first plan in `ROOM_MODEL_SPECIFICATION.md`, which is kept as an **optional future** feature and as a record of room observations |
 | Wireframes | `design/previews/viz-01-layers.png`, `viz-02-states.png`, `viz-03-responsive.png`, `panel-01-home.png`, `panel-11-room-editor.png`, `phone-01-home.png` |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-13 (§0 added: B13 bedroom package) |
 
 ---
+
+## 0. Update 2026-12-13: the B13 bedroom package
+
+The owner's finished Blender visualization (B13) replaces the placeholder art for the bedroom.
+Where this plan conflicts with B13, B13 wins (record: `docs/phases/PHASE-05-ROOM-INTEGRATION.md`).
+
+- **Nine permanent zones, L01–L09** (not eleven). L01 entrance ceiling, L02 suspended desk,
+  L03 suspended aquarium, L04 middle ceiling: brightness only. L05 monitor LED bars, L06 under-bed
+  strip, L07 right / L08 middle / L09 left poster lights: brightness and RGB. L10 and L11 are
+  **retired** (no light, marker, control or scene entry).
+- **Two views**: `main_iso` ("Room", default) and `poster_wall` ("Posters"). Out-of-view lights
+  still contribute. In the room view the poster wall is cut away, so the poster lights appear as a
+  group (L09, L08, L07, left to right), never as markers.
+- **Rendering**: one WebGL 1 pass per frame over a pre-rendered RGBE atlas (ambient plus one pass
+  per zone), combined in linear Rec.709 as `ambient + Σ on · brightness · colour · pass`, then the
+  AgX "Medium High Contrast" lookup. No glow overlays and no whole-image brightening. The CSS layer
+  compositor below remains only for manifests without a lighting package (the old placeholder).
+- **Fallbacks**: without the package, Home shows the light list and says the artwork is not
+  installed; without WebGL, a static unlit picture with a note that it does not show lighting.
+- The package is **private** and lives outside the repository (§9.5); tests and the hosted preview
+  use a synthetic package with abstract shapes.
 
 ## 1. Decision summary
 
@@ -119,7 +140,7 @@ Light adds up, so blending is **additive**. Two lights on the same wall get brig
 
 | Device capability | Overlay colour |
 |---|---|
-| RGB (e.g. L-03 strip) | The device's RGB value |
+| RGB (e.g. the L06 strip) | The device's RGB value |
 | Colour temperature | Kelvin converted to an RGB approximation (table below) |
 | Fixed preset colours (IR remotes) | The preset's approximate RGB, defined in the device profile |
 | White-only / unknown capability | Neutral warm white (2700 K) |
@@ -261,7 +282,7 @@ Light passes need the lit and unlit images to be **pixel-aligned**: the same fur
 
 ### 9.4 What must wait for measurements
 
-Final hotspot positions, which fixture is L-04 to L-07, strip routing and overlay shapes depend on the room survey (`ROOM_SURVEY_GUIDE.md`, Q-05 to Q-08). Until then, the placeholder art and its positions are used and labelled as placeholders.
+Superseded for the bedroom by the B13 package (2026-12-13, §0): zone positions, hit masks and passes come from the owner's Blender model. Which physical controller drives each zone is still `[NEEDS-TEST]` on the real hardware.
 
 ### 9.5 Privacy
 

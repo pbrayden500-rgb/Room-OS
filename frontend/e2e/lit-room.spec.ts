@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../public/room/synthetic/dashboard.json' with { type: 'json' }
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { openApp } from './fixtures'
 
 /**
@@ -51,6 +53,57 @@ test.describe('lit bedroom room view', () => {
     await master.getByRole('button', { name: 'On', exact: true }).click()
     await expect.poll(() => canvasMean(page), { timeout: 5000 }).toBeGreaterThan(off + 5)
     expect(errors).toEqual([])
+  })
+
+  test('the room on Home matches the all-off reference pixel for pixel', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'One layout is enough for the pixel check')
+    await page.route('**/verify-refs/*.png', (route) => {
+      const name = new URL(route.request().url()).pathname.split('/').pop()!
+      route.fulfill({
+        body: readFileSync(join(import.meta.dirname, 'fixtures', 'synthetic-reference', name)),
+        contentType: 'image/png',
+      })
+    })
+    await openApp(page, '/')
+    await drawn(page)
+    // L07 starts unknown, so it adds no light: with everything else off the picture is all_off.
+    await page
+      .getByRole('group', { name: 'All lights' })
+      .getByRole('button', { name: 'Off', exact: true })
+      .click()
+    await expect(page.locator('.lc-row .switch[aria-checked="true"]')).toHaveCount(0)
+    await page.waitForTimeout(800) // the transition settles
+    const size = Number(await page.locator('.lit-room__frame').getAttribute('data-size'))
+    const diff = await page.evaluate(async (size) => {
+      const c = document.querySelector<HTMLCanvasElement>('canvas.lit-room__canvas')!
+      const ref = await createImageBitmap(
+        await (await fetch(`/verify-refs/main_iso_${size}_all_off.png`)).blob(),
+        { colorSpaceConversion: 'none', premultiplyAlpha: 'none' },
+      )
+      const read = (src: CanvasImageSource) => {
+        const o = new OffscreenCanvas(size, size)
+        const x = o.getContext('2d', { willReadFrequently: true })!
+        x.drawImage(src, 0, 0, size, size)
+        return x.getImageData(0, 0, size, size).data
+      }
+      const a = read(c)
+      const b = read(ref)
+      let sum = 0
+      let over8 = 0
+      for (let i = 0; i < a.length; i += 4) {
+        let m = 0
+        for (let k = 0; k < 3; k++) {
+          const d = Math.abs(a[i + k]! - b[i + k]!)
+          sum += d
+          m = Math.max(m, d)
+        }
+        if (m > 8) over8++
+      }
+      const n = a.length / 4
+      return { mean: sum / (n * 3), over8: over8 / n }
+    }, size)
+    expect(diff.mean).toBeLessThan(1)
+    expect(diff.over8).toBeLessThanOrEqual(0.001)
   })
 
   test('a status marker opens the light it shows', async ({ page }) => {
@@ -146,6 +199,47 @@ test.describe('lit bedroom room view', () => {
       'aria-checked',
       'true',
     )
+  })
+
+  test('draws only while something changes and never re-decodes for a slider', async ({ page }) => {
+    await openApp(page, '/')
+    await drawn(page)
+    const room = page.locator('.lit-room')
+    await page.waitForTimeout(600) // let the first transition finish
+    const idle = Number(await room.getAttribute('data-draws'))
+    await page.waitForTimeout(1500)
+    expect(Number(await room.getAttribute('data-draws'))).toBe(idle) // no idle redraw
+    const decodes = await room.getAttribute('data-decodes')
+    const layers: string[] = []
+    page.on('request', (r) => {
+      if (/layers\.png/.test(r.url())) layers.push(r.url())
+    })
+    const slider = page.getByRole('slider', { name: 'Under-bed LED strip brightness' })
+    await slider.focus()
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft')
+    await expect
+      .poll(async () => Number(await room.getAttribute('data-draws')))
+      .toBeGreaterThan(idle)
+    expect(await room.getAttribute('data-decodes')).toBe(decodes)
+    expect(layers).toEqual([])
+  })
+
+  test('never keeps both views at the largest size on the GPU', async ({ page }) => {
+    await openApp(page, '/')
+    await drawn(page)
+    const room = page.locator('.lit-room')
+    const size = await page.locator('.lit-room__frame').getAttribute('data-size')
+    await page.getByRole('button', { name: 'Posters', exact: true }).click()
+    await drawn(page)
+    await page.getByRole('button', { name: 'Room', exact: true }).click()
+    await drawn(page)
+    const resident = async () =>
+      ((await room.getAttribute('data-atlases')) ?? '').split(' ').filter(Boolean)
+    // The Room atlas comes back asynchronously after the switch; wait for it.
+    await expect.poll(resident).toContain(`main_iso/${size}`)
+    const largest = Math.max(...pkg.layers.sizes)
+    const atLargest = (await resident()).filter((a) => a.endsWith(`/${largest}`))
+    expect(atLargest.length).toBeLessThanOrEqual(1)
   })
 
   test('without the package the list stays and says why', async ({ page }) => {

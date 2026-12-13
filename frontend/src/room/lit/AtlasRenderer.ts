@@ -8,7 +8,7 @@
  *   pixel = mix(background, d, alpha)
  *
  * WebGL 1 with a full-screen triangle. Draws only when asked (no animation loop of its own),
- * keeps at most MAX_ATLASES atlases on the GPU, survives context loss and frees everything on
+ * keeps a bounded set of atlases on the GPU (atlasBudget), survives context loss and frees everything on
  * dispose(). No Three.js.
  */
 
@@ -48,8 +48,16 @@ void main() {
   gl_FragColor = vec4(mix(uBg, d, a), 1.0);
 }`
 
-/** Atlases kept on the GPU (current view plus the last one, for instant switching back). */
-export const MAX_ATLASES = 2
+/**
+ * Atlas pixels to keep on the GPU for a package with these view sizes: one view at the largest
+ * size plus one at the smallest, never both views at the largest (a 960 px atlas is
+ * 3840 × 2880, about 44 MB as RGBA). The current atlas always stays; older ones go first.
+ */
+export function atlasBudget(sizes: number[]): number {
+  const max = Math.max(...sizes)
+  const min = Math.min(...sizes)
+  return 12 * max * max + 12 * min * min
+}
 
 export class RendererUnavailable extends Error {}
 
@@ -88,6 +96,7 @@ export class AtlasRenderer {
   private uniforms: Record<string, WebGLUniformLocation | null> = {}
   private lut: WebGLTexture | null = null
   private atlases = new Map<string, WebGLTexture>()
+  private atlasPixels = new Map<string, number>()
   private current: { key: string; size: number } | null = null
   private bg: [number, number, number]
   private lost = false
@@ -96,6 +105,7 @@ export class AtlasRenderer {
     e.preventDefault()
     this.lost = true
     this.atlases.clear()
+    this.atlasPixels.clear()
     this.lut = null
     this.current = null
     this.hooks.onLost?.()
@@ -112,6 +122,8 @@ export class AtlasRenderer {
     private readonly lutRange: [number, number],
     background: [number, number, number],
     private readonly hooks: { onLost?: () => void; onRestored?: () => void } = {},
+    /** Atlas pixels kept on the GPU (see atlasBudget); unlimited by default. */
+    private readonly budgetPixels = Infinity,
   ) {
     const gl = canvas.getContext('webgl', {
       alpha: false,
@@ -220,12 +232,32 @@ export class AtlasRenderer {
     if (old) this.gl.deleteTexture(old)
     this.atlases.delete(key)
     this.atlases.set(key, this.texture(img, this.gl.NEAREST))
-    while (this.atlases.size > MAX_ATLASES) {
-      const [oldest, tex] = this.atlases.entries().next().value as [string, WebGLTexture]
-      if (oldest === this.current?.key) break
-      this.gl.deleteTexture(tex)
-      this.atlases.delete(oldest)
+    const { width, height } = img as { width: number; height: number }
+    this.atlasPixels.set(key, width * height)
+    this.trim(key)
+  }
+
+  /** Frees the oldest atlases over the budget, never `keep` or the one being drawn. */
+  private trim(keep: string): void {
+    for (const old of [...this.atlases.keys()]) {
+      if (this.residentPixels <= this.budgetPixels) break
+      if (old === keep || old === this.current?.key) continue
+      this.gl.deleteTexture(this.atlases.get(old)!)
+      this.atlases.delete(old)
+      this.atlasPixels.delete(old)
     }
+  }
+
+  /** Atlas pixels on the GPU now (4 bytes each). */
+  get residentPixels(): number {
+    let n = 0
+    for (const v of this.atlasPixels.values()) n += v
+    return n
+  }
+
+  /** Keys of the atlases on the GPU, oldest first. */
+  get residentAtlases(): string[] {
+    return [...this.atlases.keys()]
   }
 
   /** Selects the atlas to draw; the canvas gets the tile size in pixels. */
@@ -237,6 +269,7 @@ export class AtlasRenderer {
     this.atlases.delete(key)
     this.atlases.set(key, tex)
     this.current = { key, size }
+    this.trim(key)
     if (this.canvas.width !== size) this.canvas.width = size
     if (this.canvas.height !== size) this.canvas.height = size
     gl.viewport(0, 0, size, size)
@@ -278,6 +311,7 @@ export class AtlasRenderer {
       if (this.program) this.gl.deleteProgram(this.program)
     }
     this.atlases.clear()
+    this.atlasPixels.clear()
     this.lut = null
     this.current = null
   }
