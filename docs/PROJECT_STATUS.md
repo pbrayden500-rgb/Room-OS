@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-13 |
-| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) was **approved by the owner on 2026-12-13** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`); not merged into `main`. Physical deployment has **not** started |
+| Last updated | 2026-12-14 |
+| Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) was **approved by the owner on 2026-12-13** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`) and **merged into `main` on 2026-12-14** (fast-forward, owner approval). Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
 | Working branch | `phase-5/room-integration` (from `phase-5/lan-simplification` at `5f544c2`) |
 | `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
@@ -34,12 +34,12 @@
 |---|---|---|
 | `main` | `37d8e3b` (approved 3A) | Stable. Merges need explicit owner approval |
 | `claude/room-os-init-2agltn` | `37d8e3b` | Original 3A branch, preserved unchanged (currently GitHub's default) |
-| `phase-3b/design` | `d138498` | Approved Phase 3B work. **Not merged** |
-| `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **Not merged** |
-| `phase-5/backend` | `0efc58c` | Phase 5 work. **Not merged** |
-| `phase-5/ui-refinement` | `1d35f8e` | Owner's targeted UI refinement (approved 2026-12-09). **Not merged** |
-| `phase-5/lan-simplification` | `5f544c2` | PIN and sign-in removed from the backend, local-network access, minor UI refinements, Pi prep. **Not merged** |
-| `phase-5/room-integration` | `5f544c2` + this work | B13 bedroom visualization, WebGL compositor, nine zones, Settings → Room view. **Not merged** |
+| `phase-3b/design` | `d138498` | Approved Phase 3B work. **In `main`** since the 2026-12-14 merge |
+| `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **In `main`** since the 2026-12-14 merge |
+| `phase-5/backend` | `0efc58c` | Phase 5 work. **In `main`** since the 2026-12-14 merge |
+| `phase-5/ui-refinement` | `1d35f8e` | Owner's targeted UI refinement (approved 2026-12-09). **In `main`** since the 2026-12-14 merge |
+| `phase-5/lan-simplification` | `5f544c2` | PIN and sign-in removed from the backend, local-network access, minor UI refinements, Pi prep. **In `main`** since the 2026-12-14 merge |
+| `phase-5/room-integration` | `5f544c2` + this work | B13 bedroom visualization, WebGL compositor, nine zones, Settings → Room view. **Merged into `main` 2026-12-14** (fast-forward; includes `phase-5/lan-simplification` and `phase-5/ui-refinement`) |
 
 ## 3. Approved decisions (Phase 3B directive)
 
@@ -133,3 +133,4 @@ Still awaiting approval: the 3B design system, wireframes and specifications as 
 | 2026-12-09 | **Targeted UI refinement** (owner request) on `phase-5/ui-refinement`: Home reduced to a larger room view, master power and light rows with brightness sliders; climate in the top bar; PIN, sign-in, setup and More removed; diagnostics and appearance moved into Settings; battery and admin features deferred. Backend paused. **Awaiting review** |
 | 2026-12-09 | **UI refinement approved.** **Local-network simplification** on `phase-5/lan-simplification`: PIN, sign-in, sessions, setup, reset and update-apply removed from the backend (contract 0.4.0, Argon2 dependency dropped); local-network checks (client address, Host, Origin, JSON) replace sign-in; shorter light names; slider grip; technical details collapsed; effects only where declared; Pi env and systemd drafts for home-network access. **Awaiting review**; physical deployment not started |
 | 2026-12-13 | **Bedroom visualization integration** on `phase-5/room-integration`: B13 package drawn by the ported Dashboard WebGL compositor (Room and Posters views), nine zones L01–L09 (L10/L11 retired), Settings → Room view, private package installer and local preview, picture check 16/16 against the Blender references, backend shutdown-hang fix. **Approved by the owner (2026-12-13)**; not merged; physical deployment not started |
+| 2026-12-14 | Owner approved merging: `main` fast-forwarded to `phase-5/room-integration` (`3ad9703`), which also brings in the UI refinement and local-network simplification. Physical deployment not started |

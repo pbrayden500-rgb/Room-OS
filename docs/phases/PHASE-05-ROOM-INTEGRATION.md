@@ -6,7 +6,8 @@ Integration"). Scope: put the finished Blender visualization (B13) and the Dashb
 WebGL compositor into the existing app. No redesign and no hardware work.
 
 **Status: approved by the owner on 2026-12-13** (Milestones A–E, including the backend
-shutdown fix). Not merged into `main`; physical deployment not started.
+shutdown fix). Merged into `main` on 2026-12-14 (fast-forward, owner approval); physical deployment not
+started.
 
 ## Milestone A: inspection (2026-12-13)
 
