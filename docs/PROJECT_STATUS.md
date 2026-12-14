@@ -32,7 +32,7 @@
 
 | Branch | Points at | Purpose |
 |---|---|---|
-| `main` | `37d8e3b` (approved 3A) | Stable. Merges need explicit owner approval |
+| `main` | `phase-5/room-integration` (merged 2026-12-14) | Stable. Merges need explicit owner approval |
 | `claude/room-os-init-2agltn` | `37d8e3b` | Original 3A branch, preserved unchanged (currently GitHub's default) |
 | `phase-3b/design` | `d138498` | Approved Phase 3B work. **In `main`** since the 2026-12-14 merge |
 | `phase-4/prototype` | `a50b04f` | Approved Phase 4 work. **In `main`** since the 2026-12-14 merge |
