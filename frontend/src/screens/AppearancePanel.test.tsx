@@ -70,17 +70,16 @@ describe('Settings › Appearance', () => {
     expect(screen.queryByRole('switch', { name: 'Greeting' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'Home widget' })).toBeNull()
     expect(screen.queryByText(/Scenes on Home/)).toBeNull()
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Start with' })).getByRole('button', {
-        name: 'List',
-      }),
-    )
+    // Home's room is a picture only: no options that only changed tapping it.
+    expect(screen.queryByRole('group', { name: 'Start with' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Light markers' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Press and hold to switch' })).toBeNull()
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Room drawing' })).getByRole('button', {
         name: 'Static',
       }),
     )
-    expect(usePrefs.getState()).toMatchObject({ roomView: 'list', roomQuality: 'static' })
+    expect(usePrefs.getState()).toMatchObject({ roomQuality: 'static' })
   })
 
   it('resets this screen’s preferences only after confirmation', async () => {

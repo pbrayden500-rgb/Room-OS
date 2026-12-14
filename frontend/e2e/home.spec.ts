@@ -49,19 +49,16 @@ test.describe('home light controls', () => {
     await expect(slider).toHaveAttribute('aria-valuenow', String(now))
   })
 
-  test('tapping a light in the room opens its controls', async ({ page }) => {
+  test('the room is a picture only; a light opens from its name in the list', async ({ page }) => {
     await openApp(page, '/', { query: 'room=placeholder' })
-    // On small rooms nearby lights merge into a cluster, so use the Under-bed LED strip's own hotspot
-    // where it has one and otherwise any single-light hotspot.
-    const own = page.locator('.hotspot[data-device="L06"]')
-    const hotspot = (await own.count()) ? own : page.locator('.hotspot[data-device]').first()
-    const id = (await hotspot.getAttribute('data-device'))!
-    const name = (await page.locator(`.lc-row[data-device="${id}"] .lc-row__title`).textContent())!
-    await hotspot.click()
-    const sheet = page.getByRole('dialog', { name })
+    await expect(page.locator('.room-light').first()).toBeAttached()
+    await expect(page.locator('.home__room .hotspot')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Show list of lights' })).toHaveCount(0)
+    await page.locator('.lc-row[data-device="L06"] .lc-row__name').click()
+    const sheet = page.getByRole('dialog', { name: 'Under-bed LED strip' })
     await expect(sheet).toBeVisible()
     await expect(sheet.getByRole('slider', { name: 'Brightness' })).toBeVisible()
-    if (id === 'L06') await expect(sheet.getByText(/^Colour$/)).toBeVisible()
+    await expect(sheet.getByText(/^Colour$/)).toBeVisible()
   })
 
   test('light rows are large enough to touch and nothing overflows', async ({ page }) => {

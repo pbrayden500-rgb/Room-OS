@@ -1,6 +1,8 @@
 /**
  * Settings › Appearance (was Customize, CU-01): accent, motion, accessibility and
- * room-view preferences for this screen. Every choice applies at once. The room artwork
+ * room-view preferences for this screen. Every choice applies at once. Home's room is a
+ * picture only (2026-12-14), so the marker, start-with-list and press-and-hold options were
+ * removed; their stored values are kept so saved preferences still load. The room artwork
  * editor waits for the owner's Blender model (M7 note in the devlog).
  */
 import { Check } from 'lucide-react'
@@ -11,10 +13,8 @@ import {
   usePrefs,
   type Accent,
   type DayNight,
-  type HotspotMode,
   type MotionPref,
   type RoomQuality,
-  type RoomViewMode,
 } from '../state/prefs'
 import { confirmAction } from '../state/ui'
 
@@ -67,32 +67,9 @@ export function AppearancePanel() {
                 onChange={(highContrast) => set({ highContrast })}
               />
             </Row>
-            <Row label="Light markers on the room" hint="The touch areas always work">
-              <Choice<HotspotMode>
-                label="Light markers"
-                value={prefs.hotspotMode}
-                options={[
-                  { value: 'always', label: 'Always' },
-                  { value: 'selected', label: 'Selected' },
-                  { value: 'hidden', label: 'Hidden' },
-                ]}
-                onChange={(hotspotMode) => set({ hotspotMode })}
-              />
-            </Row>
           </Section>
 
           <Section title="Room view">
-            <Row label="Start with">
-              <Choice<RoomViewMode>
-                label="Start with"
-                value={prefs.roomView}
-                options={[
-                  { value: 'room', label: 'Room image' },
-                  { value: 'list', label: 'List' },
-                ]}
-                onChange={(roomView) => set({ roomView })}
-              />
-            </Row>
             <Row label="Day or night image" hint="Auto follows sunrise and sunset">
               <Choice<DayNight>
                 label="Day or night image"
@@ -103,16 +80,6 @@ export function AppearancePanel() {
                   { value: 'night', label: 'Night' },
                 ]}
                 onChange={(dayNight) => set({ dayNight })}
-              />
-            </Row>
-            <Row
-              label="Press and hold a light to switch it"
-              hint="A short tap always opens its controls"
-            >
-              <Toggle
-                label="Press and hold to switch"
-                on={prefs.longPressToggle}
-                onChange={(longPressToggle) => set({ longPressToggle })}
               />
             </Row>
             <Row label="Drawing" hint="Static redraws only on changes (lightest on the Pi)">

@@ -65,6 +65,7 @@ export function RoomView({
   className = '',
   label = 'Room view',
   previewStates,
+  displayOnly = false,
 }: {
   selectedId: string | null
   onOpen: (deviceId: string) => void
@@ -75,6 +76,11 @@ export function RoomView({
    * sent: long-press toggling and the list view are off in preview.
    */
   previewStates?: Record<string, DeviceState>
+  /**
+   * A picture only (Home): nothing in the room can be tapped, and there is no list toggle,
+   * because the lights are controlled from the list beside it.
+   */
+  displayOnly?: boolean
 }) {
   const room = useRoom((s) => s.room)
   const devices = useRoom((s) => s.devices)
@@ -101,7 +107,7 @@ export function RoomView({
 
   if (!room || !viewpoint) return null
   const art = viewpoint.artwork
-  const showList = (!preview && prefs.roomView === 'list') || failed !== null
+  const showList = (!preview && !displayOnly && prefs.roomView === 'list') || failed !== null
   const fit = computeFit({
     containerW: size.width,
     containerH: size.height,
@@ -166,6 +172,7 @@ export function RoomView({
             onViewChange={(id) => prefs.set({ viewpointId: id })}
             previewStates={previewStates}
             targetSize={hotspotTarget(mode)}
+            displayOnly={displayOnly}
           />
         </div>
       ) : (
@@ -203,17 +210,19 @@ export function RoomView({
                   />
                 </div>
               </div>
-              <HotspotLayer
-                viewpoint={viewpoint}
-                fit={fit}
-                looks={looks}
-                names={names}
-                selectedId={selectedId}
-                mode={prefs.hotspotMode}
-                targetSize={hotspotTarget(mode)}
-                onOpen={onOpen}
-                onToggle={prefs.longPressToggle && !preview ? onToggle : undefined}
-              />
+              {displayOnly ? null : (
+                <HotspotLayer
+                  viewpoint={viewpoint}
+                  fit={fit}
+                  looks={looks}
+                  names={names}
+                  selectedId={selectedId}
+                  mode={prefs.hotspotMode}
+                  targetSize={hotspotTarget(mode)}
+                  onOpen={onOpen}
+                  onToggle={prefs.longPressToggle && !preview ? onToggle : undefined}
+                />
+              )}
             </>
           ) : null}
         </div>
@@ -263,7 +272,7 @@ export function RoomView({
             ))}
           </div>
         ) : null}
-        {preview ? null : (
+        {preview || (displayOnly && failed === null) ? null : (
           <button
             type="button"
             className="btn btn--icon btn--glass"

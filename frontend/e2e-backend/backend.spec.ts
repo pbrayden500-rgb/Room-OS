@@ -157,7 +157,7 @@ test('the phone and the panel share one light state across both room views', asy
     ]) {
       const tag = p.locator(`.lit-tag[data-zone="${id}"]`)
       if (!/lit-tag--unknown/.test((await tag.getAttribute('class')) ?? '')) continue
-      await tag.click()
+      await p.locator(`.lc-row[data-device="${id}"] .lc-row__name`).click()
       const sheet = p.getByRole('dialog', { name })
       await sheet.getByRole('button', { name: 'It is off' }).click()
       await sheet.getByRole('button', { name: 'Close', exact: true }).click()

@@ -62,9 +62,9 @@ test.describe('devices and controls', () => {
     await expect(sheet.getByRole('switch')).toHaveAttribute('aria-checked', 'false')
   })
 
-  test('a hotspot on Home opens the same sheet', async ({ page }) => {
-    await openApp(page, '/', { query: 'room=placeholder' })
-    await page.locator('.hotspot[data-device]').first().click()
+  test('a light name on Home opens the same sheet', async ({ page }) => {
+    await openApp(page, '/')
+    await page.locator('.lc-row__name').first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()

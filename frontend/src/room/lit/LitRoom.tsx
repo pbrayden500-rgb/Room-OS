@@ -64,6 +64,11 @@ export interface LitRoomProps {
   targetSize: number
   animate: boolean
   onStatus?: (s: LitRenderStatus) => void
+  /**
+   * A picture only (Home): labels and state are shown, nothing in the room can be tapped or
+   * focused. The lights are controlled from the list beside it.
+   */
+  displayOnly?: boolean
 }
 
 const DOT_HIT = 24 / 480 // the Dashboard's marker tap radius, in normalized units
@@ -328,14 +333,15 @@ export function LitRoom(p: LitRoomProps) {
   const staticSrc = `${p.base}/${p.view}/static.png`
   const showCanvas = mode === 'webgl' && readyKey === key
   const t = p.targetSize
-  const targets = placeTargets(interactive, zonesInView, box, t)
+  const still = Boolean(p.displayOnly)
+  const targets = still ? [] : placeTargets(interactive, zonesInView, box, t)
   // Below this the poster group would cover the room: the Posters view button remains.
   const showGroup = box >= 300
   const group = p.pkg.poster_group
 
   return (
     <div
-      className="lit-room"
+      className={`lit-room${still ? ' lit-room--display' : ''}`}
       ref={(el) => {
         sizeRef(el)
         rootRef.current = el
@@ -347,8 +353,14 @@ export function LitRoom(p: LitRoomProps) {
         <div
           className="lit-room__frame"
           style={{ width: box, height: box }}
-          onPointerUp={onPointerUp}
+          onPointerUp={still ? undefined : onPointerUp}
           data-size={size ?? undefined}
+          {...(still
+            ? {
+                role: 'img',
+                'aria-label': 'Picture of the room. Change the lights in the list.',
+              }
+            : {})}
         >
           <canvas
             ref={attachCanvas}
@@ -402,23 +414,34 @@ export function LitRoom(p: LitRoomProps) {
                 const v = zonesInView[z]
                 if (!v?.label_norm || !p.marks[z].mapped) return null
                 const mark = p.marks[z]
-                return (
+                const cls = `lit-tag lit-tag--${mark.status}${p.selected.has(z) ? ' is-selected' : ''}`
+                const style = {
+                  left: v.label_norm[0] * box,
+                  top: v.label_norm[1] * box,
+                  minHeight: Math.min(t, 44),
+                }
+                const body = (
+                  <>
+                    <span className="lit-tag__dot" style={{ background: markFill(mark) }} />
+                    <span className="lit-tag__id">{z}</span>{' '}
+                    <span className="lit-tag__state">{stateWord(mark)}</span>
+                  </>
+                )
+                return still ? (
+                  <span key={z} className={cls} style={style} data-zone={z}>
+                    {body}
+                  </span>
+                ) : (
                   <button
                     key={z}
                     type="button"
-                    className={`lit-tag lit-tag--${mark.status}${p.selected.has(z) ? ' is-selected' : ''}`}
-                    style={{
-                      left: v.label_norm[0] * box,
-                      top: v.label_norm[1] * box,
-                      minHeight: Math.min(t, 44),
-                    }}
+                    className={cls}
+                    style={style}
                     onClick={() => p.onSelect(z)}
                     aria-label={`${z} ${stateWord(mark)}: ${mark.name}, ${mark.text}`}
                     data-zone={z}
                   >
-                    <span className="lit-tag__dot" style={{ background: markFill(mark) }} />
-                    <span className="lit-tag__id">{z}</span>{' '}
-                    <span className="lit-tag__state">{stateWord(mark)}</span>
+                    {body}
                   </button>
                 )
               })
@@ -453,28 +476,44 @@ export function LitRoom(p: LitRoomProps) {
           group.order_left_to_right.every((z) => p.marks[z]) ? (
             <div
               className={`lit-group${box < 440 ? ' lit-group--compact' : ''}`}
-              role="group"
-              aria-label={`${group.title}, ${group.subtitle}`}
+              {...(still
+                ? {}
+                : { role: 'group', 'aria-label': `${group.title}, ${group.subtitle}` })}
             >
-              <button
-                type="button"
-                className="lit-group__head"
-                onClick={() =>
-                  p.onOpenView(group.opens_view === 'poster_wall' ? 'poster_wall' : 'main_iso')
-                }
-              >
-                <span className="lit-group__title">{group.title}</span>
-                <ChevronRight aria-hidden="true" />
-                <span className="sr-only">: show the poster view</span>
-              </button>
+              {still ? (
+                <div className="lit-group__head">
+                  <span className="lit-group__title">{group.title}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="lit-group__head"
+                  onClick={() =>
+                    p.onOpenView(group.opens_view === 'poster_wall' ? 'poster_wall' : 'main_iso')
+                  }
+                >
+                  <span className="lit-group__title">{group.title}</span>
+                  <ChevronRight aria-hidden="true" />
+                  <span className="sr-only">: show the poster view</span>
+                </button>
+              )}
               <div className="lit-group__lights">
                 {group.order_left_to_right.map((z) => {
                   const mark = p.marks[z]
+                  const cls = `lit-group__light lit-group__light--${mark.status}${p.selected.has(z) ? ' is-selected' : ''}`
+                  if (still)
+                    return (
+                      <span key={z} className={cls} data-zone={z}>
+                        <span className="lit-group__dot" style={{ background: markFill(mark) }} />
+                        <span className="lit-group__id">{z}</span>{' '}
+                        <span className="lit-group__pos">{group.position_labels[z] ?? ''}</span>
+                      </span>
+                    )
                   return (
                     <button
                       key={z}
                       type="button"
-                      className={`lit-group__light lit-group__light--${mark.status}${p.selected.has(z) ? ' is-selected' : ''}`}
+                      className={cls}
                       onClick={() => p.onSelect(z)}
                       disabled={!mark.mapped}
                       aria-label={`${z} ${group.position_labels[z] ?? ''}: ${mark.name}, ${mark.text}`}

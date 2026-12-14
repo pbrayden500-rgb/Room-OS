@@ -106,34 +106,52 @@ test.describe('lit bedroom room view', () => {
     expect(diff.over8).toBeLessThanOrEqual(0.001)
   })
 
-  test('a status marker opens the light it shows', async ({ page }) => {
+  test("Home's room is a picture only: tapping it does nothing", async ({ page }) => {
     await openApp(page, '/')
+    await drawn(page)
+    const frame = page.locator('.lit-room__frame')
+    await expect(frame).toHaveAttribute('role', 'img')
+    // Nothing inside the picture can be tapped or focused, and there is no list toggle.
+    await expect(frame.locator('button, [tabindex]')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Show list of lights' })).toHaveCount(0)
+    const [mx, my] = main.L02!.marker!.anchor_norm as [number, number]
+    await tapAt(page, mx, my)
+    const [hx, hy] = pkg.views.main_iso.zones.L06.hotspot_norm as [number, number]
+    await tapAt(page, hx, hy)
+    await page.locator('.lit-group__light[data-zone="L09"]').click({ force: true })
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // The labels are still there, and the list beside it opens the lights.
+    await expect(page.locator('.lit-mark text', { hasText: 'L02' })).toHaveCount(1)
+    await page.getByRole('button', { name: /^Suspended desk light.*More controls$/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Suspended desk light' })).toBeVisible()
+  })
+
+  test('in the scene editor a status marker or the hit mask picks the light', async ({ page }) => {
+    await openApp(page, '/scenes/new')
     await drawn(page)
     const [x, y] = main.L02!.marker!.anchor_norm as [number, number]
     await tapAt(page, x, y)
-    const sheet = page.getByRole('dialog', { name: 'Suspended desk light' })
-    await expect(sheet).toBeVisible()
-    await expect(sheet.getByRole('slider', { name: 'Brightness' })).toBeVisible()
+    await expect(page.locator('.se-row.is-selected')).toContainText('Suspended desk light')
+    const [hx, hy] = pkg.views.main_iso.zones.L06.hotspot_norm as [number, number]
+    await tapAt(page, hx, hy)
+    await expect(page.locator('.se-row.is-selected')).toContainText('Under-bed LED strip')
   })
 
-  test('the hit mask selects the under-bed strip', async ({ page }) => {
-    await openApp(page, '/')
-    await drawn(page)
-    const [x, y] = pkg.views.main_iso.zones.L06.hotspot_norm as [number, number]
-    await tapAt(page, x, y)
-    await expect(page.getByRole('dialog', { name: 'Under-bed LED strip' })).toBeVisible()
-  })
-
-  test('every light in view can be reached from the keyboard', async ({ page }) => {
-    await openApp(page, '/')
+  test('in the scene editor every light in view can be reached from the keyboard', async ({
+    page,
+  }) => {
+    await openApp(page, '/scenes/new')
     await drawn(page)
     const zones = await page
       .locator('.lit-hotspot')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-zone')))
-    expect(zones.sort()).toEqual(['L01', 'L02', 'L03', 'L04', 'L05', 'L06'])
-    await page.locator('.lit-hotspot[data-zone="L05"]').focus()
+    // A small preview drops a target that sits too close to another (L05 beside L06); the
+    // editor's list beside it still reaches every light.
+    expect(zones.every((z) => ['L01', 'L02', 'L03', 'L04', 'L05', 'L06'].includes(z!))).toBe(true)
+    expect(zones).toEqual(expect.arrayContaining(['L01', 'L02', 'L03', 'L04', 'L06']))
+    await page.locator('.lit-hotspot[data-zone="L06"]').focus()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('dialog', { name: 'Monitor LED bars' })).toBeVisible()
+    await expect(page.locator('.se-row.is-selected')).toContainText('Under-bed LED strip')
   })
 
   test('the main view groups the poster lights left to right and has no poster markers', async ({
@@ -141,14 +159,11 @@ test.describe('lit bedroom room view', () => {
   }) => {
     await openApp(page, '/')
     await drawn(page)
-    const group = page.getByRole('group', { name: /^Poster wall/ })
-    const ids = await group
-      .locator('.lit-group__light')
+    const ids = await page
+      .locator('.lit-group .lit-group__light')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-zone')))
     expect(ids).toEqual(['L09', 'L08', 'L07'])
     await expect(page.locator('.lit-mark text', { hasText: /L0[789]/ })).toHaveCount(0)
-    await group.getByRole('button', { name: /^L09 Left/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Left poster light' })).toBeVisible()
   })
 
   test('the poster view shows L09, L08, L07 from left to right and keeps the state', async ({
@@ -156,7 +171,7 @@ test.describe('lit bedroom room view', () => {
   }) => {
     await openApp(page, '/')
     await drawn(page)
-    await page.getByRole('button', { name: /^Poster wall/ }).click()
+    await page.getByRole('button', { name: 'Posters', exact: true }).click()
     await expect(page.locator('.lit-room')).toHaveAttribute('data-view-id', 'poster_wall')
     await drawn(page)
     const xs: Record<string, number> = {}
@@ -165,11 +180,8 @@ test.describe('lit bedroom room view', () => {
     }
     expect(xs.L09).toBeLessThan(xs.L08!)
     expect(xs.L08).toBeLessThan(xs.L07!)
-    // Switch the middle poster off here; the room view shows the same state.
-    await page.locator('.lit-tag[data-zone="L08"]').click()
-    const sheet = page.getByRole('dialog', { name: 'Middle poster light' })
-    await sheet.getByRole('switch').click()
-    await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+    // Switch the middle poster off in the list; the picture shows the same state.
+    await page.locator('.lc-row[data-device="L08"]').getByRole('switch').click()
     await expect(page.locator('.lit-tag[data-zone="L08"]')).toHaveClass(/lit-tag--off/)
     await page.getByRole('button', { name: 'Room', exact: true }).click()
     await expect(page.locator('.lit-group__light[data-zone="L08"]')).toHaveClass(

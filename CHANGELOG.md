@@ -5,6 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed — Home's room is a picture only (owner request 2026-12-14; branch `phase-5/room-integration`, awaiting review)
+
+- The room on Home now only **shows** the room: its labels (L01–L04 markers, the poster group, the poster tags) and the lights' state are drawn as before, but nothing in it can be tapped or focused. Every control is in the list on the right; a light's name there opens its sheet. The Room/Posters switch stays. The scene editor's preview keeps tapping to pick a light.
+- Home no longer has a room/list toggle (the list is always beside the room).
+- Settings → Appearance: removed "Light markers on the room", "Start with" (room or list) and "Press and hold a light to switch it", which only changed tapping Home's room. Saved values are kept, so old preferences still load.
+- Fixed: without WebGL, the "lighting is not shown" note covered the Poster wall box.
+
 ### Added — Bedroom visualization integration (owner request 2026-12-13; branch `phase-5/room-integration`, approved by the owner 2026-12-13)
 
 - **The B13 bedroom on Home.** The owner's Blender visualization is drawn by a TypeScript port of the Dashboard's WebGL compositor (`frontend/src/room/lit/`): RGBE atlas (ambient, L01–L09, alpha), combined in linear Rec.709 as ambient + Σ on · brightness · colour · pass, then the AgX "Medium High Contrast" lookup. No glow overlays, no Three.js. Two views: **Room** (`main_iso`, default) and **Posters** (`poster_wall`).

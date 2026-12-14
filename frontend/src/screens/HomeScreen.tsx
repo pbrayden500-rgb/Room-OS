@@ -1,8 +1,9 @@
 /**
  * Home (H-01): the room and its lights, nothing else. The room view is the dominant
  * element; the right column holds master power and one row per light (name, brightness
- * slider, power). Tapping a light in the room or its name opens the light's sheet with
- * colour and white. Scenes live on the Scenes tab. No scrolling on the panel at standard
+ * slider, power). The room is a picture only (owner request 2026-12-14): it shows the lights'
+ * state, and every control is in the list; tapping a light's name opens its sheet with colour
+ * and white. Scenes live on the Scenes tab. No scrolling on the panel at standard
  * text size; phones in portrait stack the room above the list and scroll.
  */
 import { useLayout } from '../app/LayoutContext'
@@ -31,7 +32,7 @@ export function HomeScreen() {
         <h1 className="sr-only">Home</h1>
       )}
       <div className="home__grid">
-        <RoomView selectedId={selected} onOpen={open} className="home__room" />
+        <RoomView selectedId={selected} onOpen={open} className="home__room" displayOnly />
         <div className="home__side">
           <MasterPower bar className="home__master" />
           <LightControls selectedId={selected} onOpen={open} className="home__lights" />

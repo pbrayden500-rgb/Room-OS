@@ -42,6 +42,7 @@ export function LitRoomPanel({
   onViewChange,
   previewStates,
   targetSize,
+  displayOnly = false,
 }: {
   room: RoomManifest
   viewId: string
@@ -51,6 +52,7 @@ export function LitRoomPanel({
   onViewChange: (id: ViewId) => void
   previewStates?: Record<string, DeviceState>
   targetSize: number
+  displayOnly?: boolean
 }) {
   const base = room.lighting ? resolveAsset(room.lighting.package) : null
   const load = useLightingPackage(base)
@@ -117,6 +119,7 @@ export function LitRoomPanel({
       onOpenView={onViewChange}
       ceilingGuide={ceilingGuide}
       targetSize={targetSize}
+      displayOnly={displayOnly}
       animate={quality !== 'static' && !reducedMotion}
       onStatus={(s) => {
         lastLitStatus = s

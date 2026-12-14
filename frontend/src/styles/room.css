@@ -872,6 +872,19 @@
   font-weight: var(--fw-medium);
 }
 
+/* Home's room is a picture only: its labels look the same but do not react. */
+.lit-room--display .lit-room__frame,
+.lit-room--display .lit-tag,
+.lit-room--display .lit-group__head,
+.lit-room--display .lit-group__light {
+  cursor: default;
+}
+
+/* The "lighting is not shown" note runs across the top: keep the poster group below it. */
+.lit-room[data-render='static'] .lit-group {
+  top: calc(2% + var(--sp-6));
+}
+
 /* main view: poster lights as a group in the empty top-right corner, outside the room */
 .lit-group {
   position: absolute;

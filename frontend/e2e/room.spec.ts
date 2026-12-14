@@ -3,6 +3,8 @@ import { MIN_TARGET } from './viewports'
 import { layoutMode, openApp } from './fixtures'
 import manifest from '../src/room/placeholder-room.json' with { type: 'json' }
 
+/** Home's room is a picture only; the scene editor's room still picks lights. */
+const EDITOR = '/scenes/new'
 const front = manifest.viewpoints.find((v) => v.id === 'front')!
 const bedSpot = front.hotspots.find((h) => h.deviceId === 'L06')!
 
@@ -25,22 +27,6 @@ async function alignment(page: Page) {
     })
   }
   return out
-}
-
-/** A device with its own hotspot and a known on/off state. */
-async function singleKnownDevice(page: Page): Promise<string> {
-  const spots = page.locator('.hotspot[data-device]')
-  for (let i = 0; i < (await spots.count()); i++) {
-    const label = (await spots.nth(i).getAttribute('aria-label')) ?? ''
-    if (/, (on|off)\b/.test(label)) return (await spots.nth(i).getAttribute('data-device'))!
-  }
-  throw new Error('no single hotspot with a known state')
-}
-
-/** "on" or "off", read from the hotspot's accessible name. */
-async function shownPower(page: Page, id: string): Promise<string> {
-  const label = (await page.locator(`.hotspot[data-device="${id}"]`).getAttribute('aria-label'))!
-  return /, on\b/.test(label) ? 'on' : 'off'
 }
 
 /** These tests cover the CSS-layer room (a manifest without a lighting package). */
@@ -66,7 +52,7 @@ test.describe('room view', () => {
   })
 
   test('hotspot touch targets meet the minimum size and stay inside the view', async ({ page }) => {
-    await openApp(page, '/', PLACEHOLDER)
+    await openApp(page, EDITOR, PLACEHOLDER)
     const min = MIN_TARGET[await layoutMode(page)] ?? 40
     const canvas = (await page.locator('.room-view__canvas').boundingBox())!
     const spots = page.locator('.hotspot')
@@ -83,7 +69,7 @@ test.describe('room view', () => {
   })
 
   test('hotspots stay aligned with the artwork when the window is resized', async ({ page }) => {
-    await openApp(page, '/', PLACEHOLDER)
+    await openApp(page, EDITOR, PLACEHOLDER)
     for (const a of await alignment(page)) {
       expect(a.dx, a.id).toBeLessThanOrEqual(1.5)
       expect(a.dy, a.id).toBeLessThanOrEqual(1.5)
@@ -100,36 +86,13 @@ test.describe('room view', () => {
     }
   })
 
-  test('tapping a hotspot selects the light and opens its controls', async ({ page }) => {
-    await openApp(page, '/', PLACEHOLDER)
-    const id = await singleKnownDevice(page)
-    const spot = page.locator(`.hotspot[data-device="${id}"]`)
+  test('in the scene editor, tapping a hotspot picks the light', async ({ page }) => {
+    await openApp(page, EDITOR, PLACEHOLDER)
+    const spot = page.locator('.hotspot[data-device]').first()
     const name = (await spot.getAttribute('aria-label'))!.split(',')[0]!
     await spot.click()
     await expect(spot).toHaveAttribute('aria-current', 'true')
-    await expect(page.getByRole('dialog', { name })).toBeVisible()
-  })
-
-  test('long-press on a hotspot toggles the light; a short tap does not', async ({ page }) => {
-    await openApp(page, '/', PLACEHOLDER)
-    const id = await singleKnownDevice(page)
-    const before = await shownPower(page, id)
-    const after = before === 'on' ? 'off' : 'on'
-    const b = (await page.locator(`.hotspot[data-device="${id}"]`).boundingBox())!
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-    await page.mouse.down()
-    await page.waitForTimeout(200)
-    await page.mouse.up()
-    expect(await shownPower(page, id)).toBe(before)
-    // A short tap opens the light's sheet; close it before pressing again.
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toBeHidden()
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
-    await page.mouse.down()
-    await page.waitForTimeout(800)
-    await page.mouse.up()
-    await expect.poll(() => shownPower(page, id)).toBe(after)
+    await expect(page.locator('.se-row.is-selected')).toContainText(name)
   })
 
   test('crowded hotspots merge into a cluster with a picker', async ({ page }, info) => {
@@ -137,7 +100,7 @@ test.describe('room view', () => {
       info.project.name === 'desktop',
       'The desktop room view is large enough for every hotspot',
     )
-    await openApp(page, '/', PLACEHOLDER)
+    await openApp(page, EDITOR, PLACEHOLDER)
     const cluster = page.locator('.hotspot--cluster').first()
     await expect(cluster).toBeVisible()
     await cluster.click()

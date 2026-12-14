@@ -204,6 +204,7 @@ State never relies on colour alone: each state also differs in ring pattern or g
 - The name label is shown only for the selected light (a calm image); every name is in the list view.
 - **Clustering:** if two hotspot centres are closer than the minimum hit size on the current screen, they merge into a **cluster hotspot** showing a count ("4") and a summary label ("Ceiling · 2 on"). Tapping a cluster opens a small picker listing its lights. Clusters are recomputed on resize. The phone wireframe shows the four ceiling fixtures as one cluster (`phone-01-home.png`). `[PROPOSED]`
 - Label collision: when labels overlap, the selected light's label wins, then lights that are on, then by list order; hidden labels remain available through the list view.
+- **Update 2026-12-14 (owner request):** on Home the room is a **picture only**. It shows labels and state but has no tap, long-press or focus targets; every control is in the light list beside it. The behaviour below now applies only to the scene editor's preview (tap picks the light; no long-press there).
 - Tap behaviour: tap opens the device sheet (M4; in M3 it selects the light in the list). **Long-press (550 ms)** toggles power directly, with a progress ring; moving more than 10 px cancels it, a long-press never also counts as a tap, and a light whose state is unknown is never toggled (the sheet asks for on or off instead). Approved in the Phase 4 directive; can be turned off per screen.
 
 ## 7. Responsive fitting

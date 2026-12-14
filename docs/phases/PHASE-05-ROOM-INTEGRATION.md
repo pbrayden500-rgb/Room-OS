@@ -180,3 +180,18 @@ embedded in the hosted preview, which uses the synthetic package only.
   be `unknown` until corrected with "It is on / It is off".
 - Pi frame times, texture-size choice (960 vs 480) and context-loss behaviour under the real
   GPU driver are `[NEEDS-TEST]`.
+
+## Follow-up: Home's room is a picture only (owner request 2026-12-14)
+
+"Have the left preview just be a preview … you control everything from the right side."
+
+- `RoomView`/`LitRoomPanel`/`LitRoom` take `displayOnly`; Home sets it. The room keeps its markers,
+  poster group and poster tags (as plain labels) and the frame is one `role="img"` with a short
+  label. No pointer handler, no hotspots, no list toggle. Room/Posters stays.
+- The scene editor's preview is unchanged (tap or keyboard picks the light being edited).
+- Appearance: "Light markers on the room", "Start with" and "Press and hold a light to switch
+  it" removed (they only affected tapping Home's room); stored values kept.
+- Static mode: the poster group sits below the "lighting is not shown" note.
+- Tests: Home taps open nothing; scene-editor picking by marker, hit mask and keyboard; hotspot
+  geometry tests moved to the scene editor; press-and-hold test removed. Vitest 272/272,
+  Playwright 556 passed / 25 skipped, `e2e:backend` 7/7.
