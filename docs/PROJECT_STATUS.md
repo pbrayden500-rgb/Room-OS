@@ -6,7 +6,7 @@
 | Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) was **approved by the owner on 2026-12-13** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`) and **merged into `main` on 2026-12-14** (fast-forward, owner approval). Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
 | Working branch | `phase-5/room-integration` (from `phase-5/lan-simplification` at `5f544c2`) |
-| `main` branch | Exists, created from the approved 3A commit `37d8e3b`. Nothing from 3B is merged into it |
+| `main` branch | Holds all approved work through the bedroom visualization integration (fast-forwarded to `phase-5/room-integration` on 2026-12-14). GitHub's default branch is still `claude/room-os-init-2agltn` |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
 | Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled. The bedroom artwork is a **private** package installed outside Git (`docs/ROOM_ARTWORK_INTEGRATION.md` §0) |
 | Deployed | Nothing is deployed, on the Pi or publicly. A **private, owner-only Claude preview** (in-browser simulator, placeholder art) exists for the iPhone review |
