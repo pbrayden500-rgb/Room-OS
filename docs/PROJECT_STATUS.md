@@ -2,16 +2,37 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 |
+| Last updated | 2026-12-20 (owner-approved software freeze) |
 | Current phase | **Phase 5 — Production backend.** The UI refinement was **approved** (2026-12-09). The **local-network simplification** is complete (record `docs/phases/PHASE-05-LAN-SIMPLIFICATION.md`). The **bedroom visualization integration** (B13 Blender package + the Dashboard's WebGL compositor, nine zones L01–L09) was **approved by the owner on 2026-12-13** (record `docs/phases/PHASE-05-ROOM-INTEGRATION.md`) and **merged into `main` on 2026-12-14** (fast-forward, owner approval). Physical deployment has **not** started |
 | Next phase | Phase 6 — Raspberry Pi deployment (**not started**; needs explicit approval and the hardware) |
-| Working branch | `phase-5/room-integration` (from `phase-5/lan-simplification` at `5f544c2`) |
+| Working branch | `codex/pre-deployment-verification`, based on upstream `phase-5/room-integration` at `20d99d5` |
 | `main` branch | Holds all approved work through the bedroom visualization integration (fast-forwarded to `phase-5/room-integration` on 2026-12-14). GitHub's default branch is still `claude/room-os-init-2agltn` |
 | GitHub default branch | **Still `claude/room-os-init-2agltn`.** Changing it was refused from this environment (HTTP 403: repository settings writes are not permitted through the session proxy). The owner needs to switch it manually (§6) |
 | Application code | Backend service in `backend/` and frontend in `frontend/`. **Simulation only:** no real light is controlled. The bedroom artwork is a **private** package installed outside Git (`docs/ROOM_ARTWORK_INTEGRATION.md` §0) |
 | Deployed | Nothing is deployed, on the Pi or publicly. A **private, owner-only Claude preview** (in-browser simulator, placeholder art) exists for the iPhone review |
 
 ---
+
+## Local continuation — 2026-12-19
+
+**2026-12-20 finalization:** The owner approved the software results and authorized committing
+and pushing the development branch. The feature list is frozen. Two older tracked bedroom
+photos are removed from this branch and preserved as verified, ignored local copies. They remain
+in older history and unchanged branches. The installation bundle excludes all private artwork.
+See `docs/phases/SOFTWARE-FREEZE.md` for final regression/privacy checks and `deploy/PI_INSTALL.md`
+for exact beginner installation commands. Physical Pi installation, kiosk performance and actual
+lights remain untested. No main merge or public deployment. The existing preview database is preserved.
+
+The publication uses the authenticated GitHub connector to create a development commit with
+parent `20d99d5`; it does not replace upstream history with the independent local snapshot.
+All unrelated upstream files and existing branch heads are retained. Local snapshot commits are
+also retained. The publication receipt and final remote commit are supplied with the delivery.
+
+[VERIFIED] The authorized private GitHub repository contains `phase-5/room-integration` at `20d99d5ac785807a90cbb4e22d84351ddc21910b`. `main` is `6c1d4175a3d2ed928d1d449b0a25998201962136`, one commit behind it; the extra integration commit makes Home's room display-only. The default branch remains `claude/room-os-init-2agltn`. These source-head observations predate the owner-authorized development-branch publication; no main merge or deployment is included.
+
+The local source snapshot is tracked independently on `codex/local-preview`, without upstream Git history or a configured remote. `SOURCE_SNAPSHOT.json` records the source and file verification. The private B13/Dashboard package is installed locally. `Start ROOM OS.command` runs the existing React/FastAPI prototype on this Mac at `http://127.0.0.1:8780/`, with simulated lights, loopback-only access and a dedicated database. Home's display-only image and right-side controls are preserved.
+
+Instructions: `LOCAL_PREVIEW.md`. Current local validation: `docs/phases/LOCAL-PREVIEW-VERIFICATION.md`. Phase 6 and real hardware work remain unstarted.
 
 ## 1. Phase overview
 

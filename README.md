@@ -4,12 +4,18 @@
 
 ROOM OS brings seven existing lights (infrared, Bluetooth and proprietary 2.4 GHz RF devices) and future room accessories together in one calm, cinematic interface. It runs on a wall-powered touchscreen control centre, and the same server is reachable from phones, tablets and computers on the home network.
 
-> **Status: Phase 3 (Architecture and Design). 3A approved; 3B (design) delivered on `phase-3b/design`, awaiting approval.**
-> There is no application code yet. This repository holds the requirements, research, approved architecture, design system, wireframes and plans. Each phase starts only after explicit owner approval. See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
+> **Status: Phase 5 — working React/FastAPI prototype, all devices simulated.**
+
+Pre-deployment review: [functional verification and privacy findings](docs/phases/PRE-DEPLOYMENT-VERIFICATION.md).
+Owner-approved software freeze: [final checks and remaining limitations](docs/phases/SOFTWARE-FREEZE.md).
+Installation instructions: [Raspberry Pi setup and fullscreen kiosk](deploy/PI_INSTALL.md), still untested on hardware.
+> The B13 bedroom visualization, nine zones (L01–L09), scenes, routines and local service are implemented. Home's room is display-only; controls are in the light list. Private runtime artwork is installed separately and excluded from Git and builds. Two older photographs are removed from the development branch but remain in earlier history and unchanged branches. Physical deployment has not started. See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
+
+For this Mac's private local preview, see [`LOCAL_PREVIEW.md`](LOCAL_PREVIEW.md). Source provenance is recorded in [`SOURCE_SNAPSHOT.json`](SOURCE_SNAPSHOT.json).
 
 ---
 
-## What ROOM OS will do
+## Product roadmap (future items are outside the software freeze)
 
 - **Lighting:** per-device and whole-room control, brightness, colour, white temperature and RGBIC segments, shown only where the device really supports them.
 - **Scenes:** Gaming, Movie, Study, Relax, Sleep, Morning, plus scenes you create, edit, rename and delete.
@@ -55,10 +61,10 @@ room-os/
 │   ├── references/            ← PRIVATE reference images (never publish)
 │   └── phases/                ← per-phase implementation records
 ├── design/                    ← tokens, wireframes (HTML), rendered previews, placeholder art
-├── backend/                   ← (Phase 5) Python service — placeholder only
-├── frontend/                  ← (Phase 4) React/TypeScript app — placeholder only
-├── deploy/                    ← (Phase 6) Raspberry Pi install, systemd, kiosk — placeholder only
-├── config/                    ← example configuration and device profiles — placeholder only
+├── backend/                   ← FastAPI service, SQLite state, simulated adapters and tests
+├── frontend/                  ← React/TypeScript app, room renderer and tests
+├── deploy/                    ← Raspberry Pi preparation drafts; not installed
+├── config/                    ← simulated inventory and room manifests
 └── hardware/                  ← enclosure notes, IR/RF investigation records — placeholder only
 ```
 

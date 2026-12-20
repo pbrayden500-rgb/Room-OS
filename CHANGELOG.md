@@ -5,6 +5,28 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Finalized — Owner-approved software freeze (2026-12-20)
+
+- Removed the two older bedroom photographs from the development branch, keeping exact, ignored local copies. Added filename exclusions so copied versions remain ignored too. Earlier commits and other branches are preserved; this is not a history purge.
+- Reviewed the Pi setup and added beginner-ready copy, checksum, extraction, installation and kiosk commands. Private artwork is a separate local transfer. The code-only bundle excludes bedroom images and runtime data.
+- Re-ran final software regressions and recorded the release boundary in `docs/phases/SOFTWARE-FREEZE.md`. No interface, feature, adapter or dependency changes.
+- Owner authorized publication on `codex/pre-deployment-verification`, based on upstream `20d99d5`, preserving upstream ancestry and all unrelated files. No main merge, public deployment or physical installation is authorized by this cleanup.
+
+### Fixed and verified — Pre-deployment review (2026-12-20; local branch only)
+
+- Fixed the Pi environment example's empty allowed-network list, which rejected even the local kiosk. Added a regression test reproducing the problem and verifying the corrected private-network defaults.
+- Added a real-backend browser verification suite for all nine lights, brightness/RGB, two-client/view synchronization, scene saving, actual process restart, timed routines without browsers, simulated outages and private Blender reference comparisons. Private artwork is optional and never captured in traces or screenshots.
+- Prepared `deploy/PI_INSTALL.md`, a guarded first-install script and a desktop-user Chromium kiosk service. No Pi installation or hardware testing was performed.
+- Added ignore rules for Blender sources and private reference copies. The audit found two pre-existing bedroom photos already tracked upstream; ignore rules do not erase them or their history. The privacy requirement remains failed pending owner review.
+- Recorded results and limitations in `docs/phases/PRE-DEPLOYMENT-VERIFICATION.md`. Existing UI behavior, local preview data and Git histories are preserved. Nothing pushed, merged or deployed.
+
+### Added — Local Mac preview (2026-12-19; local `codex/local-preview` snapshot)
+
+- Added `Start ROOM OS.command` to run the built React app through FastAPI at `127.0.0.1:8780`, with the simulated inventory, loopback-only access, a separate persistent preview database and the existing private artwork route.
+- Restored the integration source at upstream `20d99d5` through the authorized GitHub connector; recorded the verified snapshot and omitted historical image folders in `SOURCE_SNAPSHOT.json`. No upstream history, branches or settings were changed.
+- Installed the owner's B13/Dashboard runtime package into the existing ignored folder. Private pixels are neither tracked nor included in the build.
+- Added `LOCAL_PREVIEW.md` and a local validation record. Corrected the README statements that application code did not yet exist or always used placeholder art. Application behaviour is unchanged.
+
 ### Changed — Home's room is a picture only (owner request 2026-12-14; branch `phase-5/room-integration`, awaiting review)
 
 - The room on Home now only **shows** the room: its labels (L01–L04 markers, the poster group, the poster tags) and the lights' state are drawn as before, but nothing in it can be tapped or focused. Every control is in the list on the right; a light's name there opens its sheet. The Room/Posters switch stays. The scene editor's preview keeps tapping to pick a light.

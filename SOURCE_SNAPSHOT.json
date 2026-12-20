@@ -1,0 +1,25 @@
+{
+  "repository": "pbrayden500-rgb/Room-OS",
+  "branch": "phase-5/room-integration",
+  "commit": "20d99d5ac785807a90cbb4e22d84351ddc21910b",
+  "commitDate": "2026-12-14T02:50:18Z",
+  "retrievedDate": "2026-12-19",
+  "method": "Authenticated GitHub connector, pinned file downloads",
+  "verifiedFiles": 467,
+  "verification": "Every downloaded file matched the GitHub Git blob SHA before local changes.",
+  "omittedPaths": ["design/previews/", "docs/references/"],
+  "omissionReason": "Historical screenshots and private reference photos are not required to run the application.",
+  "localGit": "Independent source snapshot on codex/local-preview; upstream Git history is not cloned and no remote is configured.",
+  "upstreamMainAtRetrieval": "6c1d4175a3d2ed928d1d449b0a25998201962136",
+  "upstreamDefaultBranchAtRetrieval": "claude/room-os-init-2agltn",
+  "branchHeadsAtRetrieval": {
+    "claude/room-os-init-2agltn": "37d8e3b1181bdd60956ec14f4b7e62400f2c517c",
+    "main": "6c1d4175a3d2ed928d1d449b0a25998201962136",
+    "phase-3b/design": "d138498eb4c22cc29f4811faa4863e9f1b41d917",
+    "phase-4/prototype": "a50b04f5e5f8d6db3a1b50bb7f9abe8b5c266133",
+    "phase-5/backend": "0efc58c40aa649d5b16d539f13cc4f45f3959a30",
+    "phase-5/lan-simplification": "5f544c284384a1d8682241455b63a07e151df6fa",
+    "phase-5/room-integration": "20d99d5ac785807a90cbb4e22d84351ddc21910b",
+    "phase-5/ui-refinement": "1d35f8e753eb94a8d4e815a6f6fef59aad444a29"
+  }
+}

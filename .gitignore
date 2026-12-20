@@ -131,6 +131,16 @@ dist-*/
 # frontend/room-private/ (or /var/lib/room-os/room-private on the Pi).
 *.zip
 *.exr
+*.blend
+# Private reference photos stay local. Historical commits are preserved.
+/docs/references/*
+!/docs/references/README.md
 **/B13/
 **/Dashboard/
 **/room-private/
+
+# Keep these known private photos ignored even if copied elsewhere.
+02-bedroom-bed-side.png
+03-bedroom-desk-side.png
+# Local release bundles must never carry artwork into Git.
+room-os-pi-code.tar.gz*

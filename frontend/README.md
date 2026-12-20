@@ -5,7 +5,7 @@ The ROOM OS interface: one React app for the touchscreen, phones and desktops. I
 - **`HttpApi`** (`src/api/`): REST and WebSocket to the Python backend (`backend/`). Used by `npm run dev:backend` and by the Pi build (`npm run build:pi`).
 - **The in-browser simulator** (`src/sim/`): used by `npm run dev`, the unit tests, the main end-to-end suite and the private preview. No data leaves the browser.
 
-In Phase 5 the backend itself drives only **simulated** devices, so no real lights are controlled either way. Everything simulated is labelled on screen. The room picture is **generated placeholder art**, not the owner's room.
+In Phase 5 the backend itself drives only **simulated** devices, so no real lights are controlled either way. Everything simulated is labelled on screen. Tests use synthetic art; the local preview can use the owner's B13 package installed in the Git-ignored `room-private/b13/` folder. See `../LOCAL_PREVIEW.md`.
 
 ## Requirements
 

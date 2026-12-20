@@ -2,7 +2,7 @@
 
 > **Do not upload, share or publish these images, or anything derived from them** (crops, renders, 3D models built from them) to public or third-party services without explicit owner approval. They show the interior of a private bedroom.
 >
-> Git history is permanent. If this repository ever needs to be shared or made public, these files must be purged from history first, not just deleted.
+> The two bedroom photographs are removed from the current development branch and retained only as ignored local copies. Older commits and unchanged branches still contain them. Keep this repository private; this cleanup does not purge history.
 
 | File | Content | Notes |
 |---|---|---|
@@ -22,3 +22,13 @@
 | `03-bedroom-desk-side.png` | `82595de3c8a712f08edbb755c3cae1d407fd7961b5fe3c787714bf7e22384d81` |
 
 The analysis of these images is in `../DESIGN_DIRECTION.md` §1 and `../ROOM_MODEL_SPECIFICATION.md` §2.
+
+## Development-branch cleanup — 2026-12-20
+
+The owner approved removing `02-bedroom-bed-side.png` and `03-bedroom-desk-side.png`
+from tracking. Exact local copies were restored from upstream commit `20d99d5` before
+removal and verified against both the Git blob IDs and SHA-256 values above. The local
+copies remain in this directory, excluded by `.gitignore`; do not force-add them.
+The dashboard inspiration image is unchanged. No history rewrite or main merge was performed.
+Private B13/Dashboard artwork remains under ignored `frontend/room-private/`. The
+code-only Pi bundle excludes this entire reference directory and all private runtime art.

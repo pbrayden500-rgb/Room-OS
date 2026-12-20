@@ -1,0 +1,12 @@
+# User service: launched from labwc autostart, never run as root.
+# PROPOSED; actual startup and touchscreen behavior require a Raspberry Pi.
+[Unit]
+Description=ROOM OS fullscreen kiosk
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/room-os-kiosk
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
